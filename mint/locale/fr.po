@@ -1001,7 +1001,7 @@ msgstr "Configurer les paramètres du rapprochement bancaire."
 
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1199
 msgid "Confirm and Submit"
-msgstr "Confirmer et soumettre"
+msgstr "Confirmer et valider"
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:182
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:187
@@ -3759,11 +3759,11 @@ msgstr "Valider"
 
 #: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx:183
 msgid "Submit & Reconcile"
-msgstr "Soumettre et rapprocher"
+msgstr "Valider et rapprocher"
 
 #: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx:46
 msgid "Submit Draft Journal Entry"
-msgstr "Soumettre le brouillon d'écriture de journal"
+msgstr "Valider le brouillon d'écriture de journal"
 
 #. Option for the 'Document Status' (Select) field in DocType 'Mint Bank
 #. Statement Import'
@@ -4640,7 +4640,7 @@ msgstr "À jour"
 
 #: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx:49
 msgid "Update dates and remarks before submitting and reconciling the Journal Entry."
-msgstr "Mettre à jour les dates et remarques avant de soumettre et rapprocher l'écriture de journal."
+msgstr "Mettre à jour les dates et remarques avant de valider et rapprocher l'écriture de journal."
 
 #: frontend/src/components/features/BankReconciliation/Rules/RuleConfigureButton.tsx:272
 msgid "Updating..."
