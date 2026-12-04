@@ -930,6 +930,14 @@ def create_import_from_document_scan(document_scan_name: str, bank_account: str 
     frappe.has_permission("Mint Bank Statement Import", ptype="create", throw=True)
     if bank_account:
         frappe.has_permission("Bank Account", ptype="read", doc=bank_account, throw=True)
+    # //// Neoffice — a PDF split into its documents (neoffice_theme's Document Scan, `bundle_reading`,
+    # //// neoffice-maintenance#3768) is never imported whole: its documents are its children, each read and
+    # //// imported on its own. Refused before anything is made; the refusal is the theme's, which with its key on
+    # //// reads the scan again `for update`, behind the job that splits the PDF.
+    refuse_split_origin = frappe.get_attr(  # //// Neoffice — the theme's refusal, see above
+        "neoffice_theme.neoffice_theme.doctype.document_scan.document_scan.refuse_split_origin"
+    )
+    refuse_split_origin(scan)  # //// Neoffice — before the import is made and the scan reconfigured
 
     if not scan.source_file:
         frappe.throw(_("This Document Scan has no source file to import."))

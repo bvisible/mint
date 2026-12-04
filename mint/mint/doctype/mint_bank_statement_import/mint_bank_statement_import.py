@@ -168,6 +168,13 @@ class MintBankStatementImport(Document):
 
 	def _submit_pdf_transactions(self):
 		"""Original PDF import flow — creates Bank Transactions directly."""
+		# //// Neoffice — a PDF split into its documents (neoffice_theme's Document Scan, `bundle_reading`,
+		# //// neoffice-maintenance#3768) is never imported whole nor marked « Processed » below: refused before the
+		# //// first Bank Transaction is made. The refusal is the theme's, there wherever an import names a scan.
+		if self.document_scan_name:  # //// Neoffice — see above
+			frappe.get_attr(  # //// Neoffice — see above
+				"neoffice_theme.neoffice_theme.doctype.document_scan.document_scan.refuse_split_origin"
+			)(self.document_scan_name)
 		for transaction in self.transactions:
 			bank_tx = frappe.get_doc({
 				"doctype": "Bank Transaction",

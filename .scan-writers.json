@@ -1,0 +1,39 @@
+{
+  "writers": [
+    {
+      "file": "mint/apis/nora_ocr.py",
+      "function": "create_import_from_document_scan",
+      "family": "creates",
+      "verdict": "refuses",
+      "why": "Makes a Mint Bank Statement Import from a Document Scan and reconfigures the scan; it calls the theme's refuse_split_origin(scan) before the import is inserted and before the scan is touched."
+    },
+    {
+      "file": "mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py",
+      "function": "MintBankStatementImport._submit_pdf_transactions",
+      "family": ["processed", "states"],
+      "verdict": "refuses",
+      "why": "Marks the linked Document Scan Processed once its Bank Transactions are made (set_value on the scan, field status); it calls the theme's refuse_split_origin on that scan before the first Bank Transaction and before this write."
+    },
+    {
+      "file": "mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py",
+      "function": "MintBankStatementImport._submit_xml_transactions",
+      "family": "states",
+      "verdict": "not-a-scan",
+      "why": "Its db_set calls write status on the lines of the import (Error, Existing, Imported, Paid) and on the Mint Bank Statement Import itself (Completed); the doctype is never a Document Scan."
+    },
+    {
+      "file": "mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py",
+      "function": "_pass_the_gap",
+      "family": "states",
+      "verdict": "not-a-scan",
+      "why": "Sets status Paid by db_set on one line of a Mint Bank Statement Import (the transaction row it books a payment gap for); the doctype is the import line, never a Document Scan."
+    },
+    {
+      "file": "mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py",
+      "function": "_fail_with_context",
+      "family": "states",
+      "verdict": "not-a-scan",
+      "why": "Sets status Error by db_set on the Mint Bank Statement Import that failed, with its error message; the doctype is the import, never a Document Scan."
+    }
+  ]
+}
