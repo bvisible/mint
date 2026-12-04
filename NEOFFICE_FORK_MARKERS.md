@@ -154,6 +154,12 @@ the whole import failed). Needs `bench migrate`; the file's `modified` was moved
 v1.5.4 merge (13.11.2026) the `.py` controllers and stubs were taken from upstream (markers dropped) and the JSON
 kept that one property.
 
+#### `.scan-writers.json`
+Ours, an added file (no upstream equivalent; upstream has no Document Scan). It declares, for the check of the
+writers of a scan (`check_scan_writers.py` of `bvisible/neoffice-ci`, neoffice-maintenance#3768), each function
+of mint that writes the link, the states or the channel of a Document Scan, with its verdict and its reason. It
+changes with those functions; it leaves when mint stops writing a scan.
+
 ---
 
 ### Files the marker checker skips, listed for completeness
