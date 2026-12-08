@@ -802,7 +802,8 @@ const RuleAction = ({ transaction }: { transaction: UnreconciledTransaction }) =
                     <div className="flex items-center gap-0.5">
                         <span className="text-sm font-medium text-foreground">{_("Action Type")}:</span>
                         <Badge variant="secondary" className={`text-sm font-medium ${styles.text} bg-opacity-10`}>
-                            {rule.classify_as}
+                            {/* //// Neoffice — the action is a value of a Select: translated, not printed raw ("Bank Entry"). */}
+                            {_(rule.classify_as)}
                         </Badge>
                     </div>
 
@@ -829,7 +830,8 @@ const RuleAction = ({ transaction }: { transaction: UnreconciledTransaction }) =
                     >
                         <div className="flex items-center gap-2">
                             {getActionIcon()}
-                            <span>{_("Create")} {rule.classify_as}</span>
+                            {/* //// Neoffice — same: the button read "Créer Bank Entry". */}
+                            <span>{_("Create")} {_(rule.classify_as)}</span>
                         </div>
                     </Button>
                     <p className="text-sm text-muted-foreground mt-2 text-center leading-relaxed">
