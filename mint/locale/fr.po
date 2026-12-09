@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mint VERSION\n"
 "Report-Msgid-Bugs-To: support@thecommit.company\n"
-"POT-Creation-Date: 2026-11-25 02:46+0000\n"
+"POT-Creation-Date: 2026-12-09 02:47+0000\n"
 "PO-Revision-Date: 2025-10-28 16:42+0000\n"
 "Last-Translator: Claude Code <noreply@anthropic.com>\n"
 "Language: fr\n"
@@ -113,7 +113,7 @@ msgstr "Accepter la suggestion rapprochera les deux transactions."
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:808
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:851
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1117
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:811
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:812
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:257
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1389
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1434
@@ -280,7 +280,7 @@ msgstr "Amendé de"
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:251
 #: frontend/src/components/features/BankReconciliation/BankTransactionUnreconcileModal.tsx:83
 #: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx:131
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:994
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:996
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1392
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1493
 #: frontend/src/components/features/BankReconciliation/SelectedTransactionsTable.tsx:25
@@ -300,7 +300,7 @@ msgstr "La colonne Montant contient des valeurs « CR »/« DR »"
 msgid "Amount column has positive/negative values"
 msgstr "La colonne montant contient des valeurs positives/négatives"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:998
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1000
 msgid "Amount does not match the selected transaction"
 msgstr "Le montant ne correspond pas à la transaction sélectionnée"
 
@@ -309,7 +309,7 @@ msgstr "Le montant ne correspond pas à la transaction sélectionnée"
 msgid "Amount is expressed as"
 msgstr "Le montant est exprimé en"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:996
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:998
 msgid "Amount matches the selected transaction"
 msgstr "Le montant correspond à la transaction sélectionnée"
 
@@ -322,7 +322,7 @@ msgstr "Montant ou référence"
 msgid "An amount is not valid."
 msgstr "Le montant n'est pas valide."
 
-#: mint/apis/nora_ocr.py:958
+#: mint/apis/nora_ocr.py:966
 msgid "An import already exists for this scan"
 msgstr "Un import existe déjà pour ce relevé"
 
@@ -620,11 +620,11 @@ msgstr "Connexion bancaire"
 msgid "Bank statement OCR processing failed: {0}"
 msgstr "Échec du traitement OCR du relevé bancaire : {0}"
 
-#: mint/apis/nora_ocr.py:1010
+#: mint/apis/nora_ocr.py:1018
 msgid "Bank statement analysis started"
 msgstr "Analyse du relevé bancaire démarrée"
 
-#: mint/apis/nora_ocr.py:1022
+#: mint/apis/nora_ocr.py:1030
 msgid "Bank statement import created"
 msgstr "Import du relevé bancaire créé"
 
@@ -771,11 +771,11 @@ msgstr "Annuler"
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:573
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:580
 msgid "Cannot parse a submitted or cancelled document"
 msgstr "Impossible de traiter un document validé ou annulé"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:585
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:592
 msgid "Cannot read file"
 msgstr "Impossible de lire le fichier"
 
@@ -968,7 +968,7 @@ msgstr "Société"
 msgid "Company is required"
 msgstr "La société est requise"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1026
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1028
 msgid "Complete Match"
 msgstr "Correspondance complète"
 
@@ -1087,11 +1087,11 @@ msgstr "Le centre de coûts est requis"
 msgid "Could not copy"
 msgstr "Impossible de copier"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:585
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:592
 msgid "Could not read file content"
 msgstr "Impossible de lire le contenu du fichier"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:832
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:834
 msgid "Create"
 msgstr "Créer"
 
@@ -1392,14 +1392,14 @@ msgstr ""
 msgid "Document Type"
 msgstr "Type de document"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:573
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:580
 msgid "Document cannot be parsed"
 msgstr "Le document ne peut pas être analysé"
 
 #. Option for the 'Document Status' (Select) field in DocType 'Mint Bank
 #. Statement Import'
 #: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx:127
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:976
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:978
 #: frontend/src/components/features/StatementImports/StatementImportCard.tsx:66
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:81
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import_list.js:33
@@ -1653,7 +1653,7 @@ msgstr "Type de fichier"
 msgid "File deposited by hand"
 msgstr "Fichier déposé à la main"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:579
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:586
 msgid "File type must be XML"
 msgstr "Le type de fichier doit être XML"
 
@@ -1826,7 +1826,7 @@ msgstr "Masquer les lignes"
 msgid "How many times a person confirmed this handling for this customer. The level automatic is only available from three."
 msgstr "Nombre de fois qu'une personne a confirmé ce traitement pour ce client. Le niveau « automatic » n'est disponible qu'à partir de trois."
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:607
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:614
 #, python-brace-format
 msgid "IBAN in XML ({0}) points to {1}, but {2} is selected. Using selected account."
 msgstr "L'IBAN dans le XML ({0}) correspond à {1}, mais {2} est sélectionné. Le compte sélectionné sera utilisé."
@@ -2312,7 +2312,7 @@ msgstr "Paramètres du rapprochement bancaire"
 msgid "Mint Transaction Rule Accounts"
 msgstr ""
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:616
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:623
 msgid "Missing IBAN"
 msgstr "IBAN manquant"
 
@@ -2320,7 +2320,7 @@ msgstr "IBAN manquant"
 msgid "Missing document_scan_name"
 msgstr "document_scan_name manquant"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:576
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:583
 msgid "Missing file"
 msgstr "Fichier manquant"
 
@@ -2367,7 +2367,7 @@ msgstr ""
 msgid "New Rule"
 msgstr "Nouvelle règle"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1026
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1028
 msgid "No Match"
 msgstr "Aucune correspondance"
 
@@ -2413,7 +2413,7 @@ msgstr "Aucune facture reconnue : à rapprocher dans le rapprochement bancaire"
 msgid "No invoice was recognised for this line."
 msgstr "Aucune facture n'a été reconnue pour cette ligne."
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:700
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:707
 msgid "No new transactions to import"
 msgstr "Aucune nouvelle transaction à importer"
 
@@ -2468,7 +2468,7 @@ msgstr "Aucune transaction à importer"
 msgid "No unreconciled transactions found"
 msgstr "Aucune transaction non rapprochée trouvée"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:884
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:886
 msgid "No vouchers found for this transaction"
 msgstr "Aucune pièce trouvée pour cette transaction"
 
@@ -2708,8 +2708,8 @@ msgstr "Payé à (Type de tiers)"
 msgid "Paid {0} out of {1}"
 msgstr "Payé {0} sur {1}"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1026
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1057
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1028
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1059
 msgid "Partial Match"
 msgstr "Correspondance partielle"
 
@@ -2724,7 +2724,7 @@ msgstr "Partiellement rapproché"
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:957
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:970
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1118
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:818
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:819
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:228
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:240
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:624
@@ -2904,11 +2904,11 @@ msgstr "Veuillez ajouter un compte pour la règle d'écriture bancaire."
 msgid "Please attach a file"
 msgstr "Veuillez joindre un fichier"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:576
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:583
 msgid "Please attach an XML file first"
 msgstr "Veuillez d'abord joindre un fichier XML"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:616
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:623
 #, python-brace-format
 msgid "Please check your IBAN. It is missing: {0}"
 msgstr "Veuillez vérifier votre IBAN. Il manque : {0}"
@@ -2959,7 +2959,7 @@ msgstr "Veuillez télécharger un fichier"
 msgid "Positive/Negative Value"
 msgstr "Valeur positive/négative"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1004
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1006
 msgid "Posted On"
 msgstr "Comptabilisé le"
 
@@ -2976,11 +2976,11 @@ msgstr "Comptabilisé le"
 msgid "Posting Date"
 msgstr "Date de comptabilisation"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1007
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1009
 msgid "Posting date does not match the transaction date"
 msgstr "La date de comptabilisation ne correspond pas à la date de transaction"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1007
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1009
 msgid "Posting date matches the transaction date"
 msgstr "La date de comptabilisation correspond à la date de transaction"
 
@@ -3101,7 +3101,7 @@ msgstr "Reçu de (Type de tiers)"
 msgid "Recommended Action"
 msgstr "Action recommandée"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1039
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1041
 #: frontend/src/components/features/PartyReconciliation/PartyDetail.tsx:310
 #: frontend/src/components/features/PartyReconciliation/ReconcileDialog.tsx:64
 #: frontend/src/components/features/PartyReconciliation/ReconcileDialog.tsx:105
@@ -3157,7 +3157,7 @@ msgstr "Historique de rapprochement"
 msgid "Reconciliation Type"
 msgstr "Type de rapprochement"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1039
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1041
 msgid "Reconciling"
 msgstr "Rapprochement en cours"
 
@@ -3247,7 +3247,7 @@ msgstr "Référence #"
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1098
 #: frontend/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:107
 #: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx:164
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1012
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1014
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:500
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:311
 msgid "Reference Date"
@@ -3265,15 +3265,15 @@ msgstr "Document de référence"
 msgid "Reference No"
 msgstr "N° de référence"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1015
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1017
 msgid "Reference date does not match the transaction date"
 msgstr "La date de référence ne correspond pas à la date de transaction"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1015
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1017
 msgid "Reference date matches the transaction date"
 msgstr "La date de référence correspond à la date de transaction"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1029
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1031
 msgid "Reference does not match the selected transaction"
 msgstr "La référence ne correspond pas à la transaction sélectionnée"
 
@@ -3281,11 +3281,11 @@ msgstr "La référence ne correspond pas à la transaction sélectionnée"
 msgid "Reference is required"
 msgstr "La référence est requise"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1029
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1031
 msgid "Reference matches the selected transaction"
 msgstr "La référence correspond à la transaction sélectionnée"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1029
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1031
 msgid "Reference matches the selected transaction partially"
 msgstr "La référence correspond partiellement à la transaction sélectionnée"
 
@@ -3783,7 +3783,7 @@ msgstr "Soumission en cours..."
 msgid "Suggest creating a"
 msgstr "Suggérer de créer un"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1045
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1047
 msgid "Suggested"
 msgstr "Suggéré"
 
@@ -4075,7 +4075,7 @@ msgstr "Le niveau « automatic » est disponible après {0} confirmations par un
 msgid "The open invoices of the party, the oldest first. Tick the ones this payment settles: the amount is split between them and stays editable. A draft is opened in its own tab so that you can correct it by hand before validating."
 msgstr "Les factures ouvertes du tiers, de la plus ancienne à la plus récente. Cochez celles que ce paiement règle : le montant se répartit entre elles et reste modifiable. Un brouillon s'ouvre dans son propre onglet, pour que vous puissiez le corriger à la main avant de le valider."
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1100
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1102
 msgid "The opening balance might not match your bank statement. Would you like to reconcile them?"
 msgstr "Le solde d'ouverture pourrait ne pas correspondre à votre relevé bancaire. Souhaitez-vous les rapprocher ?"
 
@@ -4175,7 +4175,7 @@ msgstr "Il n'y a aucune écriture dans le système où la date de compensation e
 msgid "There are no transactions in the system for the selected bank account and dates that match the filters."
 msgstr "Il n'y a aucune transaction dans le système pour le compte bancaire et les dates sélectionnés correspondant aux filtres."
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1096
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1098
 #, python-brace-format
 msgid "There are {0} unreconciled transactions before {1}."
 msgstr "Il y a {0} transactions non rapprochées avant le {1}."
@@ -4185,7 +4185,7 @@ msgstr "Il y a {0} transactions non rapprochées avant le {1}."
 msgid "There is already a rule for {0} in {1}: {2}."
 msgstr "Il existe déjà une règle pour {0} dans {1} : {2}."
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1098
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1100
 #, python-brace-format
 msgid "There is one unreconciled transaction before {0}."
 msgstr "Il y a une transaction non rapprochée avant le {0}."
@@ -4203,7 +4203,7 @@ msgstr "Une erreur s'est produite lors de l'exécution de l'action."
 msgid "There was an error."
 msgstr "Une erreur s'est produite."
 
-#: mint/apis/nora_ocr.py:935
+#: mint/apis/nora_ocr.py:943
 msgid "This Document Scan has no source file to import."
 msgstr "Ce document scanné n'a aucun fichier source à importer."
 
@@ -4728,11 +4728,11 @@ msgstr "Voir les instructions"
 msgid "View all reconciliation actions taken in this session."
 msgstr "Voir toutes les actions de rapprochement effectuées dans cette session."
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1112
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1114
 msgid "View older transaction"
 msgstr "Voir la transaction plus ancienne"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1112
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1114
 msgid "View older transactions"
 msgstr "Voir les transactions plus anciennes"
 
@@ -4849,7 +4849,7 @@ msgstr "Travaillez en pleine page"
 msgid "Write off the balance as a loss or a discount"
 msgstr "Passer le solde en perte ou en escompte"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:579
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:586
 msgid "Wrong file type"
 msgstr "Type de fichier incorrect"
 
@@ -4864,7 +4864,7 @@ msgstr ""
 msgid "XML Details"
 msgstr "Détails XML"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:454
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:461
 msgid "XML Import Complete"
 msgstr "Import XML terminé"
 
@@ -4987,8 +4987,8 @@ msgstr "écart"
 msgid "left_open"
 msgstr "laissé ouvert"
 
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:859
-#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:876
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:861
+#: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:878
 msgid "or"
 msgstr "ou"
 
@@ -5073,9 +5073,9 @@ msgstr "{0} (p. ex. {1})"
 
 #: mint/apis/gap_rule.py:145 mint/apis/line_invoices.py:267
 #: mint/apis/statement_follow_up.py:707
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:342
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:386
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:500
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:349
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:393
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:507
 #, python-brace-format
 msgid "{0} - Payment for {1}"
 msgstr "{0} - Paiement pour {1}"
@@ -5095,22 +5095,22 @@ msgstr "{0} déjà dans la banque"
 msgid "{0} are taken off the turnover, on the sales account of the invoice and with its VAT: one entry, and the invoice is settled. For an arrangement with the customer, a commercial gesture or a rebate."
 msgstr "{0} est déduit du chiffre d'affaires, sur le compte de vente de la facture et avec sa TVA : une seule écriture, et la facture est soldée. Pour un arrangement avec le client, un geste commercial ou un rabais."
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:428
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:435
 #, python-brace-format
 msgid "{0} auto-matched"
 msgstr "{0} rapprochées automatiquement"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:423
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:430
 #, python-brace-format
 msgid "{0} created"
 msgstr "{0} créées"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:426
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:433
 #, python-brace-format
 msgid "{0} duplicates skipped"
 msgstr "{0} doublons ignorés"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:441
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:448
 #, python-brace-format
 msgid "{0} errors"
 msgstr "{0} erreurs"
@@ -5185,7 +5185,7 @@ msgstr "{0} payés en trop sur la facture {1}"
 msgid "{0} passed by themselves"
 msgstr "{0} passées seules"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:432
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:439
 #, python-brace-format
 msgid "{0} passed with a gap (total {1})"
 msgstr "{0} comptabilisées avec une différence (total {1})"
@@ -5196,7 +5196,7 @@ msgid "{0} to apply"
 msgstr "{0} à appliquer"
 
 #: mint/apis/statement_follow_up.py:795
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:437
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:444
 #, python-brace-format
 msgid "{0} to decide"
 msgstr "{0} à décider"
@@ -5206,7 +5206,7 @@ msgstr "{0} à décider"
 msgid "{0} to match"
 msgstr "{0} à rapprocher"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:439
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:446
 #, python-brace-format
 msgid "{0} to review in Mint"
 msgstr "{0} à traiter dans le rapprochement bancaire"
@@ -5228,7 +5228,7 @@ msgstr "{0} transactions extraites"
 msgid "{0} transactions found"
 msgstr "{0} transactions trouvées"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:422
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:429
 #, python-brace-format
 msgid "{0} transactions processed"
 msgstr "{0} transactions traitées"
