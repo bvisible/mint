@@ -45,6 +45,8 @@ const sentence = (decision: GapDecision): string => {
     const gap = formatCurrency(Math.abs(verdict.gap), verdict.currency)
     const until = decision.discount_date ? formatDate(decision.discount_date, "Do MMM YYYY") : ""
     switch (verdict.kind) {
+        case "exact":
+            return _("Invoice {0} of {1} still owes {2}, and this line pays exactly that.", [invoice, who, owed])
         case "rounding":
             return _("Invoice {0} of {1} settles at {2}. You paid {3}, that is {4} less: a rounding.", [invoice, who, owed, paid, gap])
         case "early_discount":
@@ -130,7 +132,7 @@ const GapDecisionCard = ({ transaction }: { transaction: UnreconciledTransaction
         // the article the person sees (filled in or chosen) is the one the credit note is made on
         decide({ bank_transaction: transaction.name, decision: "passed_gap", account: account ?? decision.credit_note?.account ?? undefined, settle_in_full: settle ? 1 : 0, credit_note: credit ? 1 : 0, deduct_from_sales: deduct ? 1 : 0, credit_item: credit ? (creditItem ?? decision.credit_note?.item_code ?? undefined) : undefined }).then(() => {
             refresh()
-            toast.success(credit ? _("Credit note made, invoice settled and bank line reconciled") : deduct ? _("Balance taken off the turnover, invoice settled and bank line reconciled") : isOverpaid && !settle ? _("Invoice settled and bank line reconciled, the surplus stays available") : _("Difference booked and bank line reconciled"), {
+            toast.success(credit ? _("Credit note made, invoice settled and bank line reconciled") : deduct ? _("Balance taken off the turnover, invoice settled and bank line reconciled") : isExact ? _("Invoice settled and bank line reconciled") : isOverpaid && !settle ? _("Invoice settled and bank line reconciled, the surplus stays available") : _("Difference booked and bank line reconciled"), {
                 duration: 4000,
                 closeButton: true,
                 action: { label: _("Undo"), onClick: () => setUnreconcile(transaction.name) },
@@ -145,6 +147,8 @@ const GapDecisionCard = ({ transaction }: { transaction: UnreconciledTransaction
     const lineDay = transaction.date ? formatDate(transaction.date, "Do MMM YYYY") : ""
     const isPartial = verdict.kind === "partial"
     const isOverpaid = verdict.kind === "overpaid"
+    // the line pays the invoice to the cent (it is open again after its payment was cancelled): nothing to decide, one click
+    const isExact = verdict.kind === "exact"
     // a rebate the company accepts but asks to confirm is decided like a short payment: the same choices (12.11, Jérémy)
     const isConfirmRebate = verdict.kind === "accepted_rebate" && !!verdict.needs_confirmation
     const isSale = decision.invoice_type === "Sales Invoice"
@@ -168,7 +172,9 @@ const GapDecisionCard = ({ transaction }: { transaction: UnreconciledTransaction
     const levelAvailable = (level: RuleMode) =>
         level !== "automatic" || (rule?.exists ? !!rule.can_automatic : (habit?.closed_by_credit ?? 0) >= (rule?.auto_after ?? 3))
 
-    const headline = isPartial
+    const headline = isExact
+        ? _("This line pays invoice {0} exactly", [decision.invoice])
+        : isPartial
         ? _("Paid {0} out of {1}", [formatCurrency(verdict.amount, verdict.currency), formatCurrency(verdict.outstanding, verdict.currency)])
         : isOverpaid
             ? (isSale ? _("An overpayment of {0} on invoice {1}", [gapText, decision.invoice]) : _("{0} paid too much on invoice {1}", [gapText, decision.invoice]))
@@ -189,6 +195,8 @@ const GapDecisionCard = ({ transaction }: { transaction: UnreconciledTransaction
     // what the main button does, said once behind its icon (the reason it is off, when it is)
     const passHint = !decision.can_pass && decision.blocker
         ? decision.blocker
+        : isExact
+            ? _("Books the payment and settles the invoice.")
         : isPartial
             ? (credit
                 ? _("Makes a credit note of {0} on the article chosen above and settles the invoice. The payment received is booked as it is.", [gapText])
@@ -252,7 +260,7 @@ const GapDecisionCard = ({ transaction }: { transaction: UnreconciledTransaction
                 <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
                         <span className="size-1.5 rounded-full bg-current" />
-                        {confirming ? _("To confirm") : _("To decide")}
+                        {confirming || isExact ? _("To confirm") : _("To decide")}
                     </span>
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
                         <a className="underline underline-offset-2" href={documentHref(decision.invoice_type, decision.invoice)} target="_blank" rel="noopener noreferrer">{decision.invoice}</a>

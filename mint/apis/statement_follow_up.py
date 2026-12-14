@@ -582,7 +582,9 @@ def get_gap_decision(
 			{"name": charge.name, "amount": charge.amount, "income_account": charge.income_account}
 			for charge in verdict.dunnings
 		],
-		"can_pass": not blocker and verdict.kind not in ("", "exact"),
+		# a sum that settles to the cent has nothing to decide but is still passed: the line is open again after its
+		# payment was cancelled, and the card left its button off with nothing to say why
+		"can_pass": not blocker and verdict.kind != "",
 		"blocker": blocker,
 		"account_editable": editable,
 		"default_account": payment_gap.gap_account(settings, invoice_type) if editable else None,

@@ -5458,3 +5458,19 @@ msgstr "Ouvre les réglages de la société dans un nouvel onglet : cet écran r
 #, python-brace-format
 msgid "Settles the invoice: the payment is booked for what came in and the gap of {0} goes to the account chosen above."
 msgstr "Solde la facture : le paiement est enregistré pour le montant reçu, et l'écart de {0} est porté sur le compte choisi ci-dessus."
+
+#: frontend/src/components/features/StatementImports/GapDecisionCard.tsx
+msgid "Invoice {0} of {1} still owes {2}, and this line pays exactly that."
+msgstr "La facture {0} de {1} présente encore un solde dû de {2}, et cette ligne règle exactement ce montant."
+
+#: frontend/src/components/features/StatementImports/GapDecisionCard.tsx
+msgid "This line pays invoice {0} exactly"
+msgstr "Cette ligne règle exactement la facture {0}"
+
+#: frontend/src/components/features/StatementImports/GapDecisionCard.tsx
+msgid "Books the payment and settles the invoice."
+msgstr "Comptabilise le paiement et solde la facture."
+
+#: frontend/src/components/features/StatementImports/GapDecisionCard.tsx
+msgid "Invoice settled and bank line reconciled"
+msgstr "Facture soldée et ligne bancaire rapprochée"

@@ -79,6 +79,30 @@ class TestGapDecision(GapImportCase):
 			("Supplier", frappe.db.get_value("Purchase Invoice", self.purchase, "supplier")),
 		)
 
+	def test_a_line_that_settles_its_invoice_to_the_cent_can_still_be_passed(self):
+		# the import paid it, somebody cancelled that payment to redo it: line and invoice are open again, for the same
+		# sum. The card showed « a difference of 0.00 » with its button off and nothing to say why.
+		owed = self._owed("Purchase Invoice", self.purchase)
+		statement = self._import(self._line("Purchase Invoice", self.purchase, owed))
+		line = statement.transactions[0]
+		# the old path writes no payment on the line of the import: the bank line holds it
+		paid = frappe.get_doc("Bank Transaction", line.bank_transaction).payment_entries[0].payment_entry
+		frappe.get_doc("Payment Entry", paid).cancel()
+		self.assertEqual(self._owed("Purchase Invoice", self.purchase), owed)
+
+		with as_role("accountant"):
+			decision = follow_up.get_gap_decision(line.bank_transaction)
+			self.assertEqual((decision["verdict"]["kind"], decision["blocker"]), ("exact", ""))
+			self.assertTrue(decision["can_pass"])
+			answer = follow_up.decide_gap(line.bank_transaction, "passed_gap")
+
+		entry = frappe.get_doc("Payment Entry", answer["payment_entry"])
+		self.assertEqual((entry.docstatus, flt(entry.paid_amount, 2), len(entry.deductions)), (1, owed, 0))
+		self.assertEqual(self._owed("Purchase Invoice", self.purchase), 0)
+		self.assertEqual(
+			frappe.db.get_value("Bank Transaction", line.bank_transaction, "status"), "Reconciled"
+		)
+
 	def _an_overpayment(self, extra=5.0, invoice_type="Sales Invoice"):
 		invoice = self.sales if invoice_type == "Sales Invoice" else self.purchase
 		owed = self._owed(invoice_type, invoice)
