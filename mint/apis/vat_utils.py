@@ -181,6 +181,12 @@ def calculate_journal_entry_with_vat(
             result_entries.append(entry)
             continue
 
+        # //// Neoffice — a line of a draft entry made from a scanned ticket is already split (its base and its VAT
+        # //// are lines of their own): it passes through, only the lines added beside it are cut by the rule of their account.
+        if entry.get("skip_vat"):
+            result_entries.append(entry)
+            continue
+
         # Check if VAT calculation is disabled
         if disable_vat_calculation:
             result_entries.append(entry)

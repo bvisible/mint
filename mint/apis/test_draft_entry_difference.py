@@ -86,44 +86,119 @@ class TestDraftEntryDifference(FrappeTestCase):
 		with as_role("accountant"):
 			return br.submit_draft_je_and_reconcile(line.name, entry.name, **kwargs)
 
-	def test_the_difference_is_told_with_the_account_of_the_expense(self):
-		line, entry = self._line(990), self._draft_entry()
-
+	def _table(self, line, entry, account=None, with_difference=True):
+		"""The rows the table of the bank entry comes with, as the window posts them (bank row first)."""
 		with as_role("accountant"):
 			said = br.get_draft_je_difference(line.name, entry.name)
+		bank_row = {"account": self.gl, "bank_account": line.bank_account, "debit": 0, "credit": line.withdrawal, "cost_center": ""}
+		rows = [bank_row] + said["entries"]
+		if with_difference and said["difference_entry"]:
+			row = dict(said["difference_entry"])
+			if account:
+				row["account"] = account
+			rows.append(row)
+		return said, rows
 
-		self.assertEqual(said["difference"], 14.40)
-		self.assertEqual(said["bank_amount"], 990)
-		self.assertEqual(said["entry_amount"], TICKET)
-		self.assertEqual(said["default_account"], self.expense)
-		self.assertTrue(said["can_complete"])
+	def _complete(self, line, entry, rows, **kwargs):
+		with as_role("accountant"):
+			return br.complete_draft_je_and_reconcile(
+				line.name,
+				entry.name,
+				cheque_date=nowdate(),
+				posting_date=nowdate(),
+				cheque_no="ZZ-TICKET",
+				entries=rows,
+				**kwargs,
+			)
 
-	def test_a_tip_is_booked_on_the_chosen_account_and_the_line_closes(self):
+	def _account_with_vat(self, rate=8.1):
+		"""`other` becomes an account whose rule says VAT, as a company sets it in its tax template."""
+		tax_account = frappe.db.get_value("Account", {"company": self.company, "account_type": "Tax", "is_group": 0, "disabled": 0})
+		if not tax_account:
+			raise unittest.SkipTest("the company has no tax account")
+		template = frappe.get_doc(
+			{
+				"doctype": "Item Tax Template",
+				"title": f"ZZ-MINT-DIFF-VAT-{frappe.generate_hash(length=6)}",
+				"company": self.company,
+				"taxes": [{"tax_type": tax_account, "tax_rate": rate}],
+			}
+		).insert(ignore_permissions=True)
+		frappe.db.set_value("Account", self.other, "taxable_account", template.name)
+		frappe.clear_document_cache("Account", self.other)
+		return tax_account
+
+	def test_the_table_comes_filled_with_the_ticket_and_one_row_for_the_difference(self):
 		line, entry = self._line(990), self._draft_entry()
 
-		self._submit(line, entry, difference_account=self.other)
+		said, rows = self._table(line, entry)
+
+		self.assertEqual(said["difference"], 14.40)
+		self.assertEqual(said["default_source"], "entry")
+		self.assertEqual(said["difference_entry"]["account"], self.expense)
+		self.assertEqual(said["difference_entry"]["debit"], 14.40)
+		self.assertEqual([row["account"] for row in said["entries"]], [self.expense])
+		self.assertTrue(said["entries"][0]["skip_vat"])
+		self.assertTrue(said["can_complete"])
+
+	def test_the_difference_is_completed_in_the_same_entry_with_its_vat(self):
+		tax_account = self._account_with_vat(8.1)
+		line, entry = self._line(990), self._draft_entry()
+		_, rows = self._table(line, entry, account=self.other)
+
+		with as_role("accountant"):
+			preview = br.preview_bank_entry_with_vat(
+				line.name, nowdate(), nowdate(), "ZZ-TICKET", rows
+			)
+		self.assertTrue(preview["is_balanced"])
+
+		self._complete(line, entry, rows)
 
 		entry.reload()
 		self.assertEqual(entry.docstatus, 1)
-		self.assertEqual(flt(entry.total_debit, 2), 990)
-		self.assertEqual(flt(entry.total_credit, 2), 990)
-		rows = {row.account: row for row in entry.accounts}
-		self.assertEqual(flt(rows[self.gl].credit, 2), 990)
-		self.assertEqual(flt(rows[self.other].debit, 2), 14.40)
+		by_account = {}
+		for row in entry.accounts:
+			by_account.setdefault(row.account, 0)
+			by_account[row.account] += flt(row.debit - row.credit, 2)
+		self.assertEqual(by_account[self.expense], TICKET)
+		self.assertEqual(by_account[self.other], 13.32)
+		self.assertEqual(by_account[tax_account], 1.08)
+		self.assertEqual(by_account[self.gl], -990)
 		self.assertEqual(frappe.db.get_value("Bank Transaction", line.name, "status"), "Reconciled")
 
-	def test_a_bank_line_below_the_ticket_credits_the_difference(self):
-		line, entry = self._line(970), self._draft_entry()
+	def test_a_difference_on_an_account_without_vat_is_booked_whole(self):
+		line, entry = self._line(990), self._draft_entry()
+		_, rows = self._table(line, entry, account=self.other)
 
-		self._submit(line, entry, difference_account=self.other)
+		self._complete(line, entry, rows)
 
 		entry.reload()
-		rows = {row.account: row for row in entry.accounts}
-		self.assertEqual(flt(rows[self.gl].credit, 2), 970)
-		self.assertEqual(flt(rows[self.other].credit, 2), 5.60)
-		self.assertEqual(flt(entry.total_debit, 2), flt(entry.total_credit, 2))
+		self.assertEqual(len(entry.accounts), 3)
+		self.assertEqual(flt(entry.total_debit, 2), 990)
 
-	def test_a_difference_without_an_account_is_refused_and_the_entry_stays_a_draft(self):
+	def test_the_rest_of_the_bank_line_can_be_left_for_the_next_ticket(self):
+		line, entry = self._line(990), self._draft_entry()
+		_, rows = self._table(line, entry, with_difference=False)
+
+		self._complete(line, entry, rows, keep_open=1)
+
+		entry.reload()
+		self.assertEqual(entry.docstatus, 1)
+		self.assertEqual(flt(entry.total_debit, 2), TICKET)
+		line.reload()
+		self.assertNotEqual(line.status, "Reconciled")
+		self.assertEqual(flt(line.unallocated_amount, 2), 14.40)
+
+	def test_an_entry_bigger_than_the_bank_line_cannot_be_left_open(self):
+		line, entry = self._line(970), self._draft_entry()
+		_, rows = self._table(line, entry, with_difference=False)
+
+		with self.assertRaises(frappe.ValidationError):
+			self._complete(line, entry, rows, keep_open=1)
+
+		self.assertEqual(frappe.db.get_value("Journal Entry", entry.name, "docstatus"), 0)
+
+	def test_a_difference_is_never_submitted_without_the_table(self):
 		line, entry = self._line(990), self._draft_entry()
 
 		with self.assertRaises(frappe.ValidationError):
@@ -140,6 +215,7 @@ class TestDraftEntryDifference(FrappeTestCase):
 		self._submit(line, entry)
 
 		self.assertEqual(said["difference"], 0)
+		self.assertIsNone(said["difference_entry"])
 		entry.reload()
 		self.assertEqual(len(entry.accounts), 2)
 		self.assertEqual(frappe.db.get_value("Bank Transaction", line.name, "status"), "Reconciled")

@@ -73,6 +73,10 @@ export interface DraftJEModalState {
 }
 export const bankRecDraftJEModalAtom = atom<DraftJEModalState>({ voucher: null })
 
+//// Neoffice — added: the draft Journal Entry (name) the table of the bank entry completes, when a bank line says
+//// another sum than the entry made from a scanned ticket (get_draft_je_difference). null: a plain new bank entry.
+export const bankRecDraftCompletionAtom = atom<string | null>(null)
+
 export const bankRecSearchText = atom<string>('')
 export const bankRecAmountFilter = atom<{ value: number, stringValue?: string | number }>({
     value: 0,

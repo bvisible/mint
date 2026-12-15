@@ -1,5 +1,5 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { bankRecRecordJournalEntryModalAtom, bankRecSelectedTransactionAtom, bankRecUnreconcileModalAtom, selectedBankAccountAtom } from "./bankRecAtoms"
+import { bankRecDraftCompletionAtom, bankRecRecordJournalEntryModalAtom, bankRecSelectedTransactionAtom, bankRecUnreconcileModalAtom, selectedBankAccountAtom } from "./bankRecAtoms"
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogHeader, DialogFooter, DialogClose } from "@/components/ui/dialog"
 import _ from "@/lib/translate"
 import { UnreconciledTransaction, useGetRuleForTransaction, useRefreshUnreconciledTransactions, useUpdateActionLog } from "./utils"
@@ -9,7 +9,7 @@ import { getCompanyCostCenter, getCompanyCurrency } from "@/lib/company"
 //// Neoffice — useFrappeFileUpload added (bc1a48f). This modal is heavily ours: the Swiss VAT
 //// preview step (10998d9, 9f68df2, 71db75b) and the justificatif attachment (bc1a48f,
 //// 16d00de). Upstream posts the entry straight away and attaches nothing.
-import { FrappeConfig, FrappeContext, useFrappeFileUpload, useFrappePostCall } from "frappe-react-sdk"
+import { FrappeConfig, FrappeContext, useFrappeFileUpload, useFrappeGetCall, useFrappePostCall } from "frappe-react-sdk"
 import { toast } from "sonner"
 import ErrorBanner from "@/components/ui/error-banner"
 import { Button } from "@/components/ui/button"
@@ -40,16 +40,24 @@ import { BankTransaction } from "@/types/Accounts/BankTransaction"
 const BankEntryModal = () => {
 
     const [isOpen, setIsOpen] = useAtom(bankRecRecordJournalEntryModalAtom)
+    //// Neoffice — closing the window forgets the draft entry it was completing.
+    const [completing, setCompleting] = useAtom(bankRecDraftCompletionAtom)
+    const onOpenChange = (open: boolean) => {
+        setIsOpen(open)
+        if (!open) setCompleting(null)
+    }
 
     return (
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <Dialog open={isOpen} onOpenChange={onOpenChange}>
             {/* //// Neoffice — width rewritten (e582a55), same clamp as the other modals: upstream's width */}
             {/* //// overflows the desk chrome the SPA is embedded in. */}
             <DialogContent className='!max-w-[min(92vw,1300px)] w-[min(92vw,1300px)] sm:!max-w-[min(92vw,1300px)]'>
                 <DialogHeader>
-                    <DialogTitle>{_("Bank Entry")}</DialogTitle>
+                    <DialogTitle>{completing ? _("Complete the entry of the ticket") : _("Bank Entry")}</DialogTitle>
                     <DialogDescription>
-                        {_("Record a journal entry for expenses, income or split transactions.")}
+                        {completing
+                            ? _("The bank line says another sum than the ticket: the table comes with the ticket and one row for the difference.")
+                            : _("Record a journal entry for expenses, income or split transactions.")}
                     </DialogDescription>
                 </DialogHeader>
                 <RecordBankEntryModalContent />
@@ -63,12 +71,28 @@ const RecordBankEntryModalContent = () => {
     const selectedBankAccount = useAtomValue(selectedBankAccountAtom)
 
     const selectedTransaction = useAtomValue(bankRecSelectedTransactionAtom(selectedBankAccount?.name ?? ''))
+    //// Neoffice — the draft entry being completed: its rows and the difference come from the server.
+    const completing = useAtomValue(bankRecDraftCompletionAtom)
+    const { data: draftData, error: draftError } = useFrappeGetCall<{ message: DraftCompletion }>(
+        'mint.apis.bank_reconciliation.get_draft_je_difference',
+        { bank_transaction_name: selectedTransaction?.[0]?.name, journal_entry_name: completing },
+        completing && selectedTransaction?.length === 1 ? undefined : null
+    )
 
     if (!selectedTransaction || !selectedBankAccount) {
         return <div className='p-4'>
             {/* //// Neoffice — wrapped in _() (1f2847e); upstream ships the bare English string. */}
             <span className='text-center'>{_("No transaction selected")}</span>
         </div>
+    }
+
+    if (completing && selectedTransaction.length === 1) {
+        if (draftError) return <ErrorBanner error={draftError} />
+        if (!draftData?.message) return <div className='p-4'>{_("Loading...")}</div>
+        return <BankEntryForm
+            key={completing}
+            selectedTransaction={selectedTransaction[0]}
+            draft={{ ...draftData.message, journal_entry: completing }} />
     }
 
     if (selectedTransaction.length === 1) {
@@ -174,7 +198,25 @@ interface BankEntryFormData extends Pick<JournalEntry, 'voucher_type' | 'cheque_
 }
 
 
-const BankEntryForm = ({ selectedTransaction }: { selectedTransaction: UnreconciledTransaction }) => {
+//// Neoffice — what get_draft_je_difference answers: the draft entry's own rows (already split: `skip_vat`) and one more
+//// row for the difference, on the account it goes to by default.
+interface DraftCompletion {
+    journal_entry: string
+    difference: number
+    bank_amount: number
+    entry_amount: number
+    currency: string
+    default_source: 'entry' | 'nora' | 'settings'
+    entries: Partial<JournalEntryAccount>[]
+    difference_entry: Partial<JournalEntryAccount> | null
+    cheque_no?: string
+    voucher_type?: string
+    user_remark?: string
+    scan?: { supplier_name?: string, nora_account?: string } | null
+    can_complete: boolean
+}
+
+const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: UnreconciledTransaction, draft?: DraftCompletion }) => {
 
     const selectedBankAccount = useAtomValue(selectedBankAccountAtom)
 
@@ -365,14 +407,21 @@ const BankEntryForm = ({ selectedTransaction }: { selectedTransaction: Unreconci
 
     }, [rule, selectedTransaction, selectedBankAccount])
 
+    //// Neoffice — completing a draft entry: the bank row, the entry's own rows and the row of the difference.
+    const draftAccounts = useMemo(() => {
+        if (!draft) return null
+        return [defaultAccounts[0], ...draft.entries, ...(draft.difference_entry ? [draft.difference_entry] : [])]
+    }, [draft, defaultAccounts])
+    const [keepOpen, setKeepOpen] = useState(false)
+
     const form = useForm<BankEntryFormData>({
         defaultValues: {
-            voucher_type: selectedBankAccount?.is_credit_card ? 'Credit Card Entry' : 'Bank Entry',
+            voucher_type: (draft?.voucher_type as JournalEntry['voucher_type'] | undefined) ?? (selectedBankAccount?.is_credit_card ? 'Credit Card Entry' : 'Bank Entry'),
             cheque_date: selectedTransaction.date,
             posting_date: selectedTransaction.date,
-            cheque_no: (selectedTransaction.reference_number || selectedTransaction.description || '').slice(0, 140),
-            user_remark: selectedTransaction.description,
-            entries: defaultAccounts,
+            cheque_no: (draft?.cheque_no || selectedTransaction.reference_number || selectedTransaction.description || '').slice(0, 140),
+            user_remark: draft ? (draft.user_remark ?? '') : selectedTransaction.description,
+            entries: (draftAccounts ?? defaultAccounts) as JournalEntry['accounts'],
         }
     })
 
@@ -381,7 +430,9 @@ const BankEntryForm = ({ selectedTransaction }: { selectedTransaction: Unreconci
     //// Neoffice — added call (10998d9): preview_bank_entry_with_vat is our endpoint. It computes
     //// the VAT split server-side and returns the Journal Entry lines WITHOUT saving anything.
     const { call: previewBankEntry, loading: previewLoading, error: previewError } = useFrappePostCall('mint.apis.bank_reconciliation.preview_bank_entry_with_vat')
-    const { call: createBankEntry, loading: submitLoading, error: submitError } = useFrappePostCall('mint.apis.bank_reconciliation.create_bank_entry_and_reconcile')
+    //// Neoffice — a draft entry is completed (rewritten, submitted, reconciled), not created anew: it stays linked to its scan.
+    const { call: createBankEntry, loading: submitLoading, error: submitError } = useFrappePostCall(
+        draft ? 'mint.apis.bank_reconciliation.complete_draft_je_and_reconcile' : 'mint.apis.bank_reconciliation.create_bank_entry_and_reconcile')
 
     const setBankRecUnreconcileModalAtom = useSetAtom(bankRecUnreconcileModalAtom)
     const addToActionLog = useUpdateActionLog()
@@ -399,7 +450,8 @@ const BankEntryForm = ({ selectedTransaction }: { selectedTransaction: Unreconci
             bank_transaction_name: selectedTransaction.name,
             ...data,
             is_vat_excluded: false,  // Always use TTC mode (amounts include VAT)
-            disable_vat_calculation: vatDisabledValue  // Use state to disable VAT calculation
+            disable_vat_calculation: vatDisabledValue,  // Use state to disable VAT calculation
+            keep_open: draft ? keepOpen : undefined
         }).then((result) => {
             console.log("Preview API Response:", result)
             // frappe-react-sdk wraps the response in a 'message' field
@@ -421,7 +473,8 @@ const BankEntryForm = ({ selectedTransaction }: { selectedTransaction: Unreconci
                 bank_transaction_name: selectedTransaction.name,
                 ...data,
                 is_vat_excluded: false,  // Always use TTC mode (amounts include VAT)
-                disable_vat_calculation: vatDisabled  // Use state to disable VAT calculation
+                disable_vat_calculation: vatDisabled,  // Use state to disable VAT calculation
+                ...(draft ? { journal_entry_name: draft.journal_entry, keep_open: keepOpen } : {})
             })
 
             //// Neoffice — defensive (bc1a48f). create_bank_entry_and_reconcile now returns the Journal
@@ -497,6 +550,20 @@ const BankEntryForm = ({ selectedTransaction }: { selectedTransaction: Unreconci
         }
     }
 
+    //// Neoffice — "leave the rest open" takes the row of the difference away (the bank row then follows the rest),
+    //// and puts it back when it is unticked.
+    const onKeepOpenChange = (checked: boolean) => {
+        setKeepOpen(checked)
+        const rows = form.getValues('entries')
+        if (!draft?.difference_entry) return
+        const last = draft.entries.length + 1
+        if (checked && rows.length > last) {
+            form.setValue('entries', rows.slice(0, last))
+        } else if (!checked && rows.length <= last) {
+            form.setValue('entries', [...rows, draft.difference_entry as JournalEntryAccount])
+        }
+    }
+
     const onEditPreview = () => {
         setPreviewData(null)
     }
@@ -556,6 +623,24 @@ const BankEntryForm = ({ selectedTransaction }: { selectedTransaction: Unreconci
                             }} />
                     </div>
                 </div>
+
+                {/* //// Neoffice — completing the entry of a scanned ticket: what the bank says, what the ticket says, and the way out */}
+                {draft && (
+                    <div className='rounded-md border border-amber-300 bg-amber-50 p-3 text-sm space-y-2'>
+                        <div className='font-medium text-amber-900'>
+                            {_("The bank line is {0} against {1} on the ticket {2}: the difference is the last row of the table, on the account of the ticket.", [formatCurrency(draft.bank_amount, draft.currency), formatCurrency(draft.entry_amount, draft.currency), draft.journal_entry])}
+                        </div>
+                        <div className='text-muted-foreground'>
+                            {_("Change the rows as you wish, the VAT of the added rows is cut as the rule of their account says. Add a row for another expense of the same payment.")}
+                        </div>
+                        {draft.difference > 0 && draft.difference_entry && (
+                            <label className='flex items-start gap-2'>
+                                <Checkbox checked={keepOpen} onCheckedChange={(checked) => onKeepOpenChange(checked === true)} className='mt-0.5' />
+                                <span>{_("Leave the rest of the bank line open: it pays another ticket")}</span>
+                            </label>
+                        )}
+                    </div>
+                )}
 
                 <div>
                     <Entries company={selectedTransaction.company ?? ''} isWithdrawal={isWithdrawal} currency={selectedTransaction.currency ?? getCompanyCurrency(selectedTransaction.company ?? '')} />

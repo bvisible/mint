@@ -432,7 +432,9 @@ def preview_bank_entry_with_vat(bank_transaction_name: str,
                                 voucher_type: str = "Bank Entry",
                                 dimensions: dict = None,
                                 is_vat_excluded: bool = False,
-                                disable_vat_calculation: bool = False):
+                                disable_vat_calculation: bool = False,
+                                # //// Neoffice — the rest of the bank line pays another document (see complete_draft_je_and_reconcile)
+                                keep_open: bool = False):
     """
         Preview a bank entry with VAT calculations without saving
 
@@ -465,6 +467,9 @@ def preview_bank_entry_with_vat(bank_transaction_name: str,
         disable_vat_calculation=disable_vat_calculation,
         company=company
     )
+
+    if keep_open:
+        _bank_row_follows_the_rest(processed_entries, is_withdrawal)
 
     # Build the journal entry structure (same logic as create_bank_entry_and_reconcile)
     journal_entry_lines = []
@@ -1032,7 +1037,8 @@ def subtract_allocations_for_drafts(gl_account, vouchers):
 # //// paid 990.00 (the tip added on the terminal): the entry used to be submitted for its own sum and reconciled against
 # //// the bank's, and the bank line did not close. The person now sees the difference, picks the account it goes to (the
 # //// account of the entry's own expense line by default: a tip is the same expense), and the entry is completed with
-# //// one line for the difference, and its bank line brought to what the bank says, before it is submitted. A
+# //// the lines of the difference (its base and its VAT, cut as the rule of the account says), and its bank line brought
+# //// to what the bank says, before it is submitted. A
 # //// difference never goes through by itself: it needs the account the person chose. Without any difference this
 # //// is exactly the old path. To drop when upstream reconciles a draft entry for a different amount.
 DIFFERENCE_STEP = 0.005
@@ -1061,9 +1067,12 @@ def _draft_je_difference(bank_transaction, je) -> frappe._dict:
     )
 
 
-def _difference_default_account(je, facts) -> str | None:
-    """The account a difference goes to by default: that of the entry's biggest line on the other side of the bank
-    (the expense of a payment, the income of a deposit), unless it is a tax account; else the company's gap account."""
+def _difference_default_account(je, facts, scan=None) -> tuple[str | None, str]:
+    """The account a difference goes to by default, and where it comes from. A ticket is one expense: the difference
+    is booked where the ticket was, so the account of the entry's biggest line on the other side of the bank (the expense
+    of a payment, the income of a deposit), unless it is a tax account, comes first ("entry": a person validated it,
+    often on Nora's proposal). Without such a line, the account Nora proposed for the scan ("nora"); else the company's
+    gap account ("settings"). Facts only: no word is read."""
     counter = "debit_in_account_currency" if facts.withdrawal else "credit_in_account_currency"
     best, best_amount = None, 0.0
     for row in je.accounts:
@@ -1073,67 +1082,205 @@ def _difference_default_account(je, facts) -> str | None:
             continue
         best, best_amount = row.account, flt(row.get(counter))
     if best:
-        return best
+        return best, "entry"
+    if scan and scan.get("nora_account"):
+        return scan["nora_account"], "nora"
     from mint.apis.payment_gap import get_settings
 
     settings = get_settings(facts.company)
-    return settings.account_purchases if facts.withdrawal else settings.account
+    return (settings.account_purchases if facts.withdrawal else settings.account), "settings"
+
+
+def _scan_of_entry(je) -> dict | None:
+    """The scanned document a draft entry was made from, with what Nora proposed for it: shown beside the difference."""
+    if not frappe.db.exists("DocType", "Document Scan"):
+        return None
+    name = frappe.db.get_value("Document Scan", {"linked_doctype": "Journal Entry", "linked_document": je.name})
+    if not name:
+        return None
+    scan = frappe.db.get_value(
+        "Document Scan",
+        name,
+        ["supplier_name", "document_reference_number", "date", "total_amount", "currency", "description"],
+        as_dict=True,
+    )
+    scan["name"] = name
+    proposal = frappe.get_all(
+        "NORA Suggestion",
+        filters={"parent": name, "parenttype": "Document Scan"},
+        fields=["suggested_account", "account_label", "confidence", "source"],
+        order_by="confidence desc, idx asc",
+        limit=1,
+    )
+    if proposal:
+        scan["nora_account"] = proposal[0].suggested_account
+        scan["nora_label"] = proposal[0].account_label
+        scan["nora_confidence"] = proposal[0].confidence
+    return scan
 
 
 @frappe.whitelist()
 def get_draft_je_difference(bank_transaction_name: str, journal_entry_name: str):
-    """The difference between a bank line and a draft entry, and the account it would go to: what the window of
-    « Submit & Reconcile » shows before the person decides. {difference: 0} when the sums agree to the cent."""
+    """The difference between a bank line and a draft entry, and what the table of the bank entry needs to be filled
+    in for the person: the entry's own lines (already split into base and VAT: `skip_vat`) and one more row for the
+    difference, on the account it goes to by default. {difference: 0} when the sums agree to the cent."""
     transaction = frappe.get_doc("Bank Transaction", bank_transaction_name)
     transaction.check_permission("read")
     je = frappe.get_doc("Journal Entry", journal_entry_name)
     je.check_permission("read")
     facts = _draft_je_difference(transaction, je)
+    scan = _scan_of_entry(je)
+    default_account, default_source = _difference_default_account(je, facts, scan)
+    has_difference = abs(facts.difference) > DIFFERENCE_STEP
+    can_complete = len(facts.bank_rows) == 1
+    entries = [
+        {
+            "account": row.account,
+            "debit": flt(row.debit_in_account_currency, 2),
+            "credit": flt(row.credit_in_account_currency, 2),
+            "cost_center": row.cost_center,
+            "party_type": row.party_type,
+            "party": row.party,
+            "user_remark": row.user_remark,
+            "skip_vat": 1,
+        }
+        for row in je.accounts
+        if row.account != facts.bank_account
+    ]
+    difference_entry = None
+    if has_difference and can_complete and default_account:
+        # the difference goes on the other side of the bank: a debit when the bank line grew on the credit side, and the
+        # other way round when it shrank (and for a deposit, the mirror)
+        on_debit = (facts.difference > 0) if facts.withdrawal else (facts.difference < 0)
+        amount = abs(facts.difference)
+        difference_entry = {
+            "account": default_account,
+            "debit": amount if on_debit else 0,
+            "credit": 0 if on_debit else amount,
+            "cost_center": next((row.cost_center for row in je.accounts if row.cost_center), None),
+        }
     return {
-        "difference": facts.difference if abs(facts.difference) > DIFFERENCE_STEP else 0,
+        "difference": facts.difference if has_difference else 0,
         "bank_amount": facts.bank_amount,
         "entry_amount": facts.entry_amount,
         "withdrawal": facts.withdrawal,
         "currency": frappe.get_cached_value("Company", facts.company, "default_currency"),
-        "default_account": _difference_default_account(je, facts),
+        # where the default account comes from: "entry" (the account the ticket was booked on), "nora", "settings"
+        "default_source": default_source,
+        "scan": scan,
+        "entries": entries,
+        "difference_entry": difference_entry,
+        "cheque_no": je.cheque_no,
+        "voucher_type": je.voucher_type,
+        "user_remark": je.user_remark,
         # the entry can only be completed when it has exactly one line on the bank account
-        "can_complete": len(facts.bank_rows) == 1,
+        "can_complete": can_complete,
     }
 
 
-def _complete_draft_je_with_difference(je, facts, difference_account: str):
-    """Add the line of the difference to the draft entry and bring its bank line to what the bank says.
+def _bank_row_follows_the_rest(entries: list, withdrawal: bool):
+    """The rest of the bank line pays another document: the bank row of the entry is brought to what the other lines
+    make, so the entry is balanced for its own sum and the bank line keeps the rest open (see keep_open)."""
+    bank_rows = [row for row in entries if row.get("bank_account") is not None]
+    if len(bank_rows) != 1:
+        return
+    others = [row for row in entries if row.get("bank_account") is None]
+    debit = flt(sum(flt(row.get("debit")) for row in others), 2)
+    credit = flt(sum(flt(row.get("credit")) for row in others), 2)
+    bank = bank_rows[0]
+    bank["debit"], bank["credit"] = (0, flt(debit - credit, 2)) if withdrawal else (flt(credit - debit, 2), 0)
+    bank["amount"] = max(bank["debit"], bank["credit"])
 
-    A withdrawal that cost more than the entry: the bank line (credit) grows, the difference is a debit. Less: the bank
-    line shrinks, the difference is a credit. A deposit mirrors it. No tax is added: the difference is booked whole."""
-    if len(facts.bank_rows) != 1:
-        frappe.throw(
-            _("Journal Entry {0} has {1} lines on the bank account: it cannot be completed with a difference.").format(
-                je.name, len(facts.bank_rows)
-            )
-        )
-    if not difference_account or not frappe.db.exists("Account", difference_account):
-        frappe.throw(_("Choose the account the difference of {0} goes to.").format(fmt_money(abs(facts.difference))))
-    account = frappe.db.get_value(
-        "Account", difference_account, ["company", "is_group", "disabled"], as_dict=True
+
+# //// Neoffice — added: a draft entry made from a scanned ticket is completed in the table of the bank entry. The table
+# //// comes filled with the entry's own lines and one row for what the bank line says more (or less); the person
+# //// changes the rows, sees the VAT cut as the rule of each account says (the preview), and the SAME entry is rewritten,
+# //// submitted and reconciled, so it stays linked to its scanned document. `keep_open`: the bank line also pays
+# //// another ticket: the entry is submitted for its own sum and the rest of the bank line stays to be matched.
+@frappe.whitelist(methods=['POST'])
+def complete_draft_je_and_reconcile(bank_transaction_name: str,
+                                    journal_entry_name: str,
+                                    cheque_date: str | datetime.date,
+                                    posting_date: str | datetime.date,
+                                    cheque_no: str,
+                                    entries: list,
+                                    user_remark: str = None,
+                                    voucher_type: str = None,
+                                    dimensions: dict = None,
+                                    is_vat_excluded: bool = False,
+                                    disable_vat_calculation: bool = False,
+                                    keep_open: bool = False):
+    bank_transaction = frappe.get_doc("Bank Transaction", bank_transaction_name)
+    je = frappe.get_doc("Journal Entry", journal_entry_name)
+    je.check_permission("write")
+    if je.docstatus != 0:
+        frappe.throw(_("Journal Entry {0} is not a draft").format(journal_entry_name))
+
+    is_withdrawal = flt(bank_transaction.withdrawal) > 0.0
+    dimensions = dimensions or {}
+    default_cost_center = get_default_cost_center(je.company)
+
+    processed_entries = calculate_journal_entry_with_vat(
+        entries=entries,
+        is_withdrawal=is_withdrawal,
+        is_vat_excluded=is_vat_excluded,
+        disable_vat_calculation=disable_vat_calculation,
+        company=je.company,
     )
-    if account.company != facts.company or account.is_group or account.disabled:
-        frappe.throw(_("Account {0} cannot take the difference.").format(difference_account))
+    if keep_open:
+        _bank_row_follows_the_rest(processed_entries, is_withdrawal)
+        side = "credit" if is_withdrawal else "debit"
+        if flt(sum(flt(row.get(side)) for row in processed_entries if row.get("bank_account") is not None), 2) > flt(
+            bank_transaction.unallocated_amount, 2
+        ):
+            frappe.throw(_("The entry is more than the bank line: the rest cannot be left open."))
 
-    bank_row = facts.bank_rows[0]
-    bank_row.set(facts.side, flt(bank_row.get(facts.side)) + facts.difference)
-
-    # the difference goes on the other side of the bank: a debit when the bank line grew on the credit side, and the
-    # other way round when it shrank (and for a deposit, the mirror)
-    grew = facts.difference > 0
-    on_debit = grew if facts.withdrawal else not grew
-    counter = "debit_in_account_currency" if on_debit else "credit_in_account_currency"
-    # the cost center of the entry's own lines, so that the difference is reported where the ticket is
-    cost_center = next((row.cost_center for row in je.accounts if row.cost_center), None)
-    je.append(
-        "accounts",
-        {"account": difference_account, counter: abs(facts.difference), "cost_center": cost_center},
+    je.set("accounts", [])
+    for entry in processed_entries:
+        if not entry.get("account"):
+            continue
+        cost_center = entry.get("cost_center") or dimensions.get("cost_center")
+        if not cost_center and frappe.get_cached_value("Account", entry["account"], "report_type") == "Profit and Loss":
+            cost_center = default_cost_center
+        je.append("accounts", {
+            "account": entry["account"],
+            "debit_in_account_currency": flt(entry.get("debit")),
+            "credit_in_account_currency": flt(entry.get("credit")),
+            "party_type": entry.get("party_type") if entry.get("party") else None,
+            "party": entry.get("party"),
+            "user_remark": entry.get("user_remark"),
+            "bank_account": entry.get("bank_account"),
+            "cost_center": cost_center,
+        })
+    if voucher_type:
+        je.voucher_type = voucher_type
+    je.posting_date = posting_date
+    je.cheque_date = cheque_date
+    je.cheque_no = cheque_no
+    if user_remark is not None:
+        je.user_remark = user_remark
+    je.save()
+    je.add_comment(
+        "Info",
+        _("Completed from the bank line {0}: {1} against {2} on the scanned document.").format(
+            bank_transaction_name,
+            fmt_money(flt(bank_transaction.unallocated_amount, 2), currency=bank_transaction.currency),
+            fmt_money(flt(je.total_debit, 2), currency=bank_transaction.currency),
+        ),
     )
+    je.submit()
+
+    paid_amount = bank_transaction.deposit if flt(bank_transaction.deposit) > 0.0 else bank_transaction.withdrawal
+    transaction = reconcile_vouchers(bank_transaction_name, json.dumps([{
+        "payment_doctype": "Journal Entry",
+        "payment_name": je.name,
+        "amount": paid_amount,
+    }]), is_new_voucher=False)
+    return {
+        "transaction": transaction,
+        "journal_entry": je.name,
+        "bank_transaction": bank_transaction_name,
+    }
 
 
 @frappe.whitelist(methods=['POST'])
@@ -1143,8 +1290,6 @@ def submit_draft_je_and_reconcile(
     posting_date: str | datetime.date = None,
     cheque_date: str | datetime.date = None,
     user_remark: str = None,
-    # //// Neoffice — new param: account to book a ticket/bank-line difference on, chosen in the "Submit & Reconcile" window (37d7e96 "feat(bank-rec): a draft entry from a scanned ticket reconciles against a bank line of another sum")
-    difference_account: str = None,
 ):
     """
     Submit a draft Journal Entry and reconcile it with the bank transaction.
@@ -1188,24 +1333,18 @@ def submit_draft_je_and_reconcile(
     if user_remark is not None:
         je.user_remark = user_remark
 
-    # //// Neoffice — a difference between the bank line and the entry is booked on the account the person chose,
-    # //// by a line of its own, before the entry is submitted (see _complete_draft_je_with_difference).
+    # //// Neoffice — an entry that does not match the bank line to the cent is completed in the table of the bank
+    # //// entry (complete_draft_je_and_reconcile), never submitted for another sum than the bank's.
     facts = _draft_je_difference(bank_transaction, je)
-    difference = facts.difference if abs(facts.difference) > DIFFERENCE_STEP else 0
-    if difference:
-        _complete_draft_je_with_difference(je, facts, difference_account)
+    if abs(facts.difference) > DIFFERENCE_STEP:
+        frappe.throw(
+            _("The bank line is {0} different from the entry: complete the entry in the bank entry table.").format(
+                fmt_money(facts.difference, currency=frappe.get_cached_value("Company", je.company, "default_currency"))
+            )
+        )
 
     # Save and submit the Journal Entry
     je.save()
-    # //// Neoffice — see the block marker above: logs the difference booked on the entry
-    if difference:
-        je.add_comment(
-            "Info",
-            _("The bank line is {0} different from the scanned document: the difference was booked on {1}.").format(
-                fmt_money(difference, currency=frappe.get_cached_value("Company", je.company, "default_currency")),
-                difference_account,
-            ),
-        )
     je.submit()
 
     # Get the amount for reconciliation

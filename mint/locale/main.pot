@@ -5258,3 +5258,39 @@ msgstr ""
 #: mint/apis/bank_reconciliation.py
 msgid "The bank line is {0} different from the scanned document: the difference was booked on {1}."
 msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Complete in the table"
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Complete the entry of the ticket"
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The bank line says another sum than the ticket: the table comes with the ticket and one row for the difference."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The bank line is {0} against {1} on the ticket {2}: the difference is the last row of the table, on the account of the ticket."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Change the rows as you wish, the VAT of the added rows is cut as the rule of their account says. Add a row for another expense of the same payment."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Leave the rest of the bank line open: it pays another ticket"
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The bank line is {0} different from the entry: complete the entry in the bank entry table."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The entry is more than the bank line: the rest cannot be left open."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Completed from the bank line {0}: {1} against {2} on the scanned document."
+msgstr ""
