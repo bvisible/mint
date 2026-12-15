@@ -1143,6 +1143,7 @@ def submit_draft_je_and_reconcile(
     posting_date: str | datetime.date = None,
     cheque_date: str | datetime.date = None,
     user_remark: str = None,
+    # //// Neoffice — new param: account to book a ticket/bank-line difference on, chosen in the "Submit & Reconcile" window (37d7e96 "feat(bank-rec): a draft entry from a scanned ticket reconciles against a bank line of another sum")
     difference_account: str = None,
 ):
     """
@@ -1196,6 +1197,7 @@ def submit_draft_je_and_reconcile(
 
     # Save and submit the Journal Entry
     je.save()
+    # //// Neoffice — see the block marker above: logs the difference booked on the entry
     if difference:
         je.add_comment(
             "Info",
