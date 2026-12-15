@@ -5218,3 +5218,43 @@ msgstr ""
 msgid "{} invoices"
 msgstr ""
 
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "The bank line is {0} more than the entry ({1} against {2})."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "The bank line is {0} less than the entry ({1} against {2})."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "Book the difference on"
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "Choose the account of the difference"
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "The entry is completed with one line for the difference, without VAT, and its bank line is brought to the bank's amount. A tip is booked like the expense it belongs to."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "This entry has several lines on the bank account: it cannot be completed with a difference here."
+msgstr ""
+
+#: mint/apis/bank_reconciliation.py
+msgid "Journal Entry {0} has {1} lines on the bank account: it cannot be completed with a difference."
+msgstr ""
+
+#: mint/apis/bank_reconciliation.py
+msgid "Choose the account the difference of {0} goes to."
+msgstr ""
+
+#: mint/apis/bank_reconciliation.py
+msgid "Account {0} cannot take the difference."
+msgstr ""
+
+#: mint/apis/bank_reconciliation.py
+msgid "The bank line is {0} different from the scanned document: the difference was booked on {1}."
+msgstr ""

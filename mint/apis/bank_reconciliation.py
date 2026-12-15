@@ -4,6 +4,8 @@ from frappe import _
 # //// credit through flt: the SPA posts amounts as strings and a bare sum() of them silently
 # //// concatenated. Upstream imports no flt here.
 from frappe.utils import flt
+# //// Neoffice — added: fmt_money says the difference of a draft entry (get_draft_je_difference).
+from frappe.utils import fmt_money
 import json
 import datetime
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import create_payment_entry_bts, create_journal_entry_bts
@@ -1025,6 +1027,115 @@ def subtract_allocations_for_drafts(gl_account, vouchers):
     return copied
 
 
+# //// Neoffice — the difference between a bank line and the draft entry made from a scanned ticket.
+# //// ERPNext and upstream Mint match a draft entry to a bank line only to the cent. A ticket says 975.60 and the card
+# //// paid 990.00 (the tip added on the terminal): the entry used to be submitted for its own sum and reconciled against
+# //// the bank's, and the bank line did not close. The person now sees the difference, picks the account it goes to (the
+# //// account of the entry's own expense line by default: a tip is the same expense), and the entry is completed with
+# //// one line for the difference, and its bank line brought to what the bank says, before it is submitted. A
+# //// difference never goes through by itself: it needs the account the person chose. Without any difference this
+# //// is exactly the old path. To drop when upstream reconciles a draft entry for a different amount.
+DIFFERENCE_STEP = 0.005
+
+
+def _draft_je_difference(bank_transaction, je) -> frappe._dict:
+    """What the bank line and the draft entry disagree on, as plain facts (nothing is guessed from a word).
+
+    `bank_rows` are the entry's lines on the bank account; `difference` is the bank's sum less the entry's, in the
+    direction of the line (a withdrawal paid more than the entry says: positive)."""
+    bank = frappe.db.get_value("Bank Account", bank_transaction.bank_account, ["account", "company"], as_dict=True)
+    withdrawal = flt(bank_transaction.withdrawal) > 0
+    side = "credit_in_account_currency" if withdrawal else "debit_in_account_currency"
+    bank_rows = [row for row in je.accounts if row.account == bank.account]
+    entry_amount = flt(sum(flt(row.get(side)) for row in bank_rows), 2)
+    bank_amount = flt(bank_transaction.unallocated_amount, 2)
+    return frappe._dict(
+        withdrawal=withdrawal,
+        side=side,
+        bank_account=bank.account,
+        company=bank.company,
+        bank_rows=bank_rows,
+        bank_amount=bank_amount,
+        entry_amount=entry_amount,
+        difference=flt(bank_amount - entry_amount, 2),
+    )
+
+
+def _difference_default_account(je, facts) -> str | None:
+    """The account a difference goes to by default: that of the entry's biggest line on the other side of the bank
+    (the expense of a payment, the income of a deposit), unless it is a tax account; else the company's gap account."""
+    counter = "debit_in_account_currency" if facts.withdrawal else "credit_in_account_currency"
+    best, best_amount = None, 0.0
+    for row in je.accounts:
+        if row.account == facts.bank_account or flt(row.get(counter)) <= best_amount:
+            continue
+        if frappe.db.get_value("Account", row.account, "account_type") == "Tax":
+            continue
+        best, best_amount = row.account, flt(row.get(counter))
+    if best:
+        return best
+    from mint.apis.payment_gap import get_settings
+
+    settings = get_settings(facts.company)
+    return settings.account_purchases if facts.withdrawal else settings.account
+
+
+@frappe.whitelist()
+def get_draft_je_difference(bank_transaction_name: str, journal_entry_name: str):
+    """The difference between a bank line and a draft entry, and the account it would go to: what the window of
+    « Submit & Reconcile » shows before the person decides. {difference: 0} when the sums agree to the cent."""
+    transaction = frappe.get_doc("Bank Transaction", bank_transaction_name)
+    transaction.check_permission("read")
+    je = frappe.get_doc("Journal Entry", journal_entry_name)
+    je.check_permission("read")
+    facts = _draft_je_difference(transaction, je)
+    return {
+        "difference": facts.difference if abs(facts.difference) > DIFFERENCE_STEP else 0,
+        "bank_amount": facts.bank_amount,
+        "entry_amount": facts.entry_amount,
+        "withdrawal": facts.withdrawal,
+        "currency": frappe.get_cached_value("Company", facts.company, "default_currency"),
+        "default_account": _difference_default_account(je, facts),
+        # the entry can only be completed when it has exactly one line on the bank account
+        "can_complete": len(facts.bank_rows) == 1,
+    }
+
+
+def _complete_draft_je_with_difference(je, facts, difference_account: str):
+    """Add the line of the difference to the draft entry and bring its bank line to what the bank says.
+
+    A withdrawal that cost more than the entry: the bank line (credit) grows, the difference is a debit. Less: the bank
+    line shrinks, the difference is a credit. A deposit mirrors it. No tax is added: the difference is booked whole."""
+    if len(facts.bank_rows) != 1:
+        frappe.throw(
+            _("Journal Entry {0} has {1} lines on the bank account: it cannot be completed with a difference.").format(
+                je.name, len(facts.bank_rows)
+            )
+        )
+    if not difference_account or not frappe.db.exists("Account", difference_account):
+        frappe.throw(_("Choose the account the difference of {0} goes to.").format(fmt_money(abs(facts.difference))))
+    account = frappe.db.get_value(
+        "Account", difference_account, ["company", "is_group", "disabled"], as_dict=True
+    )
+    if account.company != facts.company or account.is_group or account.disabled:
+        frappe.throw(_("Account {0} cannot take the difference.").format(difference_account))
+
+    bank_row = facts.bank_rows[0]
+    bank_row.set(facts.side, flt(bank_row.get(facts.side)) + facts.difference)
+
+    # the difference goes on the other side of the bank: a debit when the bank line grew on the credit side, and the
+    # other way round when it shrank (and for a deposit, the mirror)
+    grew = facts.difference > 0
+    on_debit = grew if facts.withdrawal else not grew
+    counter = "debit_in_account_currency" if on_debit else "credit_in_account_currency"
+    # the cost center of the entry's own lines, so that the difference is reported where the ticket is
+    cost_center = next((row.cost_center for row in je.accounts if row.cost_center), None)
+    je.append(
+        "accounts",
+        {"account": difference_account, counter: abs(facts.difference), "cost_center": cost_center},
+    )
+
+
 @frappe.whitelist(methods=['POST'])
 def submit_draft_je_and_reconcile(
     bank_transaction_name: str,
@@ -1032,6 +1143,7 @@ def submit_draft_je_and_reconcile(
     posting_date: str | datetime.date = None,
     cheque_date: str | datetime.date = None,
     user_remark: str = None,
+    difference_account: str = None,
 ):
     """
     Submit a draft Journal Entry and reconcile it with the bank transaction.
@@ -1075,8 +1187,23 @@ def submit_draft_je_and_reconcile(
     if user_remark is not None:
         je.user_remark = user_remark
 
+    # //// Neoffice — a difference between the bank line and the entry is booked on the account the person chose,
+    # //// by a line of its own, before the entry is submitted (see _complete_draft_je_with_difference).
+    facts = _draft_je_difference(bank_transaction, je)
+    difference = facts.difference if abs(facts.difference) > DIFFERENCE_STEP else 0
+    if difference:
+        _complete_draft_je_with_difference(je, facts, difference_account)
+
     # Save and submit the Journal Entry
     je.save()
+    if difference:
+        je.add_comment(
+            "Info",
+            _("The bank line is {0} different from the scanned document: the difference was booked on {1}.").format(
+                fmt_money(difference, currency=frappe.get_cached_value("Company", je.company, "default_currency")),
+                difference_account,
+            ),
+        )
     je.submit()
 
     # Get the amount for reconciliation

@@ -5474,3 +5474,43 @@ msgstr "Comptabilise le paiement et solde la facture."
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx
 msgid "Invoice settled and bank line reconciled"
 msgstr "Facture soldée et ligne bancaire rapprochée"
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "The bank line is {0} more than the entry ({1} against {2})."
+msgstr "La ligne bancaire est de {0} de plus que l'écriture ({1} contre {2})."
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "The bank line is {0} less than the entry ({1} against {2})."
+msgstr "La ligne bancaire est de {0} de moins que l'écriture ({1} contre {2})."
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "Book the difference on"
+msgstr "Comptabiliser la différence sur"
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "Choose the account of the difference"
+msgstr "Choisir le compte de la différence"
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "The entry is completed with one line for the difference, without VAT, and its bank line is brought to the bank's amount. A tip is booked like the expense it belongs to."
+msgstr "L'écriture est complétée par une ligne pour la différence, sans TVA, et sa ligne bancaire est ramenée au montant de la banque. Un pourboire se comptabilise comme la dépense à laquelle il appartient."
+
+#: frontend/src/components/features/BankReconciliation/DraftJEModal.tsx
+msgid "This entry has several lines on the bank account: it cannot be completed with a difference here."
+msgstr "Cette écriture a plusieurs lignes sur le compte bancaire : elle ne peut pas être complétée avec une différence ici."
+
+#: mint/apis/bank_reconciliation.py
+msgid "Journal Entry {0} has {1} lines on the bank account: it cannot be completed with a difference."
+msgstr "L'écriture de journal {0} a {1} lignes sur le compte bancaire : elle ne peut pas être complétée avec une différence."
+
+#: mint/apis/bank_reconciliation.py
+msgid "Choose the account the difference of {0} goes to."
+msgstr "Choisir le compte où va la différence de {0}."
+
+#: mint/apis/bank_reconciliation.py
+msgid "Account {0} cannot take the difference."
+msgstr "Le compte {0} ne peut pas recevoir la différence."
+
+#: mint/apis/bank_reconciliation.py
+msgid "The bank line is {0} different from the scanned document: the difference was booked on {1}."
+msgstr "La ligne bancaire est différente de {0} du document scanné : la différence a été comptabilisée sur {1}."

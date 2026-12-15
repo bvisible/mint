@@ -3,17 +3,21 @@
 //// submitted vouchers for matching, so an accountant had to leave Mint, submit the JE and
 //// come back. Pairs with get_linked_payments / submit_draft_je_and_reconcile in
 //// mint/apis/bank_reconciliation.py.
+//// It also carries the DIFFERENCE between the entry made from a scanned ticket and what the bank says (a tip
+//// added on the card terminal): the person sees it, picks the account it goes to, and the entry is completed
+//// with that line before it is submitted (get_draft_je_difference, difference_account).
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { bankRecDraftJEModalAtom, bankRecSelectedTransactionAtom, bankRecUnreconcileModalAtom, selectedBankAccountAtom } from "./bankRecAtoms"
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogHeader, DialogFooter, DialogClose } from "@/components/ui/dialog"
 import _ from "@/lib/translate"
 import { useRefreshUnreconciledTransactions } from "./utils"
 import { useForm } from "react-hook-form"
-import { useFrappePostCall } from "frappe-react-sdk"
+import { useFrappeGetCall, useFrappePostCall } from "frappe-react-sdk"
+import { useEffect } from "react"
 import { toast } from "sonner"
 import ErrorBanner from "@/components/ui/error-banner"
 import { Button } from "@/components/ui/button"
-import { DateField, SmallTextField } from "@/components/ui/form-elements"
+import { AccountFormField, DateField, SmallTextField } from "@/components/ui/form-elements"
 import { Form } from "@/components/ui/form"
 import { formatCurrency } from "@/lib/numbers"
 import { formatDate } from "@/lib/date"
@@ -25,6 +29,18 @@ interface DraftJEFormData {
     posting_date: string
     cheque_date: string
     user_remark: string
+    difference_account: string
+}
+
+//// Neoffice — what get_draft_je_difference answers.
+interface DraftJEDifference {
+    difference: number
+    bank_amount: number
+    entry_amount: number
+    withdrawal: boolean
+    currency: string
+    default_account: string | null
+    can_complete: boolean
 }
 
 const DraftJEModal = () => {
@@ -68,8 +84,24 @@ const DraftJEForm = () => {
             posting_date: transaction?.date ?? voucher.posting_date,
             cheque_date: transaction?.date ?? voucher.reference_date,
             user_remark: voucher.user_remark ?? '',
+            difference_account: '',
         }
     })
+
+    //// Neoffice — the difference between the bank line and the entry, and the account it goes to by default.
+    const { data: differenceData } = useFrappeGetCall<{ message: DraftJEDifference }>(
+        'mint.apis.bank_reconciliation.get_draft_je_difference',
+        { bank_transaction_name: transaction?.name, journal_entry_name: voucher.name },
+        transaction ? undefined : null
+    )
+    const gap = differenceData?.message
+    const hasDifference = !!gap && Math.abs(gap.difference) > 0.005
+
+    useEffect(() => {
+        if (hasDifference && gap?.default_account && !form.getValues('difference_account')) {
+            form.setValue('difference_account', gap.default_account)
+        }
+    }, [hasDifference, gap?.default_account, form])
 
     const onReconcile = useRefreshUnreconciledTransactions()
     const setBankRecUnreconcileModalAtom = useSetAtom(bankRecUnreconcileModalAtom)
@@ -89,6 +121,7 @@ const DraftJEForm = () => {
             posting_date: data.posting_date,
             cheque_date: data.cheque_date,
             user_remark: data.user_remark,
+            difference_account: hasDifference ? data.difference_account : undefined,
         }).then(() => {
             toast.success(_("Journal Entry submitted and reconciled"), {
                 duration: 4000,
@@ -151,6 +184,32 @@ const DraftJEForm = () => {
                         </div>
                     )}
 
+                    {/* //// Neoffice — the difference between the bank line and the entry: said, and decided here. */}
+                    {hasDifference && gap && (
+                        <div className='rounded-md border border-amber-300 bg-amber-50 p-4 space-y-3'>
+                            <div className="text-sm font-medium text-amber-900">
+                                {gap.difference > 0
+                                    ? _("The bank line is {0} more than the entry ({1} against {2}).", [formatCurrency(Math.abs(gap.difference), gap.currency), formatCurrency(gap.bank_amount, gap.currency), formatCurrency(gap.entry_amount, gap.currency)])
+                                    : _("The bank line is {0} less than the entry ({1} against {2}).", [formatCurrency(Math.abs(gap.difference), gap.currency), formatCurrency(gap.bank_amount, gap.currency), formatCurrency(gap.entry_amount, gap.currency)])}
+                            </div>
+                            {gap.can_complete ? (
+                                <>
+                                    <AccountFormField
+                                        name='difference_account'
+                                        label={_("Book the difference on")}
+                                        isRequired
+                                        rules={{ required: _("Choose the account of the difference") }}
+                                        formDescription={_("The entry is completed with one line for the difference, without VAT, and its bank line is brought to the bank's amount. A tip is booked like the expense it belongs to.")}
+                                    />
+                                </>
+                            ) : (
+                                <div className="text-sm text-destructive">
+                                    {_("This entry has several lines on the bank account: it cannot be completed with a difference here.")}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
                     {/* Form Fields */}
                     <div className='grid grid-cols-2 gap-4'>
                         <DateField
@@ -179,7 +238,7 @@ const DraftJEForm = () => {
                         <DialogClose asChild>
                             <Button variant={'outline'} disabled={loading}>{_("Cancel")}</Button>
                         </DialogClose>
-                        <Button type='submit' disabled={loading} className="bg-green-600 hover:bg-green-700">
+                        <Button type='submit' disabled={loading || (hasDifference && !gap?.can_complete)} className="bg-green-600 hover:bg-green-700">
                             {loading ? _("Submitting...") : _("Submit & Reconcile")}
                         </Button>
                     </DialogFooter>
