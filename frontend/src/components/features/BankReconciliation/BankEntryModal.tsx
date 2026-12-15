@@ -27,7 +27,10 @@ import { useCallback, useContext, useMemo, useRef, useState, DragEvent } from "r
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
 //// Neoffice — Paperclip / X / FileIcon / Upload added (16d00de), icons of the drop zone.
-import { ArrowDownRight, ArrowUpRight, Plus, Trash2, Paperclip, X, FileIcon, Upload } from "lucide-react"
+import { ArrowDownRight, ArrowUpRight, Plus, Trash2, Paperclip, X, FileIcon, Upload, Lightbulb } from "lucide-react"
+//// Neoffice — the explanations of the reconcile message sit behind a bulb, not on the screen all the time.
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { formatDate } from "@/lib/date"
 import { flt, formatCurrency } from "@/lib/numbers"
 import { cn } from "@/lib/utils"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -217,6 +220,8 @@ interface DraftCompletion {
     cheque_no?: string
     voucher_type?: string
     user_remark?: string
+    posting_date?: string
+    cheque_date?: string
     scan?: { supplier_name?: string, nora_account?: string } | null
     can_complete: boolean
 }
@@ -424,12 +429,16 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
         return [defaultAccounts[0], ...draft.entries, ...(draft.difference_entry ? [draft.difference_entry] : [])]
     }, [draft, defaultAccounts])
     const [keepOpen, setKeepOpen] = useState(false)
+    //// Neoffice — the ticket's own date is not the date of the bank line: said on the message line.
+    const datesDiffer = !!draft?.posting_date && draft.posting_date !== selectedTransaction.date
 
     const form = useForm<BankEntryFormData>({
         defaultValues: {
             //// Neoffice — voucher_type follows the draft being completed, else the usual bank-account default (59ee9f8).
             voucher_type: (draft?.voucher_type as JournalEntry['voucher_type'] | undefined) ?? (selectedBankAccount?.is_credit_card ? 'Credit Card Entry' : 'Bank Entry'),
-            cheque_date: selectedTransaction.date,
+            //// Neoffice — completing a ticket's entry: the posting date is the date of the bank line (the value date), and the
+            //// reference date stays the date of the ticket; two days apart is usual for a card.
+            cheque_date: draft?.cheque_date || selectedTransaction.date,
             posting_date: selectedTransaction.date,
             //// Neoffice — cheque_no, user_remark and entries are seeded from the draft when completing one, not from the transaction (59ee9f8).
             cheque_no: (draft?.cheque_no || selectedTransaction.reference_number || selectedTransaction.description || '').slice(0, 140),
@@ -639,48 +648,54 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                     </div>
                 </div>
 
-                {/* //// Neoffice — reconciling the entry of a scanned ticket: the dates, what the bank says against what the ticket says, and the two ways out of a difference */}
+                {/* //// Neoffice — reconciling the entry of a scanned ticket: ONE line (what the bank says against what the ticket says,
+                    the dates when they differ, the way to leave the rest open); every explanation is behind the bulb. */}
                 {draft && (
-                    <div className={cn('rounded-md border p-3 text-sm space-y-2', draft.difference === 0 ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50')}>
+                    <div className={cn('rounded-md border px-3 py-2 text-sm flex flex-wrap items-center gap-x-4 gap-y-1', draft.difference === 0 ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50')}>
                         {!draft.can_complete ? (
-                            <div className='font-medium text-destructive'>
+                            <span className='font-medium text-destructive'>
                                 {_("This entry has several lines on the bank account: it cannot be completed with a difference here.")}
-                            </div>
+                            </span>
                         ) : draft.difference === 0 ? (
-                            <div className='font-medium text-green-900'>
+                            <span className='font-medium text-green-900'>
                                 {_("The bank line and the ticket {0} are the same sum ({1}).", [draft.journal_entry, formatCurrency(draft.bank_amount, draft.currency)])}
-                            </div>
+                            </span>
                         ) : (
-                            <div className='font-medium text-amber-900'>
+                            <span className='font-medium text-amber-900'>
                                 {_("The bank line is {0} against {1} on the ticket {2}.", [formatCurrency(draft.bank_amount, draft.currency), formatCurrency(draft.entry_amount, draft.currency), draft.journal_entry])}
-                            </div>
+                            </span>
                         )}
-                        {/* //// Neoffice — the window no longer opens on a dates-only step first; the bank line's own
-                            dates are shown and editable right here (527c2dd "Match" on a draft entry opens the bank entry window at once) */}
-                        <div className='text-muted-foreground'>
-                            {_("The dates are those of the bank line: change them here if the entry must carry another one.")}
-                        </div>
-                        {/* //// Neoffice — when there is a difference, the two ways out of it (book it as the last
-                            row, or leave the rest of the bank line open for another ticket) are explained here instead
-                            of a separate step (527c2dd "Match" on a draft entry opens the bank entry window at once) */}
-                        {draft.difference !== 0 && draft.can_complete && (
-                            <div className='space-y-2'>
-                                <div className='text-muted-foreground'>
-                                    {_("Either the difference is booked: it is the last row of the table, on the account of the ticket, and you may change its amount or account (the VAT of the added rows is cut as the rule of their account says). Add a row for another expense of the same payment.")}
-                                </div>
-                                {draft.difference > 0 && (
-                                    <label className='flex items-start gap-2'>
-                                        <Checkbox checked={keepOpen} onCheckedChange={(checked) => onKeepOpenChange(checked === true)} className='mt-0.5' />
-                                        <span>{_("Or leave the rest of the bank line open: it pays another ticket")}</span>
-                                    </label>
+                        {datesDiffer && (
+                            <span className='font-medium text-amber-900'>
+                                {_("Ticket of {0}, bank on {1}.", [formatDate(draft.posting_date), formatDate(selectedTransaction.date)])}
+                            </span>
+                        )}
+                        {draft.difference > 0 && draft.can_complete && (
+                            <label className='flex items-center gap-2'>
+                                <Checkbox checked={keepOpen} onCheckedChange={(checked) => onKeepOpenChange(checked === true)} />
+                                <span>{_("Or leave the rest of the bank line open: it pays another ticket")}</span>
+                            </label>
+                        )}
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <button type='button' aria-label={_("Explanations")} className='ml-auto text-muted-foreground hover:text-foreground'>
+                                    <Lightbulb className='size-4' />
+                                </button>
+                            </TooltipTrigger>
+                            <TooltipContent side='bottom' align='end' className='max-w-md space-y-2 text-left'>
+                                <p>
+                                    {datesDiffer
+                                        ? _("The bank paid on {1}, after the date {0} of the ticket: the entry is booked at the date of the bank (the value date) and the date of the ticket stays as the reference date. Change either date here if needed.", [formatDate(draft.posting_date), formatDate(selectedTransaction.date)])
+                                        : _("The dates are those of the bank line: change them here if the entry must carry another one.")}
+                                </p>
+                                {draft.difference !== 0 && draft.can_complete && (
+                                    <p>{_("Either the difference is booked: it is the last row of the table, on the account of the ticket, and you may change its amount or account (the VAT of the added rows is cut as the rule of their account says). Add a row for another expense of the same payment.")}</p>
                                 )}
                                 {keepOpen && (
-                                    <div className='text-muted-foreground'>
-                                        {_("The entry is validated for its own sum. The rest of the bank line stays to be matched with the next ticket.")}
-                                    </div>
+                                    <p>{_("The entry is validated for its own sum. The rest of the bank line stays to be matched with the next ticket.")}</p>
                                 )}
-                            </div>
-                        )}
+                            </TooltipContent>
+                        </Tooltip>
                     </div>
                 )}
 

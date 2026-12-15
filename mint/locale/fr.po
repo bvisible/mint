@@ -5594,3 +5594,25 @@ msgstr "Ou laissez le reste de la ligne bancaire ouvert : il règle un autre tic
 #: frontend/src/components/features/BankReconciliation
 msgid "The entry is validated for its own sum. The rest of the bank line stays to be matched with the next ticket."
 msgstr "L'écriture est validée pour son propre montant. Le reste de la ligne bancaire reste à rapprocher avec le ticket suivant."
+
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx
+#, python-brace-format
+msgid "Ticket of {0}, bank on {1}."
+msgstr "Ticket du {0}, banque du {1}."
+
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx
+#, python-brace-format
+msgid "The bank paid on {1}, after the date {0} of the ticket: the entry is booked at the date of the bank (the value date) and the date of the ticket stays as the reference date. Change either date here if needed."
+msgstr "La banque a payé le {1}, après la date {0} du ticket : l'écriture est comptabilisée à la date de la banque (date valeur) et la date du ticket reste la date de référence. Chacune des deux dates peut être modifiée ici si nécessaire."
+
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx
+msgid "Explanations"
+msgstr "Explications"
+
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx
+msgid "Scroll down"
+msgstr "Défiler vers le bas"
+
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx
+msgid "Scroll up"
+msgstr "Défiler vers le haut"

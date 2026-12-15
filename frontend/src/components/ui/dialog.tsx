@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
-import { XIcon } from "lucide-react"
+import { ChevronsDownIcon, ChevronsUpIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 //// Neoffice — added: the close button's screen-reader label was bare English text in upstream;
@@ -74,6 +74,66 @@ function DialogOverlay({
   )
 }
 
+//// Neoffice — added: a double chevron tells there is more to read below (and, once scrolled, above) in a long
+//// window, as the desk windows do. It sits in the scrolling content itself, sticky and zero-high, so it takes no
+//// room: DialogContent is the scroller (max-h-[90vh] + overflow-y-auto).
+function useScrollEdges(anchor: React.RefObject<HTMLDivElement | null>) {
+  const [edges, setEdges] = React.useState({ up: false, down: false })
+  React.useEffect(() => {
+    const scroller = anchor.current?.parentElement
+    if (!scroller) return
+    const update = () =>
+      setEdges({
+        up: scroller.scrollTop > 8,
+        down: scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 8,
+      })
+    update()
+    scroller.addEventListener("scroll", update, { passive: true })
+    const observer = new ResizeObserver(update)
+    observer.observe(scroller)
+    Array.from(scroller.children).forEach((child) => observer.observe(child))
+    return () => {
+      scroller.removeEventListener("scroll", update)
+      observer.disconnect()
+    }
+  }, [anchor])
+  return edges
+}
+
+function ScrollCue({ direction }: { direction: "up" | "down" }) {
+  const anchor = React.useRef<HTMLDivElement>(null)
+  const edges = useScrollEdges(anchor)
+  const shown = direction === "down" ? edges.down : edges.up
+  const Icon = direction === "down" ? ChevronsDownIcon : ChevronsUpIcon
+  return (
+    <div
+      ref={anchor}
+      aria-hidden={!shown}
+      className={cn(
+        "pointer-events-none sticky z-20 flex h-0 justify-center",
+        direction === "down" ? "bottom-24 -mt-4" : "top-2 -mb-4"
+      )}
+    >
+      {shown && (
+        <button
+          type="button"
+          aria-label={direction === "down" ? _("Scroll down") : _("Scroll up")}
+          onClick={() => {
+            const scroller = anchor.current?.parentElement
+            scroller?.scrollBy({ top: (direction === "down" ? 1 : -1) * scroller.clientHeight * 0.8, behavior: "smooth" })
+          }}
+          className={cn(
+            "pointer-events-auto flex size-8 items-center justify-center rounded-full border bg-background/95 text-muted-foreground shadow-md hover:text-foreground",
+            direction === "down" ? "-translate-y-full" : ""
+          )}
+        >
+          <Icon className="size-4" />
+        </button>
+      )}
+    </div>
+  )
+}
+
 function DialogContent({
   className,
   children,
@@ -125,7 +185,9 @@ function DialogContent({
         )}
         {...props}
       >
+        <ScrollCue direction="up" />
         {children}
+        <ScrollCue direction="down" />
         <DialogPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
           <XIcon />
           {/* //// Neoffice — see the marker on the translate import above: the close button's screen-reader label was bare English text in upstream, so it stayed English in other languages; it now goes through _() (54d0d0a "fix(i18n): pass bare UI strings and throw titles through the translate helpers"). */}

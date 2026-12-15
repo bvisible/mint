@@ -5338,3 +5338,25 @@ msgstr ""
 #: frontend/src/components/features/BankReconciliation
 msgid "The entry is validated for its own sum. The rest of the bank line stays to be matched with the next ticket."
 msgstr ""
+
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx
+#, python-brace-format
+msgid "Ticket of {0}, bank on {1}."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx
+#, python-brace-format
+msgid "The bank paid on {1}, after the date {0} of the ticket: the entry is booked at the date of the bank (the value date) and the date of the ticket stays as the reference date. Change either date here if needed."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx
+msgid "Explanations"
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx
+msgid "Scroll down"
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx
+msgid "Scroll up"
+msgstr ""
