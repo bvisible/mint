@@ -1,4 +1,6 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
+//// Neoffice — bankRecDraftCompletionAtom added: completing a draft entry's difference with the bank line in this
+//// modal's table (59ee9f8 "feat(bank-rec): a ticket's difference with the bank is completed in the bank entry table, with its VAT").
 import { bankRecDraftCompletionAtom, bankRecRecordJournalEntryModalAtom, bankRecSelectedTransactionAtom, bankRecUnreconcileModalAtom, selectedBankAccountAtom } from "./bankRecAtoms"
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogHeader, DialogFooter, DialogClose } from "@/components/ui/dialog"
 import _ from "@/lib/translate"
@@ -47,6 +49,7 @@ const BankEntryModal = () => {
         if (!open) setCompleting(null)
     }
 
+    // //// Neoffice — see the block marker above: onOpenChange now resets completing
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             {/* //// Neoffice — width rewritten (e582a55), same clamp as the other modals: upstream's width */}
@@ -55,6 +58,7 @@ const BankEntryModal = () => {
                 <DialogHeader>
                     <DialogTitle>{completing ? _("Complete the entry of the ticket") : _("Bank Entry")}</DialogTitle>
                     <DialogDescription>
+                        {/* //// Neoffice — the completing text explains why the table is prefilled with the ticket's rows (59ee9f8). */}
                         {completing
                             ? _("The bank line says another sum than the ticket: the table comes with the ticket and one row for the difference.")
                             : _("Record a journal entry for expenses, income or split transactions.")}
@@ -86,6 +90,7 @@ const RecordBankEntryModalContent = () => {
         </div>
     }
 
+    //// Neoffice — completing a draft entry: render its form filled with the server's rows and difference (59ee9f8).
     if (completing && selectedTransaction.length === 1) {
         if (draftError) return <ErrorBanner error={draftError} />
         if (!draftData?.message) return <div className='p-4'>{_("Loading...")}</div>
@@ -416,9 +421,11 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
 
     const form = useForm<BankEntryFormData>({
         defaultValues: {
+            //// Neoffice — voucher_type follows the draft being completed, else the usual bank-account default (59ee9f8).
             voucher_type: (draft?.voucher_type as JournalEntry['voucher_type'] | undefined) ?? (selectedBankAccount?.is_credit_card ? 'Credit Card Entry' : 'Bank Entry'),
             cheque_date: selectedTransaction.date,
             posting_date: selectedTransaction.date,
+            //// Neoffice — cheque_no, user_remark and entries are seeded from the draft when completing one, not from the transaction (59ee9f8).
             cheque_no: (draft?.cheque_no || selectedTransaction.reference_number || selectedTransaction.description || '').slice(0, 140),
             user_remark: draft ? (draft.user_remark ?? '') : selectedTransaction.description,
             entries: (draftAccounts ?? defaultAccounts) as JournalEntry['accounts'],
@@ -450,6 +457,7 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
             bank_transaction_name: selectedTransaction.name,
             ...data,
             is_vat_excluded: false,  // Always use TTC mode (amounts include VAT)
+            //// Neoffice — keep_open tells the preview to show the bank row following the rest, when completing a draft (59ee9f8).
             disable_vat_calculation: vatDisabledValue,  // Use state to disable VAT calculation
             keep_open: draft ? keepOpen : undefined
         }).then((result) => {
@@ -473,6 +481,7 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                 bank_transaction_name: selectedTransaction.name,
                 ...data,
                 is_vat_excluded: false,  // Always use TTC mode (amounts include VAT)
+                //// Neoffice — journal_entry_name and keep_open are sent only when completing a draft, so the same entry is rewritten (59ee9f8).
                 disable_vat_calculation: vatDisabled,  // Use state to disable VAT calculation
                 ...(draft ? { journal_entry_name: draft.journal_entry, keep_open: keepOpen } : {})
             })

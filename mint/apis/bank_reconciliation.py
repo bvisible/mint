@@ -468,6 +468,8 @@ def preview_bank_entry_with_vat(bank_transaction_name: str,
         company=company
     )
 
+    # //// Neoffice — the preview must also show the bank row following the rest when keep_open, same as
+    # //// complete_draft_je_and_reconcile (59ee9f8 "feat(bank-rec): a ticket's difference with the bank is completed in the bank entry table, with its VAT").
     if keep_open:
         _bank_row_follows_the_rest(processed_entries, is_withdrawal)
 
@@ -1067,6 +1069,9 @@ def _draft_je_difference(bank_transaction, je) -> frappe._dict:
     )
 
 
+# //// Neoffice — scan parameter and the (account, source) tuple return added: when the entry itself has no usable
+# //// line, the difference now falls back to the account Nora proposed for the scanned ticket before the company's
+# //// gap account, and the caller needs to know which of the three it got (59ee9f8).
 def _difference_default_account(je, facts, scan=None) -> tuple[str | None, str]:
     """The account a difference goes to by default, and where it comes from. A ticket is one expense: the difference
     is booked where the ticket was, so the account of the entry's biggest line on the other side of the bank (the expense
@@ -1081,6 +1086,7 @@ def _difference_default_account(je, facts, scan=None) -> tuple[str | None, str]:
         if frappe.db.get_value("Account", row.account, "account_type") == "Tax":
             continue
         best, best_amount = row.account, flt(row.get(counter))
+    # //// Neoffice — see the block marker above: entry line, then Nora's proposal, then the gap account
     if best:
         return best, "entry"
     if scan and scan.get("nora_account"):
@@ -1088,6 +1094,9 @@ def _difference_default_account(je, facts, scan=None) -> tuple[str | None, str]:
     from mint.apis.payment_gap import get_settings
 
     settings = get_settings(facts.company)
+    # //// Neoffice — wrapped with its source tag "settings" (59ee9f8), and _scan_of_entry added below: the scanned
+    # //// document a draft entry comes from, with what Nora proposed for it, so get_draft_je_difference can offer its
+    # //// account before falling back to the company's gap account.
     return (settings.account_purchases if facts.withdrawal else settings.account), "settings"
 
 
@@ -1129,6 +1138,9 @@ def get_draft_je_difference(bank_transaction_name: str, journal_entry_name: str)
     je = frappe.get_doc("Journal Entry", journal_entry_name)
     je.check_permission("read")
     facts = _draft_je_difference(transaction, je)
+    # //// Neoffice ▼▼▼ — added (59ee9f8): the table of the bank entry now comes filled with the draft's own lines
+    # //// (split into base and VAT with `skip_vat`, so the preview re-cuts the VAT instead of double-counting it) and
+    # //// one more row for the difference, on the scan's account when the entry itself has no line to pick it from.
     scan = _scan_of_entry(je)
     default_account, default_source = _difference_default_account(je, facts, scan)
     has_difference = abs(facts.difference) > DIFFERENCE_STEP
@@ -1159,12 +1171,16 @@ def get_draft_je_difference(bank_transaction_name: str, journal_entry_name: str)
             "credit": 0 if on_debit else amount,
             "cost_center": next((row.cost_center for row in je.accounts if row.cost_center), None),
         }
+    # //// Neoffice ▲▲▲
     return {
+        # //// Neoffice — see the block marker above: has_difference replaces the inline threshold check (59ee9f8)
         "difference": facts.difference if has_difference else 0,
         "bank_amount": facts.bank_amount,
         "entry_amount": facts.entry_amount,
         "withdrawal": facts.withdrawal,
         "currency": frappe.get_cached_value("Company", facts.company, "default_currency"),
+        # //// Neoffice — scan, entries, difference_entry and the draft's own cheque_no/voucher_type/user_remark are
+        # //// returned so the bank entry table can be prefilled when completing a draft (59ee9f8).
         # where the default account comes from: "entry" (the account the ticket was booked on), "nora", "settings"
         "default_source": default_source,
         "scan": scan,
@@ -1174,6 +1190,7 @@ def get_draft_je_difference(bank_transaction_name: str, journal_entry_name: str)
         "voucher_type": je.voucher_type,
         "user_remark": je.user_remark,
         # the entry can only be completed when it has exactly one line on the bank account
+        # //// Neoffice — can_complete now comes from the has_difference/can_complete facts computed above (59ee9f8)
         "can_complete": can_complete,
     }
 
@@ -1220,6 +1237,7 @@ def complete_draft_je_and_reconcile(bank_transaction_name: str,
     dimensions = dimensions or {}
     default_cost_center = get_default_cost_center(je.company)
 
+    # //// Neoffice — see the block marker above: the table's rows are re-cut for VAT, same as the preview (59ee9f8)
     processed_entries = calculate_journal_entry_with_vat(
         entries=entries,
         is_withdrawal=is_withdrawal,
@@ -1227,6 +1245,8 @@ def complete_draft_je_and_reconcile(bank_transaction_name: str,
         disable_vat_calculation=disable_vat_calculation,
         company=je.company,
     )
+    # //// Neoffice — see the block marker above: keep_open leaves the rest of the bank line for another ticket, the
+    # //// SAME draft entry's rows replace its old ones, and it is rewritten/submitted/commented before reconciling (59ee9f8)
     if keep_open:
         _bank_row_follows_the_rest(processed_entries, is_withdrawal)
         side = "credit" if is_withdrawal else "debit"
@@ -1268,6 +1288,7 @@ def complete_draft_je_and_reconcile(bank_transaction_name: str,
             fmt_money(flt(je.total_debit, 2), currency=bank_transaction.currency),
         ),
     )
+    # //// Neoffice — see the block marker above: the draft is submitted and reconciled, staying linked to its scan (59ee9f8)
     je.submit()
 
     paid_amount = bank_transaction.deposit if flt(bank_transaction.deposit) > 0.0 else bank_transaction.withdrawal
