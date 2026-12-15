@@ -409,6 +409,9 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
                     },
                 })
                 const doc = allocated.docs[0]
+                // //// Neoffice — allocated_amount stayed at 0 so the window opened unbalanced; compute it from the payment
+                // (+ deduction rows when settling in full) instead of trusting the server response (5dd3a58 "fix(bank-rec): the
+                // payment window opened by "See the detail" allocates the invoice and opens balanced")
                 // what the invoice receives: the payment and, when the gap is settled, the rows that make up the rest. The server
                 // method only spreads a payment; the sum is put here so that the window opens balanced (difference 0).
                 const paidAmount = Number(form.getValues(isWithdrawal ? 'paid_amount' : 'received_amount')) || 0
@@ -417,6 +420,8 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
                 const references = (doc.references ?? []).map((row: { allocated_amount?: number }) => ({ ...row, allocated_amount: toAllocate }))
                 form.setValue('references', references)
                 form.setValue('deductions', deductions)
+                // //// Neoffice — see the marker above: same balanced-allocation fix, values recomputed instead of the
+                // server's doc.total_allocated_amount / doc.unallocated_amount / doc.difference_amount (5dd3a58)
                 form.setValue('total_allocated_amount', toAllocate)
                 form.setValue('unallocated_amount', Math.max(0, Math.round((paidAmount - toAllocate + (settleInFull ? deducted : 0)) * 100) / 100))
                 form.setValue('difference_amount', Math.round((toAllocate - paidAmount - (settleInFull ? deducted : 0)) * 100) / 100)
