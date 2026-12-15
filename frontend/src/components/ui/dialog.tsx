@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
+//// Neoffice — ChevronsDownIcon/ChevronsUpIcon for the scroll cue added below (80920db)
 import { ChevronsDownIcon, ChevronsUpIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -185,6 +186,7 @@ function DialogContent({
         )}
         {...props}
       >
+        {/* //// Neoffice — see the block marker above (useScrollEdges/ScrollCue): the double chevron sits at both ends of the scrollable content (80920db) */}
         <ScrollCue direction="up" />
         {children}
         <ScrollCue direction="down" />

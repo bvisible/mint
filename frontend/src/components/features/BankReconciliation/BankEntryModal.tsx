@@ -220,6 +220,7 @@ interface DraftCompletion {
     cheque_no?: string
     voucher_type?: string
     user_remark?: string
+    //// Neoffice — posting_date/cheque_date let the dialog show the ticket's date against the bank's value date when they differ (80920db); attachments show the files already attached to the entry (23de548).
     posting_date?: string
     cheque_date?: string
     attachments?: { file_name: string, file_url: string }[]
@@ -653,18 +654,22 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                 {draft && (
                     <div className={cn('rounded-md border px-3 py-2 text-sm flex flex-wrap items-center gap-x-4 gap-y-1', draft.difference === 0 ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50')}>
                         {!draft.can_complete ? (
+                            //// Neoffice — the one-line message now carries its own color (destructive when it cannot complete) (80920db)
                             <span className='font-medium text-destructive'>
                                 {_("This entry has several lines on the bank account: it cannot be completed with a difference here.")}
                             </span>
                         ) : draft.difference === 0 ? (
+                            //// Neoffice — same one-line message, green when the bank sum and the ticket match exactly (80920db)
                             <span className='font-medium text-green-900'>
                                 {_("The bank line and the ticket {0} are the same sum ({1}).", [draft.journal_entry, formatCurrency(draft.bank_amount, draft.currency)])}
                             </span>
                         ) : (
+                            //// Neoffice — same one-line message, amber when the bank sum and the ticket differ (80920db)
                             <span className='font-medium text-amber-900'>
                                 {_("The bank line is {0} against {1} on the ticket {2}.", [formatCurrency(draft.bank_amount, draft.currency), formatCurrency(draft.entry_amount, draft.currency), draft.journal_entry])}
                             </span>
                         )}
+                        {/* //// Neoffice — when the ticket's date and the bank's value date differ, the line says so; posting_date is the bank's value date, cheque_date stays the ticket's reference date (80920db) */}
                         {datesDiffer && (
                             <span className='font-medium text-amber-900'>
                                 {_("Ticket of {0}, bank on {1}.", [formatDate(draft.posting_date), formatDate(selectedTransaction.date)])}
@@ -692,6 +697,7 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                                     <p>{_("Either the difference is booked: it is the last row of the table, on the account of the ticket, and you may change its amount or account (the VAT of the added rows is cut as the rule of their account says). Add a row for another expense of the same payment.")}</p>
                                 )}
                                 {keepOpen && (
+                                    //// Neoffice — explains the "leave the rest open" checkbox from the bulb (80920db)
                                     <p>{_("The entry is validated for its own sum. The rest of the bank line stays to be matched with the next ticket.")}</p>
                                 )}
                             </TooltipContent>
