@@ -222,6 +222,7 @@ interface DraftCompletion {
     user_remark?: string
     posting_date?: string
     cheque_date?: string
+    attachments?: { file_name: string, file_url: string }[]
     scan?: { supplier_name?: string, nora_account?: string } | null
     can_complete: boolean
 }
@@ -712,6 +713,20 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                         {/* //// after the Journal Entry is created (see onConfirmSubmit above). */}
                         <div className='flex flex-col gap-2'>
                             <Label>{_("Attachment")}</Label>
+                            {/* //// Neoffice — the documents already attached to the ticket's entry, shown (and opened in a new tab) beside the drop zone. */}
+                            {(draft?.attachments?.length ?? 0) > 0 && (
+                                <div className='flex flex-wrap gap-3'>
+                                    {draft!.attachments!.map((file) => (
+                                        <a key={file.file_url} href={file.file_url} target='_blank' rel='noreferrer' title={file.file_name}
+                                            className='flex w-40 flex-col gap-1 rounded-md border p-1 text-xs hover:bg-muted'>
+                                            {/\.(jpe?g|png|gif|webp)$/i.test(file.file_url)
+                                                ? <img src={file.file_url} alt={file.file_name} className='h-32 w-full rounded object-cover object-top' />
+                                                : <div className='flex h-32 items-center justify-center'><FileIcon className='size-8 text-muted-foreground' /></div>}
+                                            <span className='truncate'>{file.file_name}</span>
+                                        </a>
+                                    ))}
+                                </div>
+                            )}
                             <Input
                                 ref={fileInputRef}
                                 type="file"

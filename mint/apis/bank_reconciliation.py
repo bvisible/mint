@@ -1192,6 +1192,14 @@ def get_draft_je_difference(bank_transaction_name: str, journal_entry_name: str)
         # //// Neoffice — the dates of the ticket's own entry: the window compares them with the date of the bank line
         # //// (a card is debited one or two days after the ticket: the entry must take the date of the bank).
         "posting_date": str(je.posting_date or ""),
+        # //// Neoffice — the documents already attached to the entry (the scanned ticket): the window shows them in its
+        # //// attachment zone, so the person sees the ticket while settling the entry.
+        "attachments": frappe.get_all(
+            "File",
+            filters={"attached_to_doctype": "Journal Entry", "attached_to_name": je.name},
+            fields=["file_name", "file_url"],
+            order_by="creation asc",
+        ),
         "cheque_date": str(je.cheque_date or je.posting_date or ""),
         # the entry can only be completed when it has exactly one line on the bank account
         # //// Neoffice — can_complete now comes from the has_difference/can_complete facts computed above (59ee9f8)
