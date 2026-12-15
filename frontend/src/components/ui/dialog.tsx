@@ -111,6 +111,7 @@ function ScrollCue({ direction }: { direction: "up" | "down" }) {
       ref={anchor}
       aria-hidden={!shown}
       className={cn(
+        //// Neoffice — the scroll-up cue sits beside the close button, so it covers no label (cec250a)
         "pointer-events-none sticky z-20 flex h-0",
         direction === "down" ? "bottom-24 -mt-4 justify-center" : "top-3 -mb-4 justify-end pr-8"
       )}

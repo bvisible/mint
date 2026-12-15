@@ -689,6 +689,7 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                                 </button>
                             </TooltipTrigger>
                             <TooltipContent side='bottom' align='end' className='max-w-md space-y-2 text-left'>
+                                {/* //// Neoffice — the ticket's intro text moves behind the bulb instead of taking room above the table (cec250a) */}
                                 <p>{_("The table comes with the rows of the ticket. Check the dates, settle the difference with the bank line if there is one, then validate: the entry is submitted and reconciled.")}</p>
                                 <p>
                                     {datesDiffer
