@@ -409,11 +409,17 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
                     },
                 })
                 const doc = allocated.docs[0]
-                form.setValue('references', doc.references)
+                // what the invoice receives: the payment and, when the gap is settled, the rows that make up the rest. The server
+                // method only spreads a payment; the sum is put here so that the window opens balanced (difference 0).
+                const paidAmount = Number(form.getValues(isWithdrawal ? 'paid_amount' : 'received_amount')) || 0
+                const deducted = deductions.reduce((sum, row) => sum + Number(row.amount || 0), 0)
+                const toAllocate = Math.min(invoice.outstanding_amount, Math.round((paidAmount + (settleInFull ? deducted : 0)) * 100) / 100)
+                const references = (doc.references ?? []).map((row: { allocated_amount?: number }) => ({ ...row, allocated_amount: toAllocate }))
+                form.setValue('references', references)
                 form.setValue('deductions', deductions)
-                form.setValue('unallocated_amount', doc.unallocated_amount)
-                form.setValue('total_allocated_amount', doc.total_allocated_amount)
-                form.setValue('difference_amount', doc.difference_amount)
+                form.setValue('total_allocated_amount', toAllocate)
+                form.setValue('unallocated_amount', Math.max(0, Math.round((paidAmount - toAllocate + (settleInFull ? deducted : 0)) * 100) / 100))
+                form.setValue('difference_amount', Math.round((toAllocate - paidAmount - (settleInFull ? deducted : 0)) * 100) / 100)
             } catch (err) {
                 console.error('Prefill of the invoice failed', err)
             }
