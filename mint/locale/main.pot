@@ -5294,3 +5294,15 @@ msgstr ""
 #: frontend/src/components/features/BankReconciliation
 msgid "Completed from the bank line {0}: {1} against {2} on the scanned document."
 msgstr ""
+
+#: frontend/src/components/features/StatementImports
+msgid "See the detail"
+msgstr ""
+
+#: frontend/src/components/features/StatementImports
+msgid "Opens the payment form with the invoice and the rows of the choice made above already filled in: change them, add a row, and validate once. Use it when none of the choices fits exactly."
+msgstr ""
+
+#: frontend/src/components/features/StatementImports
+msgid "The invoice {0} is no longer open: choose the invoices in the form."
+msgstr ""

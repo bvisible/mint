@@ -548,10 +548,16 @@ const GapDecisionCard = ({ transaction }: { transaction: UnreconciledTransaction
                 <div className="flex items-center gap-2 @[36rem]:flex-1">
                     <Button variant="outline" className="h-9 flex-1" disabled={loading} onClick={() => {
                         // the form opens on the customer (or supplier) of the invoice, not on whoever the bank wrote
-                        if (decision.party_id) setRecordPaymentPrefill({ party_type: decision.party_doctype, party: decision.party_id })
+                        // //// Neoffice — the form opens with the invoice allocated and the rows the current choice would book, to be changed
+                        if (decision.party_id) setRecordPaymentPrefill({
+                            party_type: decision.party_doctype,
+                            party: decision.party_id,
+                            invoice: { doctype: decision.invoice_type, name: decision.invoice },
+                            deductions: credit ? [] : decision.deductions,
+                        })
                         setRecordPaymentOpen(true)
-                    }}>{_("Reconcile manually")}</Button>
-                    <InfoHint href={MANUAL.manualPayment}>{_("Opens the full payment form, pointed at the customer (or supplier) of this invoice. Use it when none of the choices fits.")}</InfoHint>
+                    }}>{_("See the detail")}</Button>
+                    <InfoHint href={MANUAL.manualPayment}>{_("Opens the payment form with the invoice and the rows of the choice made above already filled in: change them, add a row, and validate once. Use it when none of the choices fits exactly.")}</InfoHint>
                 </div>
             </div>
         </div>

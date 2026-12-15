@@ -5550,3 +5550,15 @@ msgstr "L'écriture dépasse la ligne bancaire : le reste ne peut pas être lais
 #: frontend/src/components/features/BankReconciliation
 msgid "Completed from the bank line {0}: {1} against {2} on the scanned document."
 msgstr "Complétée depuis la ligne bancaire {0} : {1} contre {2} sur le document scanné."
+
+#: frontend/src/components/features/StatementImports
+msgid "See the detail"
+msgstr "Voir le détail"
+
+#: frontend/src/components/features/StatementImports
+msgid "Opens the payment form with the invoice and the rows of the choice made above already filled in: change them, add a row, and validate once. Use it when none of the choices fits exactly."
+msgstr "Ouvre le formulaire de paiement avec la facture et les lignes du choix effectué ci-dessus déjà renseignées : modifiez-les, ajoutez une ligne et validez une seule fois. À utiliser lorsqu'aucun des choix ne correspond exactement."
+
+#: frontend/src/components/features/StatementImports
+msgid "The invoice {0} is no longer open: choose the invoices in the form."
+msgstr "La facture {0} n'est plus ouverte : choisissez les factures dans le formulaire."

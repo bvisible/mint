@@ -347,9 +347,75 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
             company: selectedTransaction.company,
             party_type: prefill.party_type,
             party: prefill.party,
-        }).then((res) => {
+        }).then(async (res) => {
             form.setValue('party_name', res.message.party_name)
             form.setValue(isWithdrawal ? 'paid_to' : 'paid_from', res.message.party_account)
+
+            //// Neoffice — « See the detail » of the gap card: the invoice the line settles is allocated, and the rows the card was about to
+            //// book are the deductions, the VAT markers kept so that the table goes on cutting the VAT of a row that is changed. A gap that is
+            //// not settled (no deductions) allocates what the line pays, the invoice stays due for the rest.
+            if (!prefill.invoice) return
+            try {
+                const outstanding = await getPartyDetails.get('erpnext.accounts.doctype.payment_entry.payment_entry.get_outstanding_reference_documents', {
+                    args: {
+                        company: selectedTransaction.company,
+                        posting_date: form.getValues('posting_date'),
+                        party_type: prefill.party_type,
+                        party: prefill.party,
+                        party_account: res.message.party_account,
+                        get_outstanding_invoices: true,
+                        allocate_payment_amount: 1,
+                    },
+                })
+                const invoice = (outstanding.message as { voucher_type: string, voucher_no: string, due_date: string, invoice_amount: number, outstanding_amount: number, bill_no?: string, payment_term?: string, payment_term_outstanding?: string, account?: string, allocated_amount?: number }[] | undefined)
+                    ?.find((row) => row.voucher_no === prefill.invoice?.name)
+                if (!invoice) {
+                    toast.warning(_("The invoice {0} is no longer open: choose the invoices in the form.", [prefill.invoice.name]))
+                    return
+                }
+                const deductions = (prefill.deductions ?? []).map((row) => ({
+                    ...row,
+                    cost_center: row.cost_center || getCompanyCostCenter(selectedTransaction.company ?? ''),
+                })) as PaymentEntryDeduction[]
+                const settleInFull = deductions.length > 0
+                const allocated = await getPartyDetails.post('run_doc_method', {
+                    args: {
+                        paid_amount: form.getValues(isWithdrawal ? 'paid_amount' : 'received_amount'),
+                        allocate_payment_amount: settleInFull ? 0 : 1,
+                        paid_amount_change: false,
+                    },
+                    method: 'allocate_amount_to_references',
+                    docs: {
+                        doctype: 'Payment Entry',
+                        ...form.getValues(),
+                        name: "new-payment-entry-1",
+                        __unsaved: 1,
+                        __islocal: 1,
+                        deductions,
+                        references: [{
+                            reference_doctype: invoice.voucher_type,
+                            reference_name: invoice.voucher_no,
+                            due_date: invoice.due_date,
+                            total_amount: invoice.invoice_amount,
+                            outstanding_amount: invoice.outstanding_amount,
+                            bill_no: invoice.bill_no,
+                            payment_term: invoice.payment_term,
+                            payment_term_outstanding: invoice.payment_term_outstanding,
+                            allocated_amount: settleInFull ? invoice.outstanding_amount : invoice.allocated_amount,
+                            account: invoice.account,
+                            exchange_rate: 1,
+                        }],
+                    },
+                })
+                const doc = allocated.docs[0]
+                form.setValue('references', doc.references)
+                form.setValue('deductions', deductions)
+                form.setValue('unallocated_amount', doc.unallocated_amount)
+                form.setValue('total_allocated_amount', doc.total_allocated_amount)
+                form.setValue('difference_amount', doc.difference_amount)
+            } catch (err) {
+                console.error('Prefill of the invoice failed', err)
+            }
         })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])

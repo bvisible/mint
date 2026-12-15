@@ -46,7 +46,15 @@ export const bankRecTabAtom = atom<string>("Match and Reconcile")
 export const bankRecImportFilterAtom = atom<{ label: string, lines: string[] } | null>(null)
 //// Neoffice — added: the party the payment form opens on when a card that knows it asks for the form (« Record another way » of the gap
 //// decision: the customer or supplier of the invoice). The form reads it once, when it opens, and clears it when it closes.
-export const bankRecRecordPaymentPrefillAtom = atom<{ party_type: string, party: string } | null>(null)
+//// Neoffice — it also carries the invoice the line settles and the deductions the gap card was about to book (« See the detail »):
+//// the form opens with the invoice allocated and the same rows, to be changed before one validation.
+export interface RecordPaymentPrefill {
+    party_type: string
+    party: string
+    invoice?: { doctype: string, name: string }
+    deductions?: { account: string, amount: number, description?: string | null, cost_center?: string | null, _is_vat_line?: boolean, _is_base_for_vat?: boolean, _source_account?: string | null }[]
+}
+export const bankRecRecordPaymentPrefillAtom = atom<RecordPaymentPrefill | null>(null)
 export const bankRecTransferModalAtom = atom(false)
 export const bankRecRecordPaymentModalAtom = atom(false)
 export const bankRecRecordJournalEntryModalAtom = atom(false)

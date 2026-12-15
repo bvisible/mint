@@ -120,7 +120,7 @@ export type GapDecision = {
     /** The receivable account of the invoice, where the credit of that entry goes. */
     booked_credit_account: string | null,
     /** The rows the gap would be booked as, the VAT cut from the account included (nothing is written yet). */
-    deductions: { account: string, amount: number, description: string | null }[],
+    deductions: { account: string, amount: number, description: string | null, cost_center?: string | null, _is_vat_line?: boolean, _is_base_for_vat?: boolean, _source_account?: string | null }[],
     /** A short payment of a sale can be closed by a credit note of the balance (null for anything else). */
     credit_note_chosen: boolean,
     credit_note: CreditNotePreview | null,

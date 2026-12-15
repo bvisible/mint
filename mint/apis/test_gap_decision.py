@@ -239,6 +239,15 @@ class TestGapDecision(GapImportCase):
 		statement = self._import(self._line(invoice_type, invoice, flt(owed * share, 2)))
 		return statement, statement.transactions[0].bank_transaction, owed
 
+	def test_the_rows_of_the_decision_carry_what_the_payment_window_needs_to_open_on_them(self):
+		_statement, bank_line, _owed = self._a_short_payment()
+		chosen = follow_up.get_gap_decision(bank_line, deduct_from_sales=1)
+		self.assertTrue(chosen["deductions"])
+		for row in chosen["deductions"]:
+			self.assertIn("_is_vat_line", row)
+			self.assertIn("_is_base_for_vat", row)
+			self.assertIn("cost_center", row)
+
 	def test_a_short_payment_of_a_sale_is_offered_to_be_taken_off_the_turnover(self):
 		_statement, bank_line, _owed = self._a_short_payment()
 		decision = follow_up.get_gap_decision(bank_line)

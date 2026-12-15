@@ -609,8 +609,18 @@ def get_gap_decision(
 		"deduct_chosen": deduct,
 		# where the credit of that entry goes: the receivable account of the invoice, for the customer
 		"booked_credit_account": invoice_doc.debit_to if invoice_type == "Sales Invoice" else None,
+		# //// Neoffice — the rows also carry the cost center and the markers of the VAT split (base line, VAT line, the account
+		# //// it came from), so that « See the detail » opens the payment window with the same rows and its table keeps cutting the VAT.
 		"deductions": [
-			{"account": row.get("account"), "amount": flt(row.get("amount"), 2), "description": row.get("description")}
+			{
+				"account": row.get("account"),
+				"amount": flt(row.get("amount"), 2),
+				"description": row.get("description"),
+				"cost_center": row.get("cost_center"),
+				"_is_vat_line": bool(row.get("_is_vat_line")),
+				"_is_base_for_vat": bool(row.get("_is_base_for_vat")),
+				"_source_account": row.get("_source_account"),
+			}
 			for row in rows
 		],
 		"decision": line.decision,
