@@ -125,6 +125,7 @@ function ScrollCue({ direction }: { direction: "up" | "down" }) {
             scroller?.scrollBy({ top: (direction === "down" ? 1 : -1) * scroller.clientHeight * 0.8, behavior: "smooth" })
           }}
           className={cn(
+            //// Neoffice — stronger border and plain background make the cue easier to see (aef7a65 "fix(bank-rec): the two scroll cues of a dialog sit at the middle, top and bottom, and are easier to see")
             "pointer-events-auto flex size-9 items-center justify-center rounded-full border-2 bg-background text-foreground shadow-lg hover:bg-muted",
             direction === "down" ? "-translate-y-full" : ""
           )}
