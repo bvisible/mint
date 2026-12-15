@@ -111,8 +111,8 @@ function ScrollCue({ direction }: { direction: "up" | "down" }) {
       ref={anchor}
       aria-hidden={!shown}
       className={cn(
-        "pointer-events-none sticky z-20 flex h-0 justify-center",
-        direction === "down" ? "bottom-24 -mt-4" : "top-2 -mb-4"
+        "pointer-events-none sticky z-20 flex h-0",
+        direction === "down" ? "bottom-24 -mt-4 justify-center" : "top-3 -mb-4 justify-end pr-8"
       )}
     >
       {shown && (

@@ -60,7 +60,8 @@ const BankEntryModal = () => {
             <DialogContent className='!max-w-[min(92vw,1300px)] w-[min(92vw,1300px)] sm:!max-w-[min(92vw,1300px)]'>
                 <DialogHeader>
                     <DialogTitle>{completing ? _("Reconcile the entry of the ticket") : _("Bank Entry")}</DialogTitle>
-                    <DialogDescription>
+                    {/* //// Neoffice — the introduction of a ticket's entry is read behind the bulb of the message line, not above the table (screen readers keep it). */}
+                    <DialogDescription className={completing ? 'sr-only' : undefined}>
                         {/* //// Neoffice — the completing text says what the window does with the ticket's entry: it is the window Mint opens for a draft entry, the dates and the difference are settled here. */}
                         {completing
                             ? _("The table comes with the rows of the ticket. Check the dates, settle the difference with the bank line if there is one, then validate: the entry is submitted and reconciled.")
@@ -688,6 +689,7 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                                 </button>
                             </TooltipTrigger>
                             <TooltipContent side='bottom' align='end' className='max-w-md space-y-2 text-left'>
+                                <p>{_("The table comes with the rows of the ticket. Check the dates, settle the difference with the bank line if there is one, then validate: the entry is submitted and reconciled.")}</p>
                                 <p>
                                     {datesDiffer
                                         ? _("The bank paid on {1}, after the date {0} of the ticket: the entry is booked at the date of the bank (the value date) and the date of the ticket stays as the reference date. Change either date here if needed.", [formatDate(draft.posting_date), formatDate(selectedTransaction.date)])
