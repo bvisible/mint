@@ -648,8 +648,7 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                     </div>
                 </div>
 
-                {/* //// Neoffice — reconciling the entry of a scanned ticket: ONE line (what the bank says against what the ticket says,
-                    the dates when they differ, the way to leave the rest open); every explanation is behind the bulb. */}
+                {/* //// Neoffice — a ticket's entry: ONE message line (bank against ticket, dates when they differ, the rest left open), every explanation behind the bulb. */}
                 {draft && (
                     <div className={cn('rounded-md border px-3 py-2 text-sm flex flex-wrap items-center gap-x-4 gap-y-1', draft.difference === 0 ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50')}>
                         {!draft.can_complete ? (
