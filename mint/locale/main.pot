@@ -5306,3 +5306,35 @@ msgstr ""
 #: frontend/src/components/features/StatementImports
 msgid "The invoice {0} is no longer open: choose the invoices in the form."
 msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Reconcile the entry of the ticket"
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The table comes with the rows of the ticket. Check the dates, settle the difference with the bank line if there is one, then validate: the entry is submitted and reconciled."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The bank line and the ticket {0} are the same sum ({1})."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The bank line is {0} against {1} on the ticket {2}."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The dates are those of the bank line: change them here if the entry must carry another one."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Either the difference is booked: it is the last row of the table, on the account of the ticket, and you may change its amount or account (the VAT of the added rows is cut as the rule of their account says). Add a row for another expense of the same payment."
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Or leave the rest of the bank line open: it pays another ticket"
+msgstr ""
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The entry is validated for its own sum. The rest of the bank line stays to be matched with the next ticket."
+msgstr ""

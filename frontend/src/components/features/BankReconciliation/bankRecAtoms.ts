@@ -64,25 +64,13 @@ export const bankRecUnreconcileModalAtom = atom<string>('')
 export const bankRecMatchFilters = atomWithStorage<string[]>('mint-bank-rec-match-filters', ['payment_entry', 'journal_entry'])
 
 //// Neoffice — added (88a7d8b, 9bfe719). Upstream matches against submitted vouchers only;
-//// these atoms carry the draft Journal Entry feature: the include-drafts toggle (persisted
-//// per user) and the state of the draft JE edit modal. No upstream equivalent.
+//// this atom carries the draft Journal Entry feature: the include-drafts toggle (persisted
+//// per user). No upstream equivalent.
 /** Include draft Journal Entries in matching - default true */
 export const bankRecIncludeDraftJE = atomWithStorage<boolean>('mint-bank-rec-include-draft-je', true)
 
-/** Draft JE modal state - stores the voucher to edit/submit, or null if closed */
-export interface DraftJEModalState {
-    voucher: {
-        name: string
-        posting_date: string
-        reference_date: string
-        user_remark?: string
-        paid_amount: number
-    } | null
-}
-export const bankRecDraftJEModalAtom = atom<DraftJEModalState>({ voucher: null })
-
-//// Neoffice — added: the draft Journal Entry (name) the table of the bank entry completes, when a bank line says
-//// another sum than the entry made from a scanned ticket (get_draft_je_difference). null: a plain new bank entry.
+//// Neoffice — added: the draft Journal Entry (name) the bank entry window reconciles: the entry made from a scanned
+//// ticket, with or without a difference to the bank line (get_draft_je_difference). null: a plain new bank entry.
 export const bankRecDraftCompletionAtom = atom<string | null>(null)
 
 export const bankRecSearchText = atom<string>('')

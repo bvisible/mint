@@ -5562,3 +5562,35 @@ msgstr "Ouvre le formulaire de paiement avec la facture et les lignes du choix e
 #: frontend/src/components/features/StatementImports
 msgid "The invoice {0} is no longer open: choose the invoices in the form."
 msgstr "La facture {0} n'est plus ouverte : choisissez les factures dans le formulaire."
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Reconcile the entry of the ticket"
+msgstr "Rapprocher l'écriture du ticket"
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The table comes with the rows of the ticket. Check the dates, settle the difference with the bank line if there is one, then validate: the entry is submitted and reconciled."
+msgstr "Le tableau reprend les lignes du ticket. Vérifiez les dates, réglez l'écart avec la ligne bancaire s'il y en a un, puis validez : l'écriture est soumise et rapprochée."
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The bank line and the ticket {0} are the same sum ({1})."
+msgstr "La ligne bancaire et le ticket {0} ont le même montant ({1})."
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The bank line is {0} against {1} on the ticket {2}."
+msgstr "La ligne bancaire est de {0} contre {1} sur le ticket {2}."
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The dates are those of the bank line: change them here if the entry must carry another one."
+msgstr "Les dates sont celles de la ligne bancaire : changez-les ici si l'écriture doit en porter une autre."
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Either the difference is booked: it is the last row of the table, on the account of the ticket, and you may change its amount or account (the VAT of the added rows is cut as the rule of their account says). Add a row for another expense of the same payment."
+msgstr "Soit l'écart est comptabilisé : c'est la dernière ligne du tableau, sur le compte du ticket ; vous pouvez modifier son montant ou son compte (la TVA des lignes ajoutées est décomposée selon la règle de leur compte). Ajoutez une ligne pour une autre dépense du même paiement."
+
+#: frontend/src/components/features/BankReconciliation
+msgid "Or leave the rest of the bank line open: it pays another ticket"
+msgstr "Ou laissez le reste de la ligne bancaire ouvert : il règle un autre ticket"
+
+#: frontend/src/components/features/BankReconciliation
+msgid "The entry is validated for its own sum. The rest of the bank line stays to be matched with the next ticket."
+msgstr "L'écriture est validée pour son propre montant. Le reste de la ligne bancaire reste à rapprocher avec le ticket suivant."

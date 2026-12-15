@@ -56,11 +56,11 @@ const BankEntryModal = () => {
             {/* //// overflows the desk chrome the SPA is embedded in. */}
             <DialogContent className='!max-w-[min(92vw,1300px)] w-[min(92vw,1300px)] sm:!max-w-[min(92vw,1300px)]'>
                 <DialogHeader>
-                    <DialogTitle>{completing ? _("Complete the entry of the ticket") : _("Bank Entry")}</DialogTitle>
+                    <DialogTitle>{completing ? _("Reconcile the entry of the ticket") : _("Bank Entry")}</DialogTitle>
                     <DialogDescription>
-                        {/* //// Neoffice — the completing text explains why the table is prefilled with the ticket's rows (59ee9f8). */}
+                        {/* //// Neoffice — the completing text says what the window does with the ticket's entry: it is the window Mint opens for a draft entry, the dates and the difference are settled here. */}
                         {completing
-                            ? _("The bank line says another sum than the ticket: the table comes with the ticket and one row for the difference.")
+                            ? _("The table comes with the rows of the ticket. Check the dates, settle the difference with the bank line if there is one, then validate: the entry is submitted and reconciled.")
                             : _("Record a journal entry for expenses, income or split transactions.")}
                     </DialogDescription>
                 </DialogHeader>
@@ -228,6 +228,9 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
     const { data: rule } = useGetRuleForTransaction(selectedTransaction)
 
     const setIsOpen = useSetAtom(bankRecRecordJournalEntryModalAtom)
+    //// Neoffice — the window is closed from inside after a reconcile: the draft entry it was on is forgotten too, or the
+    //// next plain bank entry would open on it.
+    const setCompleting = useSetAtom(bankRecDraftCompletionAtom)
 
     //// Neoffice — added state (10998d9, 9f68df2, 16d00de). Upstream submits the form directly;
     //// ours first renders a server-computed preview of the Journal Entry with its VAT lines,
@@ -242,6 +245,7 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
 
     const onClose = () => {
         setIsOpen(false)
+        setCompleting(null)
         //// Neoffice — added (10998d9, 16d00de). Everything down to the submit handler is ours: the
         //// close reset (a leftover preview reopened on the next transaction) and the drag-and-drop
         //// handlers of the attachment zone.
@@ -633,20 +637,42 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                     </div>
                 </div>
 
-                {/* //// Neoffice — completing the entry of a scanned ticket: what the bank says, what the ticket says, and the way out */}
+                {/* //// Neoffice — reconciling the entry of a scanned ticket: the dates, what the bank says against what the ticket says, and the two ways out of a difference */}
                 {draft && (
-                    <div className='rounded-md border border-amber-300 bg-amber-50 p-3 text-sm space-y-2'>
-                        <div className='font-medium text-amber-900'>
-                            {_("The bank line is {0} against {1} on the ticket {2}: the difference is the last row of the table, on the account of the ticket.", [formatCurrency(draft.bank_amount, draft.currency), formatCurrency(draft.entry_amount, draft.currency), draft.journal_entry])}
-                        </div>
+                    <div className={cn('rounded-md border p-3 text-sm space-y-2', draft.difference === 0 ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50')}>
+                        {!draft.can_complete ? (
+                            <div className='font-medium text-destructive'>
+                                {_("This entry has several lines on the bank account: it cannot be completed with a difference here.")}
+                            </div>
+                        ) : draft.difference === 0 ? (
+                            <div className='font-medium text-green-900'>
+                                {_("The bank line and the ticket {0} are the same sum ({1}).", [draft.journal_entry, formatCurrency(draft.bank_amount, draft.currency)])}
+                            </div>
+                        ) : (
+                            <div className='font-medium text-amber-900'>
+                                {_("The bank line is {0} against {1} on the ticket {2}.", [formatCurrency(draft.bank_amount, draft.currency), formatCurrency(draft.entry_amount, draft.currency), draft.journal_entry])}
+                            </div>
+                        )}
                         <div className='text-muted-foreground'>
-                            {_("Change the rows as you wish, the VAT of the added rows is cut as the rule of their account says. Add a row for another expense of the same payment.")}
+                            {_("The dates are those of the bank line: change them here if the entry must carry another one.")}
                         </div>
-                        {draft.difference > 0 && draft.difference_entry && (
-                            <label className='flex items-start gap-2'>
-                                <Checkbox checked={keepOpen} onCheckedChange={(checked) => onKeepOpenChange(checked === true)} className='mt-0.5' />
-                                <span>{_("Leave the rest of the bank line open: it pays another ticket")}</span>
-                            </label>
+                        {draft.difference !== 0 && draft.can_complete && (
+                            <div className='space-y-2'>
+                                <div className='text-muted-foreground'>
+                                    {_("Either the difference is booked: it is the last row of the table, on the account of the ticket, and you may change its amount or account (the VAT of the added rows is cut as the rule of their account says). Add a row for another expense of the same payment.")}
+                                </div>
+                                {draft.difference > 0 && (
+                                    <label className='flex items-start gap-2'>
+                                        <Checkbox checked={keepOpen} onCheckedChange={(checked) => onKeepOpenChange(checked === true)} className='mt-0.5' />
+                                        <span>{_("Or leave the rest of the bank line open: it pays another ticket")}</span>
+                                    </label>
+                                )}
+                                {keepOpen && (
+                                    <div className='text-muted-foreground'>
+                                        {_("The entry is validated for its own sum. The rest of the bank line stays to be matched with the next ticket.")}
+                                    </div>
+                                )}
+                            </div>
                         )}
                     </div>
                 )}
@@ -732,7 +758,7 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                         <Button variant={'outline'} disabled={loading}>{_("Cancel")}</Button>
                     </DialogClose>
                     {/* //// Neoffice — the primary action is now Preview, not Submit (10998d9). */}
-                    <Button type='submit' disabled={loading}>
+                    <Button type='submit' disabled={loading || (!!draft && !draft.can_complete)}>
                         {loading ? _("Loading...") : _("Preview")}
                     </Button>
                 </DialogFooter>

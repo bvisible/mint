@@ -2,7 +2,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai"
 //// Neoffice — bankRecDraftJEModalAtom added to the import (9bfe719): this file is mixed, most
 //// hunks are upstream v1.5.0 hand-carried (89e7929) and the rest is our draft Journal Entry
 //// feature. Each marker below says which.
-import { bankRecAmountFilter, bankRecDateAtom, bankRecDraftJEModalAtom, bankRecImportFilterAtom, bankRecTabAtom, bankRecRecordJournalEntryModalAtom, bankRecRecordPaymentModalAtom, bankRecSelectedTransactionAtom, bankRecTransactionTypeFilter, bankRecTransferModalAtom, selectedBankAccountAtom } from "./bankRecAtoms"
+import { bankRecAmountFilter, bankRecDateAtom, bankRecDraftCompletionAtom, bankRecImportFilterAtom, bankRecTabAtom, bankRecRecordJournalEntryModalAtom, bankRecRecordPaymentModalAtom, bankRecSelectedTransactionAtom, bankRecTransactionTypeFilter, bankRecTransferModalAtom, selectedBankAccountAtom } from "./bankRecAtoms"
 import { H4 } from "@/components/ui/typography"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { getCompanyCurrency } from "@/lib/company"
@@ -29,8 +29,6 @@ import _ from "@/lib/translate"
 import TransferModal from "./TransferModal"
 import BankEntryModal from "./BankEntryModal"
 import RecordPaymentModal from "./RecordPaymentModal"
-//// Neoffice — added (9bfe719): DraftJEModal is a file we added, no upstream equivalent.
-import DraftJEModal from "./DraftJEModal"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import SelectedTransactionsTable from "./SelectedTransactionsTable"
 import MatchFilters from "./MatchFilters"
@@ -91,8 +89,6 @@ const MatchAndReconcile = ({ contentHeight }: { contentHeight: number }) => {
         <TransferModal />
         <BankEntryModal />
         <RecordPaymentModal />
-        {/* //// Neoffice — added (9bfe719): mounts our draft Journal Entry modal beside upstream's. */}
-        <DraftJEModal />
     </>
 }
 
@@ -902,8 +898,9 @@ const VoucherItem = ({ voucher, index }: { voucher: LinkedPayment, index: number
 
     const selectedBank = useAtomValue(selectedBankAccountAtom)
     const selectedTransaction = useAtomValue(bankRecSelectedTransactionAtom(selectedBank?.name || ''))
-    //// Neoffice — added (9bfe719): the setter that opens our draft Journal Entry modal.
-    const setDraftJEModal = useSetAtom(bankRecDraftJEModalAtom)
+    //// Neoffice — a draft Journal Entry is reconciled in Mint's own bank entry window (the table), opened on it at once.
+    const setDraftCompletion = useSetAtom(bankRecDraftCompletionAtom)
+    const setRecordEntryOpen = useSetAtom(bankRecRecordJournalEntryModalAtom)
 
     const { amountMatches, postingDateMatches, referenceDateMatches, referenceMatchesFull, referenceMatchesPartial, isSuggested } = useMemo(() => {
 
@@ -940,20 +937,13 @@ const VoucherItem = ({ voucher, index }: { voucher: LinkedPayment, index: number
         if (!selectedTransaction) {
             return
         }
-        //// Neoffice — added (9bfe719). Upstream reconciles a clicked voucher straight away; a DRAFT
-        //// Journal Entry cannot be reconciled as-is, so it opens our edit-and-submit modal instead.
-        //// Only reachable because our get_linked_payments also returns drafts.
-        // If this is a draft Journal Entry, open the draft JE modal instead of reconciling directly
-        if (voucher.is_draft === 1 && voucher.doctype === 'Journal Entry') {
-            setDraftJEModal({
-                voucher: {
-                    name: voucher.name,
-                    posting_date: voucher.posting_date,
-                    reference_date: voucher.reference_date,
-                    user_remark: voucher.user_remark,
-                    paid_amount: voucher.paid_amount,
-                }
-            })
+        //// Neoffice — added (9bfe719), reworked: upstream reconciles a clicked voucher straight away; a DRAFT
+        //// Journal Entry cannot be reconciled as-is, so it opens the bank entry window on that entry: dates, the
+        //// difference with the bank line and the rows are all there, no step before it. Only reachable because our
+        //// get_linked_payments also returns drafts.
+        if (voucher.is_draft === 1 && voucher.doctype === 'Journal Entry' && selectedTransaction.length === 1) {
+            setDraftCompletion(voucher.name)
+            setRecordEntryOpen(true)
             return
         }
         reconcileTransaction(selectedTransaction[0], voucher)
