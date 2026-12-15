@@ -112,8 +112,8 @@ function ScrollCue({ direction }: { direction: "up" | "down" }) {
       aria-hidden={!shown}
       className={cn(
         //// Neoffice — the scroll-up cue sits beside the close button, so it covers no label (cec250a)
-        "pointer-events-none sticky z-20 flex h-0",
-        direction === "down" ? "bottom-24 -mt-4 justify-center" : "top-3 -mb-4 justify-end pr-8"
+        "pointer-events-none sticky z-20 flex h-0 justify-center",
+        direction === "down" ? "bottom-24 -mt-4" : "top-2 -mb-4"
       )}
     >
       {shown && (
@@ -125,7 +125,7 @@ function ScrollCue({ direction }: { direction: "up" | "down" }) {
             scroller?.scrollBy({ top: (direction === "down" ? 1 : -1) * scroller.clientHeight * 0.8, behavior: "smooth" })
           }}
           className={cn(
-            "pointer-events-auto flex size-8 items-center justify-center rounded-full border bg-background/95 text-muted-foreground shadow-md hover:text-foreground",
+            "pointer-events-auto flex size-9 items-center justify-center rounded-full border-2 bg-background text-foreground shadow-lg hover:bg-muted",
             direction === "down" ? "-translate-y-full" : ""
           )}
         >
