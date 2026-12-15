@@ -347,6 +347,7 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
             company: selectedTransaction.company,
             party_type: prefill.party_type,
             party: prefill.party,
+        //// Neoffice — callback made async to await the invoice/deductions lookup below for "See the detail" (d313906 "feat(bank-rec): \"See the detail\" on the gap card opens the payment window with the invoice and the rows already filled")
         }).then(async (res) => {
             form.setValue('party_name', res.message.party_name)
             form.setValue(isWithdrawal ? 'paid_to' : 'paid_from', res.message.party_account)
