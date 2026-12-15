@@ -245,6 +245,8 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
 
     const onClose = () => {
         setIsOpen(false)
+        //// Neoffice — closing also forgets which draft entry was being completed, so the next plain
+        //// bank entry does not reopen on it (527c2dd "Match" on a draft entry opens the bank entry window at once)
         setCompleting(null)
         //// Neoffice — added (10998d9, 16d00de). Everything down to the submit handler is ours: the
         //// close reset (a leftover preview reopened on the next transaction) and the drag-and-drop
@@ -653,9 +655,14 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                                 {_("The bank line is {0} against {1} on the ticket {2}.", [formatCurrency(draft.bank_amount, draft.currency), formatCurrency(draft.entry_amount, draft.currency), draft.journal_entry])}
                             </div>
                         )}
+                        {/* //// Neoffice — the window no longer opens on a dates-only step first; the bank line's own
+                            dates are shown and editable right here (527c2dd "Match" on a draft entry opens the bank entry window at once) */}
                         <div className='text-muted-foreground'>
                             {_("The dates are those of the bank line: change them here if the entry must carry another one.")}
                         </div>
+                        {/* //// Neoffice — when there is a difference, the two ways out of it (book it as the last
+                            row, or leave the rest of the bank line open for another ticket) are explained here instead
+                            of a separate step (527c2dd "Match" on a draft entry opens the bank entry window at once) */}
                         {draft.difference !== 0 && draft.can_complete && (
                             <div className='space-y-2'>
                                 <div className='text-muted-foreground'>
