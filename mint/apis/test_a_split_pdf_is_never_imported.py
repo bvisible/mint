@@ -64,11 +64,15 @@ def _scan(label, extension, split=False):
         }
     )
     doc.insert(ignore_permissions=True)
-    if split:  # split the way the job of the bounds does it
-        doc.update({"bundle_reading": SPLIT, "status": "Split", "ocr_status": "Split"})
-        doc.flags.bundle_split = True
-        doc.flags.ignore_permissions = True
-        doc.save()
+    if split:
+        # a split PDF as a site that split it still keeps it: the theme no longer writes « Split » (15.12.2026) and
+        # refuses it from anyone, so the scenery is written by the database
+        frappe.db.set_value(
+            SCAN,
+            doc.name,
+            {"bundle_reading": SPLIT, "status": "Split", "ocr_status": "Split"},
+            update_modified=False,
+        )
     return doc.name
 
 
