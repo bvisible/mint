@@ -16,7 +16,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@hookform/resolvers": "^5.2.1",
-    "@neoffice/frappe-sidebar-react": "git+https://github.com/bvisible/frappe-sidebar-react.git#55ed43329bf1d9e5059ad7c56bd2f86c6a79b160",
+    "@neoffice/frappe-sidebar-react": "git+https://github.com/bvisible/frappe-sidebar-react.git#2abd1ed1ab480253d824057285b566effcd030bf",
     "@neoffice/nora-learn-react": "git+https://github.com/bvisible/nora-learn-react.git#ce7488d",
     "@tailwindcss/vite": "^4.1.11",
     "@tanstack/react-table": "^8.21.3",
