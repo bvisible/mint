@@ -1,0 +1,43 @@
+# //// Neoffice — added file (no upstream equivalent): the suite of this app on Frappe 16 as the fleet will run it, every app
+# //// at its branch version-16 (an app without one runs the same code on both). It runs when version-16 is pushed; the
+# //// nightly run and the manual one start only once this file is on the default branch too. Its red opens an issue of its own
+# //// (lane suite-16). It stays until the fleet has moved; then version-16's own tests.yml takes over.
+name: Tests on Frappe 16
+on:
+  push:
+    branches: [version-16]
+    # the screen is built by build-frontend.yml: what that robot commits changes no test
+    paths-ignore:
+      - "frontend/**"
+      - "mint/public/**"
+      - "mint/www/**"
+      - "mint/locale/**"
+      - "**.md"
+  schedule:
+    - cron: "56 3 * * *"
+  workflow_dispatch:
+    inputs:
+      test_args:
+        description: "Extra args for bench run-tests (e.g. --module x.tests.y)"
+        type: string
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: tests-16
+  cancel-in-progress: true
+jobs:
+  ci:
+    uses: bvisible/neoffice-ci/.github/workflows/frappe-app-ci.yml@main
+    with:
+      app: mint
+      # the bank writes on what these apps hold: the company card (wizard), the Swiss references and the VAT (erpnextswiss)
+      install_apps: "erpnext,payments,hrms,neoffice_wizard,neoffice_theme,erpnextswiss"
+      skip_build: true   # SPA commit-the-build: assets committed, never built on instances
+      app_ref: version-16
+      frappe_major: "fleet-16"
+      python-version: "3.14"
+      node_version: "24"
+      test_args: ${{ inputs.test_args || '' }}
+      lane: ${{ inputs.test_args && 'suite-16-part' || 'suite-16' }}
+    secrets: inherit
