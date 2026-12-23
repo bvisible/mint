@@ -7,11 +7,11 @@
 # //// booked on an account and the payment made again for what the bank moved. A smaller payment goes through as before. The
 # //// accountant plays the act; Administrator only lays the scenery.
 
-import inspect
 import json
-import unittest
 
 import frappe
+# //// Neoffice — on Frappe 16 the undoing of a match is ERPNext's; the question before it is ours (reconcile_vouchers).
+from erpnext.accounts.doctype.bank_transaction.bank_transaction import unreconcile_transaction
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from frappe.tests.roles import as_role
 from frappe.utils import flt, getdate, nowdate
@@ -21,10 +21,6 @@ from mint.apis import statement_follow_up as follow_up
 from mint.apis import voucher_difference as vd
 from mint.apis.test_payment_gap import COMPANY, LEDGER
 from mint.apis.test_payment_gap_import import GapImportCase
-
-
-# //// Neoffice — on Frappe 16 the bank screen and its reconcile_vouchers are ERPNext's: nobody is asked about the difference there.
-ASKED = "difference" in inspect.signature(br.reconcile_vouchers).parameters
 
 
 class BankLineCase(GapImportCase):
@@ -83,7 +79,6 @@ class BankLineCase(GapImportCase):
 		)
 
 
-@unittest.skipUnless(ASKED, "the bank screen of this version is ERPNext's")
 class TestVoucherDifference(BankLineCase):
 	# -- a payment larger than the line -----------------------------------------------------------------------------------
 
@@ -193,7 +188,7 @@ class TestVoucherDifference(BankLineCase):
 		self._match(line, payment, difference="booked", difference_account=self.expense)
 		again = frappe.db.get_value("Payment Entry", {"amended_from": payment.name})
 		with as_role("accountant"):
-			br.unreconcile_transaction(line.name)
+			unreconcile_transaction(line.name)
 		self.assertEqual(self._state(line), ("Unreconciled", 98))
 		self.assertEqual(frappe.db.get_value("Payment Entry", again, "docstatus"), 1)
 		self.assertFalse(self._cleared(again))
@@ -214,6 +209,16 @@ class TestVoucherDifference(BankLineCase):
 		for role in ("Guest", "sales_user"):
 			with self.subTest(role), as_role(role), self.assertRaises(frappe.PermissionError):
 				vd.get_voucher_difference(line.name, "Payment Entry", payment.name)
+
+	def test_somebody_who_may_not_match_changes_nothing_and_learns_no_sum(self):
+		payment, line = self._payment(100), self._bank_line(98)
+		vouchers = json.dumps([{"payment_doctype": payment.doctype, "payment_name": payment.name, "amount": 0}])
+		for role in ("Guest", "sales_user"):
+			for said in ({}, {"difference": "booked", "difference_account": self.expense}):
+				with self.subTest(role, **said), as_role(role), self.assertRaises(frappe.PermissionError):
+					br.reconcile_vouchers(line.name, vouchers, **said)
+		self.assertEqual(frappe.db.get_value("Payment Entry", payment.name, "docstatus"), 1)
+		self.assertEqual(self._state(line), ("Unreconciled", 98))
 
 
 class TestWhoMatchedTheLine(BankLineCase):

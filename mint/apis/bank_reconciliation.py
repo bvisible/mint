@@ -12,14 +12,53 @@ import datetime
 # //// stays here: the VAT of an entry, the draft made from a scanned ticket, the drafts among the vouchers. Upstream's own
 # //// copies of the reconciliation, the transfer, the payment entry and their undoing are gone from this branch: the bank
 # //// screen calls ERPNext's methods, and so do we. A change made to one of them on version-15 has nothing to change here.
-# //// One rule of version-15 is therefore not asked on this screen yet: what becomes of the difference when a payment says more
-# //// than the bank line (voucher_difference.py). ERPNext's screen matches the smaller of the two sums without a question.
-from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import reconcile_vouchers
+# //// One rule is asked before ERPNext's own matching: what becomes of the difference when a payment says more than the bank line
+# //// (reconcile_vouchers below, voucher_difference.py). ERPNext allocates the smaller of the two sums without a question.
+from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+    reconcile_vouchers as match_vouchers,
+)
 from erpnext import get_default_cost_center
 # //// Neoffice — added (10998d9). vat_utils.py is a file we added: Swiss VAT is extracted
 # //// from the TTC amount the SPA posts and split into a base line plus a tax line before the
 # //// Journal Entry is built. Upstream books the amounts as received, VAT never enters here.
 from mint.apis.vat_utils import calculate_journal_entry_with_vat
+
+# //// Neoffice — the method the bank screen of ERPNext calls at « Reconcile ». Same name, same arguments and same refusal as on
+# //// version-15; the matching itself is ERPNext's. The rights are asked here first, as ERPNext asks them: the refusal says a sum,
+# //// and an answer may cancel the payment and make it again, both before ERPNext is reached.
+@frappe.whitelist(methods=["POST"])
+def reconcile_vouchers(
+    bank_transaction_name: str | int,
+    vouchers: str,
+    is_new_voucher: bool = False,
+    difference: str | None = None,
+    difference_account: str | None = None,
+):
+    """Match a bank line with entries that exist. An entry that says MORE than the line is matched only once `difference` says
+    what becomes of the rest: « awaiting » (it comes in another transfer) or « booked » (on `difference_account`)."""
+    from mint.apis import voucher_difference
+
+    # an entry just made for this line carries the sum of the line
+    if is_new_voucher:
+        return match_vouchers(bank_transaction_name, vouchers, is_new_voucher=True)
+
+    transaction = frappe.get_doc("Bank Transaction", str(bank_transaction_name))
+    transaction.check_permission("write")
+    asked = json.loads(vouchers)
+    for voucher in asked:
+        frappe.has_permission(voucher.get("payment_doctype"), "write", doc=str(voucher.get("payment_name")), throw=True)
+
+    matched = transaction.unallocated_amount
+    # a line with nothing left to match is ERPNext's to refuse
+    over = voucher_difference.excess(transaction, asked) if flt(matched) > 0 else 0.0
+    if over:
+        asked = voucher_difference.settle(transaction, asked, over, difference, difference_account)
+    transaction = match_vouchers(bank_transaction_name, json.dumps(asked))
+    # the rest left open on the entry says who left it, and why
+    if over and difference == voucher_difference.AWAITING:
+        voucher_difference.note_awaiting(transaction, asked[0], matched, over)
+    return transaction
+
 
 @frappe.whitelist(methods=['POST'])
 def create_bulk_bank_entry_and_reconcile(bank_transactions: list[str|int], 

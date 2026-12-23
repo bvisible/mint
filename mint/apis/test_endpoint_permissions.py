@@ -40,6 +40,7 @@ POST_ONLY = (
 	tool.create_internal_transfer,
 	tool.clear_clearing_date,
 	tool.update_clearance_date,
+	bank_reconciliation.reconcile_vouchers,
 	bank_reconciliation.create_bulk_bank_entry_and_reconcile,
 	bank_reconciliation.create_bank_entry_and_reconcile,
 	bank_reconciliation.complete_draft_je_and_reconcile,
