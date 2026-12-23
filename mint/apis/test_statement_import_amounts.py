@@ -4,38 +4,29 @@ Amounts, dates and balances of a statement file are read as the bank wrote them.
 
 A decimal comma was dropped ("12,50" was read 1250.00), a Date column in first position was replaced by a later
 "Value Date" column, the date cells of an .xls (plain numbers for xlrd) made every row be skipped, and an overdrawn account
-could not be imported because its closing balance is below zero. None of these needs a site: the parsing functions are
-pure, and ``import_statement`` is run against a stand-in for frappe.
+could not be imported because its closing balance is below zero.
 
-Run with:
-    python -m pytest mint/apis/test_statement_import_amounts.py -v
-or, on a bench:
-    bench --site prodclone.local run-tests --app mint --module mint.apis.test_statement_import_amounts
+On Frappe 16 the import is ERPNext's (Bank Statement Import Log), and our fork of it carries the corrections. They are held
+here, with the bank's other tests, because this suite is played at every push.
 """
 
-import json
 import unittest
 from datetime import date, datetime
-from pathlib import Path
 from unittest import mock
 
-from mint.apis import statement_import
-from mint.apis.statement_import import (
+import frappe
+
+from erpnext.accounts.doctype.bank_statement_import_log import bank_statement_import_log as statement_import
+from erpnext.accounts.doctype.bank_statement_import_log.bank_statement_import_log import (
+    closing_balance_of,
+    compute_final_transactions,
+    detect_column_mapping,
     excel_serial_to_datetime,
-    get_closing_balance,
-    get_column_mapping,
-    get_final_transactions,
+    extract_transaction_rows,
     get_float_amount,
-    get_transaction_rows,
 )
 
-LOG_JSON = (
-    Path(__file__).resolve().parents[1]
-    / "mint"
-    / "doctype"
-    / "mint_bank_statement_import_log"
-    / "mint_bank_statement_import_log.json"
-)
+SEPARATE = "Separate columns for withdrawal and deposit"
 
 HEADER = ["Date", "Description", "Withdrawal", "Deposit", "Balance"]
 MAPPING = {"Date": 0, "Description": 1, "Withdrawal": 2, "Deposit": 3, "Balance": 4}
@@ -77,6 +68,10 @@ class TestAmountsAreReadWithTheirDecimalMark(unittest.TestCase):
             ("-12.50", -12.5),
             (1250, 1250.0),
             (12.5, 12.5),
+            # an .xlsx gives the number itself: a balance of exactly 0 is a figure, as « 0.00 » is
+            (0, 0.0),
+            (0.0, 0.0),
+            ("0.00", 0.0),
         ]:
             with self.subTest(text=text):
                 self.assertEqual(get_float_amount(text), expected)
@@ -88,16 +83,17 @@ class TestAmountsAreReadWithTheirDecimalMark(unittest.TestCase):
 
 
 class TestADateColumnInFirstPositionIsKept(unittest.TestCase):
-    def test_a_value_date_column_does_not_replace_the_date_column(self):
-        columns, mapping = get_column_mapping(["Date", "Description", "Value Date", "Amount"])
+    def _mapping(self, header):
+        return [column["maps_to"] for column in detect_column_mapping(header)]
 
-        self.assertEqual(mapping, {"Date": 0, "Description": 1, "Amount": 3})
-        self.assertEqual([c["maps_to"] for c in columns], ["Date", "Description", "Do not import", "Amount"])
+    def test_a_value_date_column_does_not_replace_the_date_column(self):
+        self.assertEqual(
+            self._mapping(["Date", "Description", "Value Date", "Amount"]),
+            ["Date", "Description", "Do not import", "Amount"],
+        )
 
     def test_the_first_column_of_a_kind_wins_wherever_it_stands(self):
-        _, mapping = get_column_mapping(["Description", "Date", "Value Date", "Amount"])
-
-        self.assertEqual(mapping["Date"], 1)
+        self.assertEqual(self._mapping(["Description", "Date", "Value Date", "Amount"])[1:3], ["Date", "Do not import"])
 
 
 class TestAnXlsDateIsADate(unittest.TestCase):
@@ -112,75 +108,93 @@ class TestAnXlsDateIsADate(unittest.TestCase):
                 self.assertEqual(excel_serial_to_datetime(value), value)
 
     def test_the_rows_of_an_xls_are_transactions(self):
-        rows, start, end = get_transaction_rows(
+        rows, start, end = extract_transaction_rows(
             [HEADER, [SERIAL, "Coffee", 4.5, "", 995.5], [SERIAL + 1, "Salary", "", 3000.0, 3995.5]],
-            0,
             MAPPING,
+            0,
         )
 
         self.assertEqual([r["description"] for r in rows], ["Coffee", "Salary"])
         self.assertEqual([r["date"] for r in rows], [datetime(2026, 10, 1), datetime(2026, 10, 2)])
         self.assertEqual((start, end), (1, 2))
 
-        date_format = rows[0]["date_format"]
-        self.assertEqual(
-            get_closing_balance(rows, date_format), (date(2026, 10, 1), date(2026, 10, 2), 3995.5)
-        )
-        final = get_final_transactions(rows, date_format, "separate_columns_for_withdrawal_and_deposit")
+        final = compute_final_transactions(rows, rows[0]["date_format"], SEPARATE)
         self.assertEqual([t["date"] for t in final], ["2026-10-01", "2026-10-02"])
         self.assertEqual([(t["withdrawal"], t["deposit"]) for t in final], [(4.5, None), (None, 3000.0)])
+        self.assertEqual(closing_balance_of(final), 3995.5)
 
     def test_a_number_that_is_not_a_date_still_skips_the_row(self):
-        rows, start, end = get_transaction_rows([HEADER, [20261001.0, "Coffee", "4.50", "", ""]], 0, MAPPING)
+        rows, start, end = extract_transaction_rows([HEADER, [20261001.0, "Coffee", "4.50", "", ""]], MAPPING, 0)
 
         self.assertEqual((rows, start, end), ([], None, None))
 
 
-class TestAClosingBalanceBelowZeroIsKept(unittest.TestCase):
+class TestTheClosingBalanceOfAStatement(unittest.TestCase):
     def test_the_balance_of_the_last_day_is_read_with_its_sign(self):
         rows = [
-            {"date": datetime(2026, 10, 1), "balance": "-250.00"},
-            {"date": datetime(2026, 10, 2), "balance": "-1,250.00"},
+            {"date": "2026-10-01", "balance": "-250.00"},
+            {"date": "2026-10-02", "balance": "-1,250.00"},
         ]
 
-        self.assertEqual(get_closing_balance(rows, "%Y-%m-%d")[2], -1250.0)
+        self.assertEqual(closing_balance_of(rows), -1250.0)
+        # the statement written from the newest line to the oldest
+        self.assertEqual(closing_balance_of(rows[::-1]), -1250.0)
+        self.assertIsNone(closing_balance_of([]))
+        self.assertIsNone(closing_balance_of([{"date": "2026-10-01"}]))
 
-    def import_with(self, closing_balance):
-        """import_statement of a statement that ends on `closing_balance`; returns the call that stores the balance."""
-        data = {
-            "final_transactions": [],
-            "statement_start_date": "2026-10-01",
-            "statement_end_date": "2026-10-02",
-            "closing_balance": closing_balance,
-        }
+    def import_with(self, *rows, header=HEADER):
+        """The act of the button « Import » on a statement read from the database, where an unset amount is 0; returns the
+        call that writes the balance of the bank account."""
+        columns = [frappe._dict(column) for column in detect_column_mapping(header)]
+        log = statement_import.BankStatementImportLog.__new__(statement_import.BankStatementImportLog)
+        log.__dict__.update(
+            doctype="Bank Statement Import Log",
+            name="LOG-1",
+            status="Not Started",
+            bank_account="BA-1",
+            file="/files/statement.csv",
+            detected_header_index=0,
+            detected_date_format="%Y-%m-%d",
+            detected_amount_format=SEPARATE,
+            column_mapping=columns,
+            end_date="2026-10-02",
+            closing_balance=get_float_amount(rows[-1][4]) or 0.0 if len(rows[-1]) > 4 else 0.0,
+        )
         with (
-            mock.patch.object(statement_import, "frappe") as frappe,
-            mock.patch.object(statement_import, "get_statement_details", return_value=data),
-            mock.patch.object(statement_import, "set_closing_balance_as_per_statement") as store,
-            mock.patch.dict("sys.modules", {"mint.apis.rules": mock.MagicMock()}),
+            mock.patch.object(statement_import.frappe, "get_value", side_effect=[("Company", "Account", 1, 0), "CHF"]),
+            mock.patch.object(statement_import.frappe, "get_doc"),
+            mock.patch.object(statement_import.frappe, "publish_realtime"),
+            mock.patch.object(log.__class__, "is_pdf", return_value=False),
+            mock.patch.object(log.__class__, "get_data", return_value=[header, *rows]),
+            mock.patch.object(log.__class__, "save"),
+            mock.patch.object(statement_import, "_set_closing_balance_as_per_statement") as store,
+            mock.patch(
+                "erpnext.accounts.doctype.bank_transaction_rule.bank_transaction_rule.run_rule_evaluation"
+            ),
         ):
-            frappe.get_value.side_effect = [("Company", "Account", 1, 0), "CHF"]
-            statement_import.import_statement("/files/statement.csv", "BA-1")
+            log.insert_transactions()
         return store
 
-    def test_an_overdrawn_account_has_its_balance_stored(self):
-        store = self.import_with(-250.0)
+    def ending_on(self, balance):
+        return self.import_with(["2026-10-01", "Coffee", "4.50", "", "1"], ["2026-10-02", "Fee", "2", "", balance])
 
-        store.assert_called_once()
-        self.assertEqual(store.call_args.args[2], -250.0)
+    def test_an_overdrawn_account_has_its_balance_stored(self):
+        self.assertEqual(self.ending_on("-250.00").call_args.args[2], -250.0)
 
     def test_a_statement_that_ends_on_zero_has_its_balance_stored(self):
-        self.assertEqual(self.import_with(0.0).call_count, 1)
+        for zero in ("0.00", 0):
+            with self.subTest(zero=zero):
+                self.assertEqual(self.ending_on(zero).call_args.args[2], 0.0)
 
     def test_a_balance_above_zero_is_stored_as_before(self):
-        self.assertEqual(self.import_with(1500.0).call_args.args[2], 1500.0)
+        self.assertEqual(self.ending_on("1500.00").call_args.args[2], 1500.0)
 
     def test_a_statement_with_no_balance_stores_none(self):
-        self.assertEqual(self.import_with(None).call_count, 0)
+        without_column = [["2026-10-02", "Fee", "2", ""]]
+        self.assertEqual(self.import_with(*without_column, header=HEADER[:4]).call_count, 0)
+        self.assertEqual(self.ending_on("").call_count, 0)
 
     def test_the_log_field_accepts_a_negative_balance(self):
-        fields = {f["fieldname"]: f for f in json.loads(LOG_JSON.read_text())["fields"]}
+        meta = frappe.get_meta("Bank Statement Import Log")
 
-        self.assertNotIn("non_negative", fields["closing_balance"])
-        # the count of transactions is still never negative
-        self.assertEqual(fields["number_of_transactions"].get("non_negative"), 1)
+        self.assertFalse(meta.get_field("closing_balance").non_negative)

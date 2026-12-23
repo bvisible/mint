@@ -14,6 +14,20 @@ picture of what is ours and why.
 
 Fork of **The-Commit-Company/mint**, branch `version-15` of `bvisible/mint`.
 
+### What left this branch (`version-16`, 23.12.2026)
+
+On Frappe 16 the bank screen is the one of ERPNext (`banking/` of `bvisible/erpnext`), with our screens in it, and Mint keeps
+our server code. What ERPNext 16 took in from Mint is called there and has no copy here any more: `mint/apis/transactions.py`,
+`mint/apis/bank_clearance.py`, `mint/apis/statement_import.py`, thirteen methods of `mint/apis/bank_reconciliation.py`, the rule
+engine of `mint/apis/rules.py`, `mint/setup/`, `mint/overrides/`, and the doctypes `Mint Bank Transaction Rule` (with its two
+child tables), `Mint Bank Statement Balance` and `Mint Bank Statement Import Log`. What a company kept in them goes over in
+`mint/patches/v16_0/move_the_rules_and_balances_to_erpnext.py`. Our corrections of those methods are in our fork of ERPNext,
+marked there; their tests are still here, because this suite is played at every push.
+
+`frontend/`, `mint/www/mint.*` and `mint/api/boot.py` are not served on Frappe 16 (`website_redirects` of `mint/hooks.py` sends
+`/mint` to `/banking`). They stay until the last site has left Frappe 15, so that `version-15` keeps merging into this branch.
+**A change of `version-15` in a file named above stops that merge: carry it to `bvisible/erpnext`, `version-16`.**
+
 ### Upstream merge of v1.5.4 (13.11.2026)
 
 `origin/version-15` merged the upstream tag **`v1.5.4`** (`93f6235`) on 13.11.2026: a real merge commit
@@ -144,11 +158,20 @@ Pure additions; they leave with the import doctype when the move to `banking/` r
 The `columns` widths and the `in_list_view` flips on `reference`, `imported` and
 `string_amount` are **upstream's** v1.5.0 (`89e7929`). No upstream field removed.
 
-#### `mint/mint/doctype/mint_bank_statement_import_log/mint_bank_statement_import_log.json`
+#### `mint/mint/doctype/mint_settings/mint_settings.json`
+On `version-16` only: `transfer_match_days`, `automatically_run_rules_on_unreconciled_transactions` and their section left. They are
+settings of ERPNext 16 (Accounts Settings), where the patch `patches/v16_0/move_the_rules_and_balances_to_erpnext.py` writes the
+values a company had chosen.
+
+#### `mint/mint/workspace/mint/mint.json`
+On `version-16` only: the link of its header opens `/banking`, and its two shortcuts open `Bank Transaction Rule` and
+`Accounts Settings`, the documents of ERPNext 16 that took the place of the ones of this app.
+
 #### `mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json`
 #### `mint/mint/doctype/mint_bank_statement_import_template_columns/mint_bank_statement_import_template_columns.json`
 **NOT ours.** Upstream v1.5.0 doctypes, hand-carried by `89e7929`. Field for field identical to
-`upstream/develop`, with ONE exception that is ours (#1489): `closing_balance` of the import log loses
+`upstream/develop`, with ONE exception that was ours (#1489), on `version-15` only since the import log left `version-16` with the
+rules and the balances (ERPNext 16 has them): `closing_balance` of the import log loses
 `non_negative` (an overdrawn account's statement closes below zero, and the log refused to store it, so
 the whole import failed). Needs `bench migrate`; the file's `modified` was moved for that. At the
 v1.5.4 merge (13.11.2026) the `.py` controllers and stubs were taken from upstream (markers dropped) and the JSON

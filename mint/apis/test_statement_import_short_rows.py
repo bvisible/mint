@@ -10,7 +10,7 @@ Run with:
     python -m pytest mint/apis/test_statement_import_short_rows.py -v
 """
 
-from mint.apis.statement_import import get_transaction_rows
+from erpnext.accounts.doctype.bank_statement_import_log.bank_statement_import_log import extract_transaction_rows
 
 HEADER = ["Date", "Description", "Withdrawal", "Deposit", "Balance"]
 MAPPING = {"Date": 0, "Description": 1, "Withdrawal": 2, "Deposit": 3, "Balance": 4}
@@ -19,7 +19,7 @@ FULL_2 = ["2026-10-02", "Salary", "", "3000", "3995.50"]
 
 
 def _read(*body, mapping=MAPPING):
-    return get_transaction_rows([HEADER, *body], 0, mapping)
+    return extract_transaction_rows([HEADER, *body], mapping, 0)
 
 
 def test_a_footer_line_of_one_cell_does_not_fail_the_import():
@@ -51,7 +51,7 @@ def test_a_statement_with_no_transaction_has_no_range():
 
 
 def test_a_header_with_no_row_below_it_has_no_range():
-    assert get_transaction_rows([HEADER], 0, MAPPING) == ([], None, None)
+    assert extract_transaction_rows([HEADER], MAPPING, 0) == ([], None, None)
 
 
 def test_a_row_the_length_of_the_header_is_read_as_before():

@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"_6wUOPEXZr\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><a href=\\\"/mint\\\">Bank Reconciliation</a></span>\",\"col\":12}},{\"id\":\"_mzn9vcQVt\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Bank Reconciliation\",\"col\":3}},{\"id\":\"_XfL8kR2Qp\",\"type\":\"spacer\",\"data\":{\"col\":12}}]",
+ "content": "[{\"id\":\"_6wUOPEXZr\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><a href=\\\"/banking\\\">Bank Reconciliation</a></span>\",\"col\":12}},{\"id\":\"_mzn9vcQVt\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Bank Reconciliation\",\"col\":3}},{\"id\":\"_XfL8kR2Qp\",\"type\":\"spacer\",\"data\":{\"col\":12}}]",
  "creation": "2025-11-10 09:00:00",
  "custom_blocks": [],
  "docstatus": 0,
@@ -36,9 +36,9 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Mint Bank Transaction Rule",
+   "label": "Bank Transaction Rule",
    "link_count": 0,
-   "link_to": "Mint Bank Transaction Rule",
+   "link_to": "Bank Transaction Rule",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -56,15 +56,15 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Mint Settings",
+   "label": "Accounts Settings",
    "link_count": 0,
-   "link_to": "Mint Settings",
+   "link_to": "Accounts Settings",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
   }
  ],
- "modified": "2025-11-14 18:23:16.211166",
+ "modified": "2026-12-23 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mint",
  "name": "Mint",

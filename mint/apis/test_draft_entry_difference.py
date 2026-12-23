@@ -82,10 +82,6 @@ class TestDraftEntryDifference(FrappeTestCase):
 		entry.insert(ignore_permissions=True)
 		return entry
 
-	def _submit(self, line, entry, **kwargs):
-		with as_role("accountant"):
-			return br.submit_draft_je_and_reconcile(line.name, entry.name, **kwargs)
-
 	def _table(self, line, entry, account=None, with_difference=True):
 		"""The rows the table of the bank entry comes with, as the window posts them (bank row first)."""
 		with as_role("accountant"):
@@ -198,11 +194,12 @@ class TestDraftEntryDifference(FrappeTestCase):
 
 		self.assertEqual(frappe.db.get_value("Journal Entry", entry.name, "docstatus"), 0)
 
-	def test_a_difference_is_never_submitted_without_the_table(self):
+	def test_a_difference_is_never_submitted_without_its_row(self):
 		line, entry = self._line(990), self._draft_entry()
+		_, rows = self._table(line, entry, with_difference=False)
 
 		with self.assertRaises(frappe.ValidationError):
-			self._submit(line, entry)
+			self._complete(line, entry, rows)
 
 		self.assertEqual(frappe.db.get_value("Journal Entry", entry.name, "docstatus"), 0)
 		self.assertEqual(frappe.db.get_value("Bank Transaction", line.name, "status"), "Unreconciled")
@@ -210,9 +207,8 @@ class TestDraftEntryDifference(FrappeTestCase):
 	def test_equal_sums_ask_for_nothing_and_change_nothing(self):
 		line, entry = self._line(TICKET), self._draft_entry()
 
-		with as_role("accountant"):
-			said = br.get_draft_je_difference(line.name, entry.name)
-		self._submit(line, entry)
+		said, rows = self._table(line, entry)
+		self._complete(line, entry, rows)
 
 		self.assertEqual(said["difference"], 0)
 		self.assertIsNone(said["difference_entry"])

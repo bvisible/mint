@@ -4,3 +4,5 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+# //// Neoffice - on Frappe 16 the documents of the bank are those of ERPNext: what a company kept in ours goes over once
+mint.patches.v16_0.move_the_rules_and_balances_to_erpnext

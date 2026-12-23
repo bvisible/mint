@@ -3,7 +3,7 @@
 
 `get_bank_transactions` requires its account. The page asked for the unreconciled transactions whatever was chosen: the
 server answered a 500 each time the page opened before the account was known, and all along on a company without a bank
-account (every new Neoffice Go). This reads the hooks of the page: each call of that method must have a key that is null
+account (every new Neoffice Go). On Frappe 16 the page is ERPNext's (banking/). This reads the hooks of the page: each call of that method must have a key that is null
 without an account (SWR then makes no request). It fails where a merge of upstream brings the old key back.
 """
 
@@ -11,13 +11,13 @@ import os
 import re
 import unittest
 
-import mint
+import erpnext
 
 UTILS = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(mint.__file__))),
-    "frontend/src/components/features/BankReconciliation/utils.ts",
+    os.path.dirname(os.path.dirname(os.path.abspath(erpnext.__file__))),
+    "banking/src/components/features/BankReconciliation/utils.ts",
 )
-METHOD = "mint.apis.transactions.get_bank_transactions"
+METHOD = "erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_bank_transactions"
 
 
 def _calls(source):
@@ -36,7 +36,7 @@ class TestNoBankAccountNoCall(unittest.TestCase):
             self.assertRegex(call, r"\}, bankAccount \? `[^`]+` : null", name)
 
 
-PICKER = UTILS.replace("utils.ts", "BankPicker.tsx")
+PICKERS = ("BankSelect.tsx", "BankPicker.tsx")
 
 
 class TestTheAccountFollowsTheCompany(unittest.TestCase):
@@ -44,11 +44,17 @@ class TestTheAccountFollowsTheCompany(unittest.TestCase):
     name, when the new one had none. The list of the company decides, whether it was asked again or came from the cache."""
 
     def test_the_account_is_chosen_from_the_list_on_screen_and_dropped_when_it_has_none(self):
-        with open(PICKER, encoding="utf-8") as handle:
+        with open(UTILS, encoding="utf-8") as handle:
             source = handle.read()
-        picker = source[source.index("const BankPicker = ") : source.index("export default BankPicker")]
-        self.assertIn("useGetBankAccounts()", picker, "an onSuccess is not called for a list in the cache")
-        effect = re.search(r"useEffect\(\(\) => \{(.*?)\}, \[banks, isLoading, setSelectedBank\]\)", picker, re.S)
+        hook = source[source.index("export const useBankOfTheCompany = ") :]
+        effect = re.search(r"useEffect\(\(\) => \{(.*?)\}, \[banks, isLoading, error, setSelectedBank\]\)", hook, re.S)
         self.assertTrue(effect, "the effect on the list of the company")
-        self.assertIn("banks.some((bank) => bank.name === current.name)", effect.group(1))
+        self.assertIn("banks.find((bank) => bank.name === current.name)", effect.group(1))
         self.assertIn("?? null", effect.group(1), "no account of this company: none is chosen")
+
+    def test_both_places_that_show_the_account_follow_it(self):
+        for name in PICKERS:
+            with self.subTest(picker=name), open(UTILS.replace("utils.ts", name), encoding="utf-8") as handle:
+                source = handle.read()
+                self.assertIn("useGetBankAccounts()", source, "an onSuccess is not called for a list in the cache")
+                self.assertIn("useBankOfTheCompany(banks, isLoading, error)", source)

@@ -2,9 +2,9 @@
 # ////
 # //// WHAT THE BANK SCREEN OF ERPNEXT 16 READS FROM US.
 # ////
-# //// On Frappe 16 our screens live in the banking module of ERPNext and call these methods by name. Two answers were made
-# //// for it: the closing balance, typed there in ERPNext's own document, and the entry that a bank line was booked as,
-# //// whose rows the history of the screen shows. The accountant plays the act; Administrator only lays the scenery.
+# //// On Frappe 16 our screens live in the banking module of ERPNext and call these methods by name. Three answers were made
+# //// for it: the list of the accounts, with what finds a bank's logo; the closing balance, typed there in ERPNext's own
+# //// document; the entry that a bank line was booked as, whose rows the history of the screen shows. The accountant plays the act; Administrator only lays the scenery.
 
 import unittest
 import unittest.mock
@@ -15,6 +15,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, flt, nowdate
 
 from erpnext.accounts.doctype.bank_account import bank_account as erpnext_bank_account
+from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool as tool
 
 from mint.apis import bank_account as accounts
 from mint.apis import bank_reconciliation as br
@@ -54,18 +55,54 @@ class TestTheBankScreenOfErpnext(FrappeTestCase):
 		# far enough ahead for no file and no figure of the site to be more recent
 		day = add_days(nowdate(), 400)
 		with as_role("accountant"):
-			accounts.set_closing_balance_as_per_statement(self.bank_account, day, 10.0)
+			erpnext_bank_account.set_closing_balance_as_per_statement(self.bank_account, day, 10.0)
 			erpnext_bank_account.set_closing_balance_as_per_statement(self.bank_account, add_days(day, 1), 20.0)
 		self.assertEqual(self._balance(add_days(day, 5)), (add_days(day, 1), 20.0, "typed"))
-		# asked for the day before, the older figure answers
+		# asked for the day before, the older figure answers; typed again, the day keeps the last one
 		self.assertEqual(self._balance(day), (day, 10.0, "typed"))
-
-	def test_the_same_day_typed_in_both_is_the_one_written_last(self):
-		day = add_days(nowdate(), 400)
 		with as_role("accountant"):
-			accounts.set_closing_balance_as_per_statement(self.bank_account, day, 10.0)
 			erpnext_bank_account.set_closing_balance_as_per_statement(self.bank_account, day, 30.0)
 		self.assertEqual(self._balance(day), (day, 30.0, "typed"))
+
+	def test_an_account_with_no_figure_at_all_says_so(self):
+		with unittest.mock.patch("mint.apis.statement_follow_up.latest_file_balance", return_value=None), as_role("accountant"):
+			said = accounts.get_closing_balance_as_per_statement(self.bank_account, "1990-01-01")
+		self.assertEqual((said["date"], said["source"], flt(said["balance"])), (None, None, 0.0))
+
+	def test_the_list_of_the_accounts_names_what_finds_the_logo(self):
+		"""ERPNext's list, with the BIC and the bank's number in the IBAN; the IBAN itself is not sent."""
+		frappe.db.set_value("Bank Account", self.bank_account, "iban", "CH93 0076 2011 6238 5295 7")
+		with as_role("accountant"):
+			rows = {row.name: row for row in accounts.get_list(self.company)}
+			theirs = {row.name for row in erpnext_bank_account.get_list(self.company)}
+		self.assertEqual(set(rows), theirs)
+		self.assertEqual(rows[self.bank_account].bank_iid, "00762")
+		self.assertIn("bic", rows[self.bank_account])
+		self.assertNotIn("iban", rows[self.bank_account])
+		with as_role("portal_customer"):
+			self.assertRaises(frappe.PermissionError, accounts.get_list, self.company)
+
+	def test_a_line_said_reconciled_does_not_come_back_for_a_residue(self):
+		line = frappe.get_doc(
+			{
+				"doctype": "Bank Transaction",
+				"date": nowdate(),
+				"bank_account": self.bank_account,
+				"currency": frappe.get_cached_value("Company", self.company, "default_currency"),
+				"deposit": 33.5,
+				"description": "ZZ-MINT-RESIDUE",
+			}
+		).insert(ignore_permissions=True)
+		line.submit()
+
+		def listed(**kwargs):
+			with as_role("accountant"):
+				return line.name in {row.name for row in tool.get_bank_transactions(self.bank_account, nowdate(), nowdate(), **kwargs)}
+
+		self.assertTrue(listed())
+		line.db_set({"status": "Reconciled", "unallocated_amount": 0.01})
+		self.assertFalse(listed())
+		self.assertTrue(listed(all_transactions=True))
 
 	def test_the_entry_of_a_bank_line_comes_back_with_its_rows(self):
 		line = frappe.get_doc(

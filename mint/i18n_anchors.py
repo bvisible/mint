@@ -15,10 +15,10 @@ from frappe import _
 
 def _i18n_anchors():
     """Never called. See the module docstring."""
-    # Label of the `check` Select of Mint Bank Transaction Description Rules: how a rule tests a bank
+    # Label of the `check` Select of Bank Transaction Rule Description Conditions: how a rule tests a bank
     # description (Contains / Starts With / Ends With / Regex). The bare word `Check` is a tick box in
     # frappe, LMS and our apps; it is not a bank cheque.
-    _("Check", context="Mint Bank Transaction Description Rules")
-    # Option of the `classify_as` Select of Mint Bank Transaction Rule: a bank transfer. The bare word
+    _("Check", context="Bank Transaction Rule Description Conditions")
+    # Option of the `classify_as` Select of Bank Transaction Rule: a bank transfer. The bare word
     # `Transfer` is a transfer of assets, shares or a call elsewhere.
-    _("Transfer", context="Mint Bank Transaction Rule")
+    _("Transfer", context="Bank Transaction Rule")

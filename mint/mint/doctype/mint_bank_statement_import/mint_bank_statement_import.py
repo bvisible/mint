@@ -209,7 +209,7 @@ class MintBankStatementImport(Document):
 
 		# Trigger the Mint rule engine so freshly imported transactions are
 		# evaluated immediately (mirrors the CSV/XLSX flow in
-		# mint.apis.statement_import.import_statement). Without this, they sit
+		# the Bank Statement Import Log of ERPNext). Without this, they sit
 		# with is_rule_evaluated=0 until the hourly scheduler picks them up.
 		from mint.apis.rules import run_rule_evaluation
 		run_rule_evaluation()
@@ -468,7 +468,7 @@ class MintBankStatementImport(Document):
 
 		# Trigger the Mint rule engine so freshly imported transactions are
 		# evaluated immediately (mirrors the CSV/XLSX flow in
-		# mint.apis.statement_import.import_statement). Without this, they sit
+		# the Bank Statement Import Log of ERPNext). Without this, they sit
 		# with is_rule_evaluated=0 until the hourly scheduler picks them up.
 		from mint.apis.rules import run_rule_evaluation
 		run_rule_evaluation()

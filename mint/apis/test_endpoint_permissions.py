@@ -7,6 +7,7 @@
 # //// Mint kept its own copies of those methods, and its own draft-entry and file readers, without them:
 # //// a portal customer could read another customer's party details, have any private spreadsheet parsed,
 # //// and an accountant limited to one company could read, and clear, another company's bank lines.
+# //// On Frappe 16 most of them are ERPNext's own methods again: the same rights are asked of those.
 # //// Each test below was red on the code as it stood, with the identity that acts in real life
 # //// (frappe/tests/roles.py), never Administrator.
 
@@ -19,7 +20,12 @@ from frappe.tests.roles import as_role, make_persona
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
-from mint.apis import bank_account, bank_clearance, bank_reconciliation, nora_ocr, rules, statement_import
+from erpnext.accounts.doctype.bank_account import bank_account as erpnext_bank_account
+from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool as tool
+from erpnext.accounts.doctype.bank_transaction import bank_transaction as lines
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_party_details
+
+from mint.apis import bank_account, bank_reconciliation, nora_ocr, rules
 
 SCOPED = "mint-scoped-accountant@yopmail.com"
 HOME = "mint-home-accountant@yopmail.com"
@@ -27,13 +33,16 @@ PROBE_FILE = "mint-permission-probe.csv"
 
 # Everything below writes, so none of it may answer to a link someone is led to open (a GET carries no CSRF token).
 POST_ONLY = (
-	bank_account.set_closing_balance_as_per_statement,
-	bank_reconciliation.reconcile_vouchers,
-	bank_reconciliation.unreconcile_transaction,
-	bank_reconciliation.undo_reconciliation_action,
-	bank_reconciliation.create_internal_transfer,
-	bank_reconciliation.clear_clearing_date,
-	bank_clearance.update_clearance_date,
+	erpnext_bank_account.set_closing_balance_as_per_statement,
+	tool.reconcile_vouchers,
+	lines.unreconcile_transaction,
+	lines.unreconcile_transaction_entry,
+	tool.create_internal_transfer,
+	tool.clear_clearing_date,
+	tool.update_clearance_date,
+	bank_reconciliation.create_bulk_bank_entry_and_reconcile,
+	bank_reconciliation.create_bank_entry_and_reconcile,
+	bank_reconciliation.complete_draft_je_and_reconcile,
 	nora_ocr.start_ocr_processing,
 	nora_ocr.check_ocr_processing_status,
 	nora_ocr.create_import_from_document_scan,
@@ -123,17 +132,12 @@ class TestMintEndpointsAnswerOnlyToWhoMayRead(FrappeTestCase):
 	def test_a_portal_customer_cannot_read_another_customers_party_details(self):
 		with as_role("portal_customer", customer=self.own_customer):
 			with self.assertRaises(frappe.PermissionError):
-				bank_reconciliation.get_party_details(self.company, "Customer", self.other_customer)
-
-	def test_a_portal_customer_cannot_read_the_defaults_of_an_account(self):
-		with as_role("portal_customer", customer=self.own_customer):
-			with self.assertRaises(frappe.PermissionError):
-				bank_reconciliation.get_account_defaults(self.gl_account)
+				get_party_details(self.company, "Customer", self.other_customer, nowdate())
 
 	def test_a_portal_customer_cannot_have_a_private_file_parsed(self):
 		with as_role("portal_customer", customer=self.own_customer):
 			with self.assertRaises(frappe.PermissionError):
-				statement_import.get_statement_details(self.probe_url, self.bank_account)
+				self._statement(self.probe_url)
 
 	def test_a_portal_customer_cannot_import_someone_elses_document_scan(self):
 		scan = frappe.get_all("Document Scan", pluck="name", limit=1)
@@ -164,31 +168,30 @@ class TestMintEndpointsAnswerOnlyToWhoMayRead(FrappeTestCase):
 	def test_a_scoped_accountant_cannot_set_the_closing_balance_of_another_company(self):
 		with as_role("accountant", email=SCOPED):
 			with self.assertRaises(frappe.PermissionError):
-				bank_account.set_closing_balance_as_per_statement(self.bank_account, nowdate(), 1.0)
+				erpnext_bank_account.set_closing_balance_as_per_statement(self.bank_account, nowdate(), 1.0)
 
 	def test_a_scoped_accountant_cannot_clear_a_voucher_of_another_company(self):
 		if not self.voucher:
 			self.skipTest("no submitted Payment Entry in the company of the bank line")
 		with as_role("accountant", email=SCOPED):
 			with self.assertRaises(frappe.PermissionError):
-				bank_clearance.update_clearance_date("Payment Entry", self.voucher[0], self.gl_account, nowdate())
+				tool.update_clearance_date("Payment Entry", self.voucher[0], self.gl_account, nowdate())
 
 	def test_a_voucher_of_a_doctype_that_is_not_one_cannot_be_named(self):
 		with as_role("accountant", email=HOME):
-			with self.assertRaises(frappe.ValidationError):
-				bank_clearance.update_clearance_date("User", "Administrator", self.gl_account, nowdate())
+			with self.assertRaises(frappe.PermissionError):
+				tool.update_clearance_date("User", "Administrator", self.gl_account, nowdate())
 
 	# -- the accountant of the company still does her work ------------------------------------------------------
 
 	def test_the_accountant_of_the_company_still_reads_and_clears(self):
 		with as_role("accountant", email=HOME):
-			self.assertIn("party_name", bank_reconciliation.get_party_details(self.company, "Customer", self.own_customer))
-			self.assertIsNotNone(bank_reconciliation.get_account_defaults(self.gl_account))
+			self.assertIn("party_name", get_party_details(self.company, "Customer", self.own_customer, nowdate()))
 			self.assertIn("balance", bank_account.get_closing_balance_as_per_statement(self.bank_account, nowdate()))
 			self.assertIn(self.draft.name, {row["name"] for row in self._drafts()})
-			bank_account.set_closing_balance_as_per_statement(self.bank_account, nowdate(), 1.0)
+			erpnext_bank_account.set_closing_balance_as_per_statement(self.bank_account, nowdate(), 1.0)
 			if self.voucher:
-				bank_clearance.update_clearance_date("Payment Entry", self.voucher[0], self.gl_account, nowdate())
+				tool.update_clearance_date("Payment Entry", self.voucher[0], self.gl_account, nowdate())
 
 	def test_the_accountant_still_has_her_own_file_parsed(self):
 		with as_role("accountant", email=HOME):
@@ -200,7 +203,7 @@ class TestMintEndpointsAnswerOnlyToWhoMayRead(FrappeTestCase):
 					"content": "Date,Description,Debit,Credit,Balance\n2026-01-02,Rent,100,0,900\n",
 				}
 			).insert()
-			self.assertTrue(statement_import.get_statement_details(own_file.file_url, self.bank_account))
+			self.assertEqual(self._statement(own_file.file_url).number_of_transactions, 1)
 
 	# -- anything that writes answers to POST only -----------------------------------------------------------------
 
@@ -212,6 +215,12 @@ class TestMintEndpointsAnswerOnlyToWhoMayRead(FrappeTestCase):
 			if tuple(frappe.allowed_http_methods_for_whitelisted_func.get(fn, ())) != ("POST",)
 		]
 		self.assertEqual(not_post, [])
+
+	def _statement(self, file_url):
+		"""What the bank screen does with a file once it is there: a statement to read, on the bank account shown."""
+		return frappe.get_doc(
+			{"doctype": "Bank Statement Import Log", "bank_account": self.bank_account, "file": file_url}
+		).insert()
 
 	def _drafts(self):
 		return bank_reconciliation.get_draft_journal_entries(

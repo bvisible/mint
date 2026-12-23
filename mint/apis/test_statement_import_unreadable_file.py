@@ -21,7 +21,7 @@ from unittest import mock
 
 import frappe as real_frappe
 
-from mint.apis import statement_import
+from erpnext.accounts.doctype.bank_statement_import_log import bank_statement_import_log as statement_import
 
 # a private folder is named after the user that owns it, e-mail address included
 FILE_URL = "/private/files/Jane Roe (jane.roe@example.com)/Statements/october.csv"
@@ -61,7 +61,9 @@ class _Case(unittest.TestCase):
         with contextlib.ExitStack() as stack:
             for name, reader in readers.items():
                 stack.enter_context(mock.patch.object(statement_import, name, reader))
-            return statement_import.get_data(FILE_URL)
+            log = statement_import.BankStatementImportLog.__new__(statement_import.BankStatementImportLog)
+            log.__dict__.update(doctype="Bank Statement Import Log", file=FILE_URL)
+            return log.get_data()
 
     def assert_could_not_be_read(self, raised):
         message = str(raised.exception)
@@ -149,10 +151,10 @@ class TestAReadableStatementFile(_Case):
         self.frappe.throw.assert_not_called()
 
     def test_a_file_of_another_type_is_refused_as_before(self):
-        self.file_doc.get_extension.return_value = ("october", ".pdf")
+        self.file_doc.get_extension.return_value = ("october", ".ods")
         with self.assertRaises(real_frappe.ValidationError) as raised:
             self.read()
-        self.assertEqual(str(raised.exception), "Import template should be of type .csv, .xlsx or .xls")
+        self.assertEqual(str(raised.exception), "Import template should be of type .csv, .xlsx, .xls or .pdf")
         self.frappe.log_error.assert_not_called()
 
 

@@ -136,6 +136,8 @@ class TestStatementFollowUp(GapImportCase):
 		self.assertEqual(overview["progress"], {"total": 0, "waiting": 0, "done": 0})
 
 	def test_the_statement_balance_comes_from_the_latest_file_unless_a_person_typed_one_for_that_day(self):  # role-check: ok the balance is typed by the accountant; set as the system here
+		from erpnext.accounts.doctype.bank_account.bank_account import set_closing_balance_as_per_statement
+
 		from mint.apis import bank_account as accounts
 
 		statement = self._import(self._line("Sales Invoice", self.sales, 10))
@@ -147,7 +149,7 @@ class TestStatementFollowUp(GapImportCase):
 		)
 		self.assertEqual(str(answer["date"]), today)
 		# a figure a person typed for the same day wins over the file of that day
-		accounts.set_closing_balance_as_per_statement(self.bank_account, today, 99.0)
+		set_closing_balance_as_per_statement(self.bank_account, today, 99.0)
 		typed = accounts.get_closing_balance_as_per_statement(self.bank_account, today)
 		self.assertEqual((typed["source"], flt(typed["balance"], 2)), ("typed", 99.0))
 		# asked for a day before the last line of that file, the file says nothing

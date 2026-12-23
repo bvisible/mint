@@ -803,7 +803,7 @@ msgstr "Case à cocher"
 # Anchored in
 # //// mint/i18n_anchors.py so that update-po-files keeps it.
 #: mint/i18n_anchors.py:21
-msgctxt "Mint Bank Transaction Description Rules"
+msgctxt "Bank Transaction Rule Description Conditions"
 msgid "Check"
 msgstr "Critère"
 
@@ -4564,7 +4564,7 @@ msgstr "Virement"
 # Rule. Anchored in
 # //// mint/i18n_anchors.py so that update-po-files keeps it.
 #: mint/i18n_anchors.py:24
-msgctxt "Mint Bank Transaction Rule"
+msgctxt "Bank Transaction Rule"
 msgid "Transfer"
 msgstr "Virement"
 
@@ -4604,7 +4604,7 @@ msgstr "Type"
 
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:192
 msgid "Type of check"
-msgstr "Type de chèque"
+msgstr "Type de critère"
 
 #: frontend/src/components/features/BankReconciliation/BankBalance.tsx:225
 msgid "Typed by hand."

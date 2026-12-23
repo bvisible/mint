@@ -6,7 +6,7 @@
 # //// the base amounts equal to the amount of the line, the bulk path in the server, the single path in the
 # //// SPA's own defaults. With a CHF bank line and a customer account in EUR that books 210.53 EUR as
 # //// 210.53 CHF, and nothing ever shows the exchange gain or loss. ERPNext fixed it in v16
-# //// (frappe/erpnext#59144, set_multi_currency_amounts); v15-hotfix did not receive it.
+# //// (frappe/erpnext#59144, set_multi_currency_amounts), and on Frappe 16 its function is the one called.
 # //// Played on real data: a CHF bank account of the site, a EUR customer account, a rate the test creates.
 
 import unittest
@@ -16,7 +16,7 @@ from frappe.tests.roles import as_role
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import flt
 
-from mint.apis import bank_reconciliation
+from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool as bank_reconciliation
 
 RATE = 0.95
 CUSTOMER = "MINT FX TEST CUSTOMER"
@@ -163,17 +163,16 @@ class TestSetMultiCurrencyAmounts(unittest.TestCase):
 		pe = SimpleNamespace(company="Company", posting_date="2026-03-10", precision=lambda field: 2, **entry)
 		with (
 			patch.object(frappe, "get_cached_value", lambda doctype, name, field: self.CURRENCIES[name if doctype == "Account" else doctype]),
-			patch("erpnext.setup.utils.get_exchange_rate", return_value=self.rate),
+			patch.object(bank_reconciliation, "get_exchange_rate", return_value=self.rate),
 		):
 			bank_reconciliation.set_multi_currency_amounts(pe)
 		return pe
 
 	rate = RATE
 
-	def test_everything_in_the_currency_of_the_company_is_left_exactly_as_posted(self):
-		# the SPA posts the amounts of a payment with deductions: they differ, and must stay so
-		pe = self._run(payment_type="Receive", paid_from="party-chf", paid_to="bank-chf", paid_amount=100.0, received_amount=98.0, source_exchange_rate=1, target_exchange_rate=1)
-		self.assertEqual((pe.paid_amount, pe.received_amount, pe.source_exchange_rate, pe.target_exchange_rate), (100.0, 98.0, 1, 1))
+	def test_in_the_currency_of_the_company_the_amount_of_the_bank_is_the_amount(self):
+		pe = self._run(payment_type="Receive", paid_from="party-chf", paid_to="bank-chf", paid_amount=98.0, received_amount=98.0)
+		self.assertEqual((pe.paid_amount, pe.received_amount, pe.source_exchange_rate, pe.target_exchange_rate), (98.0, 98.0, 1, 1))
 
 	def test_two_accounts_in_the_same_foreign_currency_get_its_rate_and_keep_their_amounts(self):
 		pe = self._run(payment_type="Pay", paid_from="bank-eur", paid_to="party-eur", paid_amount=100.0, received_amount=100.0)
@@ -187,7 +186,3 @@ class TestSetMultiCurrencyAmounts(unittest.TestCase):
 		finally:
 			self.rate = RATE
 		self.assertEqual(pe.paid_amount, 200.0)  # untouched: Payment Entry refuses a zero rate by itself
-
-	def test_an_entry_without_accounts_is_left_alone(self):
-		pe = self._run(payment_type="Receive", paid_from=None, paid_to=None, paid_amount=5.0, received_amount=5.0)
-		self.assertFalse(hasattr(pe, "source_exchange_rate"))

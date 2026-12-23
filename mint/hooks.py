@@ -27,7 +27,8 @@ add_to_apps_screen = [
 		"name": "mint",
 		"logo": "/assets/mint/mint/assets/mint-logo.png",
 		"title": "Mint",
-		"route": "/mint",
+		# //// Neoffice — on Frappe 16 the bank's screen is ERPNext's, with our own in it (see website_redirects)
+		"route": "/banking",
 		"has_permission": "erpnext.check_app_permission",
 	}
 ]
@@ -99,7 +100,8 @@ doctype_list_js = {
 # ------------
 
 # before_install = "mint.install.before_install"
-after_install = "mint.setup.install.after_install"
+# //// Neoffice — on Frappe 16 ERPNext ships the fields upstream's after_install added: none is added here, and those a site
+# //// brings from Frappe 15 are taken away by patches/v16_0/move_the_rules_and_balances_to_erpnext.py (#2280).
 
 # Uninstallation
 # ------------
@@ -153,20 +155,13 @@ after_install = "mint.setup.install.after_install"
 # ---------------
 # Hook on document methods and events
 
-doc_events = {
-	"Bank Account": {
-		"on_trash": "mint.overrides.bank_account.on_trash",
-	}
-}
+# //// Neoffice — upstream deletes the balances typed for a bank account with the account: they are ERPNext's document on
+# //// Frappe 16, and ERPNext does it (Bank Account, on_trash).
 
 # Scheduled Tasks
 # ---------------
 
-scheduler_events = {
-	"hourly": [
-		"mint.apis.rules.scheduler_run_rule_evaluation"
-	],
-}
+# //// Neoffice — upstream runs the rules every hour from here: ERPNext 16 does it (scheduler_run_rule_evaluation in its hooks).
 
 # Testing
 # -------
@@ -247,5 +242,18 @@ export_python_type_annotations = True
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
+
+# //// Neoffice — on Frappe 16 the bank's screen is ERPNext's (/banking), where our screens were merged. The old address keeps
+# //// opening the same screen, with what follows it: the desk's links, bookmarks, e-mails already sent, a phone's icon. Not a
+# //// permanent redirection: a browser would never ask again. The page of this app (www/mint, frontend) is served no more; it
+# //// leaves with version-15, whose fixes are still carried into this branch.
+website_redirects = [
+	{
+		"source": r"/mint(/.*)?",
+		"target": r"/banking\1",
+		"redirect_http_status": 302,
+		"forward_query_parameters": True,
+	}
+]
 
 website_route_rules = [{'from_route': '/mint/<path:app_path>', 'to_route': 'mint'}]
