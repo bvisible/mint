@@ -49,6 +49,8 @@ import LineInvoicesCard from "@/components/features/StatementImports/LineInvoice
 //// Neoffice — added: the anchor of the block of vouchers under « or ».
 import { VOUCHERS_ANCHOR } from "@/components/features/StatementImports/MatchingVouchersHint"
 import { kindLabel } from "@/components/features/StatementImports/utils"
+//// Neoffice — added: the question asked before a line is matched with a voucher that says more than it.
+import VoucherDifferenceModal, { useVoucherDifference, type VoucherDifference } from "./VoucherDifferenceModal"
 
 const MatchAndReconcile = ({ contentHeight }: { contentHeight: number }) => {
     const selectedBank = useAtomValue(selectedBankAccountAtom)
@@ -934,6 +936,9 @@ const VoucherItem = ({ voucher, index }: { voucher: LinkedPayment, index: number
     }, [voucher, selectedTransaction, index])
 
     const { reconcileTransaction, loading } = useReconcileTransaction()
+    //// Neoffice — see the marker in onClick: what the server says of the difference, once it said there is one.
+    const [question, setQuestion] = useState<VoucherDifference | null>(null)
+    const { call: askDifference, loading: checking } = useVoucherDifference()
 
     const onClick = () => {
         if (!selectedTransaction) {
@@ -948,10 +953,34 @@ const VoucherItem = ({ voucher, index }: { voucher: LinkedPayment, index: number
             setRecordEntryOpen(true)
             return
         }
-        reconcileTransaction(selectedTransaction[0], voucher)
+        //// Neoffice — added: a voucher that says MORE than the line is not matched at the click. The person says what becomes of the
+        //// difference first (the server refuses it otherwise). A smaller one goes through as upstream: one transfer may pay several.
+        //// The server says whether there is a difference: this list gives a payment in the currency of the company, the line is in
+        //// the one of the account.
+        const transaction = selectedTransaction[0]
+        if (amountMatches) {
+            reconcileTransaction(transaction, voucher)
+            return
+        }
+        askDifference(transaction, voucher).then((said) => {
+            if (!said) return
+            if (said.difference > 0) setQuestion(said)
+            else reconcileTransaction(transaction, voucher)
+        })
     }
 
     return <div className="py-1 px-1">
+        {/* //// Neoffice — see the marker in onClick. */}
+        {question && selectedTransaction?.[0] && (
+            <VoucherDifferenceModal
+                transaction={selectedTransaction[0]}
+                voucher={voucher}
+                first={question}
+                loading={loading}
+                onClose={() => setQuestion(null)}
+                onAnswer={(answer) => reconcileTransaction(selectedTransaction[0], voucher, answer, () => setQuestion(null))}
+            />
+        )}
         <div
             className={cn("border outline overflow-hidden relative rounded-md p-2",
                 isSuggested ? "border-amber-500 bg-amber-50/50 outline-amber-500" : "border-border bg-card outline-transparent"
@@ -1030,7 +1059,7 @@ const VoucherItem = ({ voucher, index }: { voucher: LinkedPayment, index: number
                 <div>
                     <Button variant='outline' className={
                         cn(isSuggested || amountMatches ? "bg-green-600 hover:bg-green-700 active:bg-green-600 text-white hover:text-white active:text-white" : "")
-                    } onClick={onClick} disabled={loading}>{loading ? <><Loader2 className="w-4 h-4 animate-spin" /> {_("Reconciling")}...</> : `${_("Reconcile")}`}</Button>
+                    } onClick={onClick} disabled={loading || checking /* //// Neoffice — checking added, see onClick */}>{loading ? <><Loader2 className="w-4 h-4 animate-spin" /> {_("Reconciling")}...</> : `${_("Reconcile")}`}</Button>
                 </div>
             </div>
 

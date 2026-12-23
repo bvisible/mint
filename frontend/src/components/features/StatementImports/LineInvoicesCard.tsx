@@ -8,7 +8,7 @@ import { FileEdit, ListChecks } from "lucide-react"
 import { useSetAtom } from "jotai"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { bankRecRecordPaymentModalAtom, bankRecUnreconcileModalAtom } from "@/components/features/BankReconciliation/bankRecAtoms"
+import { bankRecRecordPaymentModalAtom, bankRecRecordPaymentPrefillAtom, bankRecUnreconcileModalAtom } from "@/components/features/BankReconciliation/bankRecAtoms"
 import { UnreconciledTransaction, useRefreshUnreconciledTransactions } from "@/components/features/BankReconciliation/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -35,6 +35,7 @@ const LineInvoicesCard = ({ transaction }: { transaction: UnreconciledTransactio
     const onReconcile = useRefreshUnreconciledTransactions()
     const setUnreconcile = useSetAtom(bankRecUnreconcileModalAtom)
     const setRecordPaymentOpen = useSetAtom(bankRecRecordPaymentModalAtom)
+    const setRecordPaymentPrefill = useSetAtom(bankRecRecordPaymentPrefillAtom)
 
     // the party the person picked when the import found nobody, or not the right one: its open invoices come from it
     const [chosenParty, setChosenParty] = useState<string | null>(null)
@@ -135,17 +136,23 @@ const LineInvoicesCard = ({ transaction }: { transaction: UnreconciledTransactio
         })
     }
 
-    const title = candidates.reason === "several" ? _("One payment, several invoices") : candidates.reason === "paid" ? _("No invoice recognised") : _("Pick the invoices this payment settles")
+    const title = candidates.reason === "several" ? _("One payment, several invoices") : candidates.reason === "paid" ? _("This invoice is already paid") : _("Pick the invoices this payment settles")
     // formatted apart: a string literal inside the arguments of _() is read by the extractor as its CONTEXT
     const paidOn = candidates.paid_on ? formatDate(candidates.paid_on, "Do MMM YYYY") : ""
+    const paidInvoice = candidates.paid_invoice ?? candidates.reference_hint ?? ""
     const lead = candidates.reason === "several"
         ? _("The import recognised {0} invoices.", [String(candidates.recognised.length)])
         : candidates.reason === "paid"
             ? (candidates.paid_on
-                ? _("The reference {0} is that of an invoice already paid, on {1}. This payment does not settle it.", [candidates.reference_hint ?? "", paidOn])
-                : _("The reference {0} is that of an invoice already paid. This payment does not settle it.", [candidates.reference_hint ?? ""]))
+                ? _("The reference is that of {0}, paid on {1}. This payment does not settle it.", [paidInvoice, paidOn])
+                : _("The reference is that of {0}, already paid. This payment does not settle it.", [paidInvoice]))
             : _("The import recognised no invoice.")
-    const found = candidates.party_source === "iban" ? _("Found by the IBAN of the payer.") : candidates.party_source === "import" ? _("Named by the import.") : ""
+    // the payment window opens on the party that is known: a sum paid twice is kept for the customer there, on no invoice
+    const onAnotherWay = () => {
+        if (candidates.party) setRecordPaymentPrefill({ party_type: candidates.party_type, party: candidates.party })
+        setRecordPaymentOpen(true)
+    }
+    const found = candidates.party_source === "iban" ? _("Found by the IBAN of the payer.") : candidates.party_source === "import" ? _("Named by the import.") : candidates.party_source === "reference" ? _("Found by the reference of the slip.") : ""
 
     return (
         <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
@@ -157,7 +164,12 @@ const LineInvoicesCard = ({ transaction }: { transaction: UnreconciledTransactio
                     {_("The open invoices of the party, the oldest first. Tick the ones this payment settles: the amount is split between them and stays editable. A draft is opened in its own tab so that you can correct it by hand before validating.")}
                 </InfoHint>
             </div>
-            <p className="text-sm leading-relaxed">{lead}</p>
+            <p className="text-sm leading-relaxed">
+                {lead}
+                {candidates.reason === "paid" && candidates.paid_invoice && (
+                    <>{" "}<a className="underline underline-offset-2" href={documentHref(candidates.invoice_type, candidates.paid_invoice)} target="_blank" rel="noopener noreferrer">{_("Open the invoice")}</a></>
+                )}
+            </p>
             {/* vouchers that already exist for this line are under « or », below the card */}
             <MatchingVouchersHint transaction={transaction} />
 
@@ -285,7 +297,7 @@ const LineInvoicesCard = ({ transaction }: { transaction: UnreconciledTransactio
                         <Button variant="outline" disabled={!complete || busy} onClick={onPrepare}>{_("Prepare the draft")}</Button>
                     </>
                 )}
-                <Button variant="link" className="px-0" onClick={() => setRecordPaymentOpen(true)}>{_("Record another way")}</Button>
+                <Button variant="link" className="px-0" onClick={onAnotherWay}>{candidates.reason === "paid" && candidates.party ? _("Keep it for the customer, on no invoice") : _("Record another way")}</Button>
             </div>
             {entries.length === 0 && (
                 <p className="text-xs text-muted-foreground">{_("Not an invoice? A sum paid to nothing, a fee, a withdrawal: use Bank Entry, Transfer or Record a payment above.")}</p>

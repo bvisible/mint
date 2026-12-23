@@ -15,8 +15,10 @@ import json
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import Replace
 from frappe.utils import flt, getdate
 
+from mint.apis import payment_gap
 from mint.apis import statement_follow_up as follow_up
 
 # a payment is split between invoices to the cent
@@ -34,6 +36,46 @@ def _recognised(line) -> list[str]:
 	except (ValueError, SyntaxError):
 		return []
 	return [str(m) for m in matches] if isinstance(matches, (list, tuple)) else []
+
+
+def _paid_invoice_by_reference(bank_line, line) -> frappe._dict | None:
+	"""The sales invoice already paid whose own structured reference is the one on this line. The import looks for a
+	reference among the invoices still owed: a customer who pays the same slip twice is recognised by nobody, and the line
+	came with no word of why (asked on 2026-12-23). None when no invoice, or more than one, carries the reference."""
+	key = payment_gap._reference_key(line and line.remittance_reference)
+	# a reference of a few characters is a free text, not a structured one
+	if len(key) < 5:
+		return None
+	invoice = frappe.qb.DocType("Sales Invoice")
+	found = set()
+	for field in payment_gap.REFERENCE_FIELDS:
+		if frappe.db.has_column("Sales Invoice", field):
+			found.update(
+				frappe.qb.from_(invoice)
+				.select(invoice.name)
+				.where((invoice.docstatus == 1) & (invoice.company == bank_line.company) & (invoice.is_return == 0))
+				.where(Replace(invoice[field], " ", "") == key)
+				.limit(2)
+				.run(pluck=True)
+			)
+	# the reference the invoice had in the billing program it was taken over from: the customer pays the slip they hold
+	taken_over = frappe.get_meta("Sales Invoice").get_field("original_references")
+	if taken_over:
+		row = frappe.qb.DocType(taken_over.options)
+		found.update(
+			frappe.qb.from_(row)
+			.join(invoice)
+			.on(invoice.name == row.parent)
+			.select(invoice.name)
+			.where((invoice.docstatus == 1) & (invoice.company == bank_line.company) & (invoice.is_return == 0))
+			.where((row.parenttype == "Sales Invoice") & (Replace(row.payment_reference, " ", "") == key))
+			.limit(2)
+			.run(pluck=True)
+		)
+	if len(found) != 1:
+		return None
+	paid = frappe.db.get_value("Sales Invoice", found.pop(), ["name", "customer", "outstanding_amount"], as_dict=True)
+	return paid if flt(paid.outstanding_amount) <= CENT else None
 
 
 def _party_of(bank_line, line, party_type: str, chosen: str | None):
@@ -162,6 +204,10 @@ def get_candidates(bank_transaction: str, party: str | None = None) -> dict | No
 	amount = follow_up._amount_of(bank_line)
 	line = follow_up._import_line_of(bank_transaction)
 	recognised = _recognised(line)
+	# nothing recognised: the reference may be the one of an invoice that is paid already
+	twice = _paid_invoice_by_reference(bank_line, line) if receiving and not recognised else None
+	if twice:
+		recognised = [twice.name]
 
 	reason = "none"
 	paid_on = None
@@ -184,6 +230,9 @@ def get_candidates(bank_transaction: str, party: str | None = None) -> dict | No
 
 	drafts, submitted = _entries_of(bank_line, receiving)
 	chosen_party, source = _party_of(bank_line, line, party_type, party)
+	if twice and source not in ("chosen", "transaction"):
+		# the slip is the one of this customer, whoever paid it
+		chosen_party, source = twice.customer, "reference"
 	invoices = (
 		_open_invoices(doctype, chosen_party, bank_line.company, bank_line.currency, amount) if chosen_party else []
 	)
@@ -207,6 +256,7 @@ def get_candidates(bank_transaction: str, party: str | None = None) -> dict | No
 		"reference_hint": (line.remittance_reference if line and line.remittance_reference else None)
 		or (recognised[0] if recognised else None),
 		"paid_on": paid_on,
+		"paid_invoice": recognised[0] if reason == "paid" else None,
 		"invoice_type": doctype,
 		"party_type": party_type,
 		"party": chosen_party,

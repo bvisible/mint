@@ -35,7 +35,11 @@ def clear_clearing_date(voucher_type: str, voucher_name: str):
 
 # //// Neoffice — POST only (it writes), as ERPNext v16 and v15-hotfix do; the SPA already posts it.
 @frappe.whitelist(methods=["POST"])
-def reconcile_vouchers(bank_transaction_name: str | int, vouchers: str, is_new_voucher: bool = False):
+# //// Neoffice — `difference` and `difference_account` added: a voucher that says MORE than the line is matched only once the
+# //// person said what becomes of the rest (voucher_difference.py). Upstream allocates the smaller of the two sums, so a line
+# //// of 160 matched with a payment of 6,900 was closed without a word and the payment stayed open for the rest.
+def reconcile_vouchers(bank_transaction_name: str | int, vouchers: str, is_new_voucher: bool = False,
+                       difference: str = None, difference_account: str = None):
 	 
     # updated clear date of all the vouchers based on the bank transaction
     vouchers = json.loads(vouchers)
@@ -45,6 +49,13 @@ def reconcile_vouchers(bank_transaction_name: str | int, vouchers: str, is_new_v
     # We are overriding the default behavior of the method to set the reconciliation type
     if 0.0 >= transaction.unallocated_amount:
         frappe.throw(_("Bank Transaction {0} is already fully reconciled").format(transaction.name))
+
+    # //// Neoffice — see the marker above. A voucher just made for this line (is_new_voucher) carries the sum of the line.
+    from mint.apis import voucher_difference
+    matched = transaction.unallocated_amount
+    over = 0.0 if is_new_voucher else voucher_difference.excess(transaction, vouchers)
+    if over:
+        vouchers = voucher_difference.settle(transaction, vouchers, over, difference, difference_account)
     
     for voucher in vouchers:
         transaction.append(
@@ -61,6 +72,10 @@ def reconcile_vouchers(bank_transaction_name: str | int, vouchers: str, is_new_v
     transaction.update_allocated_amount()
     transaction.set_status()
     transaction.save()
+
+    # //// Neoffice — see the marker above: the rest left open on the voucher says who left it, and why.
+    if over and difference == voucher_difference.AWAITING:
+        voucher_difference.note_awaiting(transaction, vouchers[0], matched, over)
     
     return transaction
 
