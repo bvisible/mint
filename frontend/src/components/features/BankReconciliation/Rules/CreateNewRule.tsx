@@ -46,8 +46,9 @@ const CreateNewRule = ({ onCreate }: Props) => {
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col justify-between h-full overflow-y-auto">
                 <div className="flex flex-col gap-4 px-4 pb-4">
-                    {error && <ErrorBanner error={error} />}
                     <RuleForm />
+                    {/* //// Neoffice — the refusal is said next to the button; upstream said it at the top of the form, out of sight from there. */}
+                    {error && <ErrorBanner error={error} />}
                 </div>
 
                 <SheetFooter>
