@@ -12,6 +12,7 @@ import { getCompanyCurrency } from "@/lib/company" //// Neoffice — see the amo
 import { Badge } from "@/components/ui/badge"
 import { slug } from "@/lib/frappe"
 import SelectedTransactionDetails from "./SelectedTransactionDetails"
+import PaymentGivenBack from "./PaymentGivenBack" //// Neoffice — see its header
 import _ from "@/lib/translate"
 
 const BankTransactionUnreconcileModal = () => {
@@ -105,6 +106,8 @@ const BankTransactionUnreconcileModalContent = () => {
                     })}
                 </TableBody>
             </Table>
+            {/* //// Neoffice — see the marker on the import: a payment whose difference was booked comes back as it was. */}
+            {transaction && <PaymentGivenBack transaction={transaction.name} currency={transaction.currency || getCompanyCurrency(transaction.company ?? '')} />}
             <div className="py-4">
                 {/* //// Neoffice — sentence rebuilt with a _() placeholder (1f2847e). Upstream concatenates two */}
                 {/* //// English fragments around a bold word, which cannot be translated as one sentence and */}

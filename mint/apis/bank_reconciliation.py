@@ -38,8 +38,34 @@ def clear_clearing_date(voucher_type: str, voucher_name: str):
 # //// Neoffice — `difference` and `difference_account` added: a voucher that says MORE than the line is matched only once the
 # //// person said what becomes of the rest (voucher_difference.py). Upstream allocates the smaller of the two sums, so a line
 # //// of 160 matched with a payment of 6,900 was closed without a word and the payment stayed open for the rest.
-def reconcile_vouchers(bank_transaction_name: str | int, vouchers: str, is_new_voucher: bool = False,
+# //// `is_new_voucher` is gone from the web method: a request could say of any payment that it was just made for the line, which
+# //// skipped the question and had the payment cancelled at the undo. Only our own code says it, to match_vouchers below.
+def reconcile_vouchers(bank_transaction_name: str | int, vouchers: str,
                        difference: str = None, difference_account: str = None):
+    from mint.apis import voucher_difference
+
+    asked = json.loads(vouchers)
+    transaction = frappe.get_doc("Bank Transaction", bank_transaction_name)
+    # the refusal below says a sum, and an answer may cancel the payment: both are for who may match this line and read that voucher
+    transaction.check_permission("write")
+    for voucher in asked:
+        frappe.has_permission(voucher.get("payment_doctype"), "read", doc=str(voucher.get("payment_name")), throw=True)
+    matched = transaction.unallocated_amount
+    # a line with nothing left to match is refused by match_vouchers
+    over = voucher_difference.excess(transaction, asked) if flt(matched) > 0 else 0.0
+    if over:
+        asked = voucher_difference.settle(transaction, asked, over, difference, difference_account)
+
+    transaction = match_vouchers(bank_transaction_name, json.dumps(asked))
+
+    # the rest left open on the voucher says who left it, and why
+    if over and difference == voucher_difference.AWAITING:
+        voucher_difference.note_awaiting(transaction, asked[0], matched, over)
+    return transaction
+
+
+# //// Neoffice — upstream's reconcile_vouchers, under the name it has on version-16 and no longer a web method (see the marker above).
+def match_vouchers(bank_transaction_name: str | int, vouchers: str, is_new_voucher: bool = False):
 	 
     # updated clear date of all the vouchers based on the bank transaction
     vouchers = json.loads(vouchers)
@@ -50,13 +76,7 @@ def reconcile_vouchers(bank_transaction_name: str | int, vouchers: str, is_new_v
     if 0.0 >= transaction.unallocated_amount:
         frappe.throw(_("Bank Transaction {0} is already fully reconciled").format(transaction.name))
 
-    # //// Neoffice — see the marker above. A voucher just made for this line (is_new_voucher) carries the sum of the line.
-    from mint.apis import voucher_difference
-    matched = transaction.unallocated_amount
-    over = 0.0 if is_new_voucher else voucher_difference.excess(transaction, vouchers)
-    if over:
-        vouchers = voucher_difference.settle(transaction, vouchers, over, difference, difference_account)
-    
+    # //// Neoffice — a voucher larger than the line is asked about by reconcile_vouchers above, before this.
     for voucher in vouchers:
         transaction.append(
             "payment_entries",
@@ -72,10 +92,7 @@ def reconcile_vouchers(bank_transaction_name: str | int, vouchers: str, is_new_v
     transaction.update_allocated_amount()
     transaction.set_status()
     transaction.save()
-
-    # //// Neoffice — see the marker above: the rest left open on the voucher says who left it, and why.
-    if over and difference == voucher_difference.AWAITING:
-        voucher_difference.note_awaiting(transaction, vouchers[0], matched, over)
+    # //// Neoffice — the note of what stays open on the voucher is written by reconcile_vouchers above.
     
     return transaction
 
@@ -226,11 +243,13 @@ def create_internal_transfer(bank_transaction_name: str|int,
 		]
 	)
 
-    transaction_id = reconcile_vouchers(bank_transaction_name, vouchers, is_new_voucher=True)
+    # //// Neoffice — match_vouchers: upstream's reconcile_vouchers, whose question is for a person's choice (see its marker).
+    transaction_id = match_vouchers(bank_transaction_name, vouchers, is_new_voucher=True)
 
     if mirror_transaction_name:
         # Reconcile the mirror transaction
-        reconcile_vouchers(mirror_transaction_name, vouchers, is_new_voucher=False)
+        # //// Neoffice — is_new_voucher is no longer an argument of reconcile_vouchers (see its marker).
+        reconcile_vouchers(mirror_transaction_name, vouchers)
 
     return {
         "transaction": transaction_id,
@@ -416,7 +435,8 @@ def create_bank_entry_and_reconcile(bank_transaction_name: str | int,
     else:
         paid_amount = bank_transaction.withdrawal
 
-    transaction = reconcile_vouchers(bank_transaction_name, json.dumps([{
+    # //// Neoffice — match_vouchers: upstream's reconcile_vouchers, whose question is for a person's choice (see its marker).
+    transaction = match_vouchers(bank_transaction_name, json.dumps([{
         "payment_doctype": "Journal Entry",
         "payment_name": bank_entry.name,
         "amount": paid_amount,
@@ -706,7 +726,8 @@ def create_bulk_payment_entry_and_reconcile(bank_transaction_names: list[str | i
         payment_entry_doc.insert()
         payment_entry_doc.submit()
 
-        final_transaction = reconcile_vouchers(bank_transaction_name, json.dumps([{
+        # //// Neoffice — match_vouchers: upstream's reconcile_vouchers, whose question is for a person's choice (see its marker).
+        final_transaction = match_vouchers(bank_transaction_name, json.dumps([{
             "payment_doctype": "Payment Entry",
             "payment_name": payment_entry_doc.name,
             "amount": payment_entry_doc.paid_amount,
@@ -735,7 +756,8 @@ def create_payment_entry_and_reconcile(bank_transaction_name: str | int,
     set_multi_currency_amounts(payment_entry)
     payment_entry.insert()
     payment_entry.submit()
-    transaction = reconcile_vouchers(bank_transaction_name, json.dumps([{
+    # //// Neoffice — match_vouchers: upstream's reconcile_vouchers, whose question is for a person's choice (see its marker).
+    transaction = match_vouchers(bank_transaction_name, json.dumps([{
         "payment_doctype": "Payment Entry",
         "payment_name": payment_entry.name,
         "amount": payment_entry.paid_amount,
@@ -1338,7 +1360,8 @@ def complete_draft_je_and_reconcile(bank_transaction_name: str,
         "payment_doctype": "Journal Entry",
         "payment_name": je.name,
         "amount": paid_amount,
-    }]), is_new_voucher=False)
+        # //// Neoffice — is_new_voucher is no longer an argument (see reconcile_vouchers).
+    }]))
     return {
         "transaction": transaction,
         "journal_entry": je.name,
@@ -1423,5 +1446,6 @@ def submit_draft_je_and_reconcile(
         "payment_doctype": "Journal Entry",
         "payment_name": je.name,
         "amount": paid_amount,
-    }]), is_new_voucher=False)
+        # //// Neoffice — is_new_voucher is no longer an argument (see reconcile_vouchers).
+    }]))
 

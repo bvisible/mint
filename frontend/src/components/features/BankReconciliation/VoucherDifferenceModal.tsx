@@ -106,11 +106,11 @@ const VoucherDifferenceModal = ({ transaction, voucher, first, loading, onAnswer
                 disabled={disabled}
                 onClick={() => setChoice(value)}
                 className={cn(
-                    "flex min-h-10 flex-1 items-center gap-3 rounded-lg border bg-white px-3 py-2 text-left text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50",
-                    choice === value ? "border-2 border-foreground px-[11px]" : "enabled:hover:bg-black/[0.03]",
+                    "flex min-h-10 min-w-0 flex-1 items-center gap-3 rounded-lg border bg-card px-3 py-2 text-left text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50",
+                    choice === value ? "border-2 border-foreground px-[11px]" : "enabled:hover:bg-muted",
                 )}
             >
-                <span className={cn("size-4 shrink-0 rounded-full border-2", choice === value ? "border-foreground bg-[radial-gradient(circle,currentColor_0_4px,white_4.5px)]" : "border-muted-foreground/50")} />
+                <span className={cn("size-4 shrink-0 rounded-full border-2", choice === value ? "border-foreground bg-[radial-gradient(circle,currentColor_0_4px,transparent_4.5px)]" : "border-muted-foreground/50")} />
                 <span className="min-w-0 flex-1">{label}</span>
             </button>
             <InfoHint href={MANUAL.manualPayment}>{hint}</InfoHint>
@@ -119,7 +119,8 @@ const VoucherDifferenceModal = ({ transaction, voucher, first, loading, onAnswer
 
     return (
         <Dialog open onOpenChange={(open) => { if (!open && !loading) onClose() }}>
-            <DialogContent className="sm:max-w-xl">
+            {/* the column never grows with its content: with a sum over a million, the two buttons go one under the other */}
+            <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle className="pr-8 text-xl leading-tight font-medium">{_("This payment is {0} more than the bank line", [money(facts.difference)])}</DialogTitle>
                     <DialogDescription asChild>
@@ -166,7 +167,7 @@ const VoucherDifferenceModal = ({ transaction, voucher, first, loading, onAnswer
                         </div>
                     )}
                 </div>
-                <DialogFooter>
+                <DialogFooter className="sm:flex-wrap">
                     <Button type="button" variant="outline" disabled={loading} onClick={onClose}>{_("This is not the right payment")}</Button>
                     <Button
                         type="button"

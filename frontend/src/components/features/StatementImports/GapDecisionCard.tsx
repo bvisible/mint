@@ -242,11 +242,11 @@ const GapDecisionCard = ({ transaction }: { transaction: UnreconciledTransaction
                 aria-checked={mode === value}
                 onClick={() => choose(value)}
                 className={cn(
-                    "flex min-h-10 flex-1 items-center gap-3 rounded-lg border bg-white px-3 py-2 text-left text-sm font-medium",
-                    mode === value ? "border-2 border-foreground px-[11px]" : "hover:bg-black/[0.03]",
+                    "flex min-h-10 flex-1 items-center gap-3 rounded-lg border bg-card px-3 py-2 text-left text-sm font-medium",
+                    mode === value ? "border-2 border-foreground px-[11px]" : "hover:bg-muted",
                 )}
             >
-                <span className={cn("size-4 shrink-0 rounded-full border-2", mode === value ? "border-foreground bg-[radial-gradient(circle,currentColor_0_4px,white_4.5px)]" : "border-muted-foreground/50")} />
+                <span className={cn("size-4 shrink-0 rounded-full border-2", mode === value ? "border-foreground bg-[radial-gradient(circle,currentColor_0_4px,transparent_4.5px)]" : "border-muted-foreground/50")} />
                 <span className="min-w-0 flex-1">{label}</span>
                 {proposed && <span className="shrink-0 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800">{_("Proposed")}</span>}
             </button>
@@ -409,7 +409,7 @@ const GapDecisionCard = ({ transaction }: { transaction: UnreconciledTransaction
                                 </p>
                             )}
                         </div>
-                        <div className="flex flex-col gap-1.5 self-start rounded-md border bg-white p-3">
+                        <div className="flex flex-col gap-1.5 self-start rounded-md border bg-card p-3">
                             <span className="text-sm font-medium">{deduct ? _("What will be booked") : _("The credit note")}</span>
                             {deduct ? (
                                 <>
@@ -505,7 +505,7 @@ const GapDecisionCard = ({ transaction }: { transaction: UnreconciledTransaction
                             {_("Remember this choice for this customer")}
                         </button>
                         {showRule && (
-                            <div className="flex flex-col gap-1.5 rounded-md border bg-white p-2.5">
+                            <div className="flex flex-col gap-1.5 rounded-md border bg-card p-2.5">
                                 <div className="flex flex-wrap gap-1.5">
                                     {(["suggest", "draft", "automatic"] as RuleMode[]).map((level) => (
                                         <Button

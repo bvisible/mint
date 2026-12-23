@@ -352,9 +352,9 @@ def _check_allocations(bank_line, doctype: str, party: str, allocations: list[di
 
 
 def _reconcile(bank_transaction: str, entry) -> dict:
-	from mint.apis.bank_reconciliation import reconcile_vouchers
+	from mint.apis.bank_reconciliation import match_vouchers
 
-	return reconcile_vouchers(
+	return match_vouchers(
 		bank_transaction,
 		json.dumps([{"payment_doctype": "Payment Entry", "payment_name": entry.name, "amount": entry.paid_amount}]),
 		is_new_voucher=True,

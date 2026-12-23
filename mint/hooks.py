@@ -156,7 +156,13 @@ after_install = "mint.setup.install.after_install"
 doc_events = {
 	"Bank Account": {
 		"on_trash": "mint.overrides.bank_account.on_trash",
-	}
+	},
+	# //// Neoffice — added: a payment made again with its difference booked comes back as it was when its match is undone, from
+	# //// any screen (ours, ERPNext's on Frappe 16, the bank line itself). Upstream only takes it off the line, and the booked
+	# //// difference stayed in the accounts without a word.
+	"Bank Transaction": {
+		"on_update_after_submit": "mint.apis.voucher_difference.give_back_what_left",
+	},
 }
 
 # Scheduled Tasks

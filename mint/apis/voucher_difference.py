@@ -13,6 +13,8 @@
 # ////             moved, with the difference as a deduction on the account the person chose, its VAT cut as the rule of the
 # ////             account says, exactly as the decider of the gaps does for an invoice (payment_gap.py). What the payment
 # ////             settled stays settled.
+# //// Undoing that match gives the payment back as it was: cancelled and made again without the difference, and the window
+# //// says so before the click. Otherwise a sum booked by mistake would stay in the accounts, and nobody would see it.
 # //// Facts only: sums, accounts and what is already matched. Whether it is the right payment is for the person, who is shown
 # //// the two sums, the two dates and the two names side by side.
 
@@ -25,6 +27,8 @@ from mint.apis import payment_gap
 # a difference under half a cent is none
 CENT = 0.005
 AWAITING, BOOKED = "awaiting", "booked"
+# written on the note of a payment made again for a line, with the name of the line: what tells it from any other amended payment
+MADE_AGAIN = "mint:made-again-for:"
 
 
 def _ledger_of(transaction) -> str:
@@ -181,6 +185,19 @@ def note_awaiting(transaction, voucher: dict, matched: float, over: float):
 		frappe.get_doc(doctype, name).add_comment("Info", text)
 
 
+def _amended(source, amended_from: str):
+	"""A draft of the same payment. Without the fields that are the source's own: its clearance date, its payment order, the
+	bank movement it was prepared for."""
+	new = frappe.copy_doc(source, ignore_no_copy=False)
+	new.docstatus = 0
+	if new.meta.has_field("neo_bank_transaction"):
+		new.neo_bank_transaction = None
+	new.amended_from = amended_from
+	if source.custom_remarks:
+		new.remarks = source.remarks
+	return new
+
+
 def _make_again(transaction, voucher: dict, over: float, account: str | None) -> dict:
 	"""The payment cancelled and made again for what the bank moved, the difference as a deduction. The new voucher."""
 	doctype, name = voucher["payment_doctype"], voucher["payment_name"]
@@ -194,24 +211,69 @@ def _make_again(transaction, voucher: dict, over: float, account: str | None) ->
 	payment_gap.check_account(old.company, account)
 	rows = _deduction_rows(old, over, account)
 
-	# without the fields that are the old entry's own: its clearance date, its payment order, the bank movement it was prepared for
-	new = frappe.copy_doc(old, ignore_no_copy=False)
-	new.docstatus = 0
-	if new.meta.has_field("neo_bank_transaction"):
-		new.neo_bank_transaction = None
-	new.amended_from = old.name
+	new = _amended(old, old.name)
 	new.paid_amount = new.received_amount = flt(old.paid_amount - over, 2)
 	for row in rows:
 		new.append("deductions", {k: v for k, v in row.items() if not k.startswith("_")})
-	if old.custom_remarks:
-		new.remarks = old.remarks
 	old.cancel()
 	new.insert()
 	new.submit()
-	new.add_comment(
+	note = new.add_comment(
 		"Info",
 		_("Made again from {0} for what the bank moved: the difference of {1} is booked on {2}.").format(
 			old.name, _money(over, transaction), account
 		),
 	)
+	note.db_set("subject", MADE_AGAIN + transaction.name, update_modified=False)
 	return {"payment_doctype": doctype, "payment_name": new.name, "amount": new.paid_amount}
+
+
+def _as_it_was(bank_transaction: str, doctype: str, name: str) -> str | None:
+	"""The payment that `name` replaced when its difference with this line was booked, or None for any other voucher."""
+	made_again = doctype == "Payment Entry" and frappe.db.exists(
+		"Comment",
+		{"reference_doctype": doctype, "reference_name": name, "subject": MADE_AGAIN + str(bank_transaction)},
+	)
+	if not made_again:
+		return None
+	docstatus, before = frappe.db.get_value(doctype, name, ["docstatus", "amended_from"])
+	return before if docstatus == 1 else None
+
+
+@frappe.whitelist()
+def get_payments_given_back(bank_transaction: str) -> list[dict]:
+	"""What undoing the match of a line would give back as it was (nothing is written): the window says it before the click."""
+	frappe.has_permission("Bank Transaction", "read", bank_transaction, throw=True)
+	given = []
+	for row in frappe.get_doc("Bank Transaction", bank_transaction).payment_entries:
+		if before := _as_it_was(bank_transaction, row.payment_document, row.payment_entry):
+			whole = flt(frappe.db.get_value("Payment Entry", before, "paid_amount"), 2)
+			now = flt(frappe.db.get_value("Payment Entry", row.payment_entry, "paid_amount"), 2)
+			given.append({"voucher": row.payment_entry, "amount": whole, "difference": flt(whole - now, 2)})
+	return given
+
+
+def give_back_what_left(line, method=None):
+	"""Bank Transaction, on_update_after_submit (hooks.py): the vouchers that are no longer on the line."""
+	before = line.get_doc_before_save()
+	kept = {(row.payment_document, row.payment_entry) for row in line.payment_entries}
+	for row in before.payment_entries if before else []:
+		if (row.payment_document, row.payment_entry) not in kept:
+			_give_back(line.name, row.payment_document, row.payment_entry)
+
+
+def _give_back(bank_transaction: str, doctype: str, name: str) -> str | None:
+	"""The payment made again for the line is cancelled, and the one it replaced comes back, without the difference. The new
+	payment, or None for a voucher that was only matched."""
+	before = _as_it_was(bank_transaction, doctype, name)
+	if not before:
+		return None
+	new = _amended(frappe.get_doc(doctype, before), name)
+	frappe.get_doc(doctype, name).cancel()
+	new.insert()
+	new.submit()
+	new.add_comment(
+		"Info",
+		_("Made again as it was before {0}: its match with the bank line {1} was undone.").format(name, bank_transaction),
+	)
+	return new.name

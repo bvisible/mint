@@ -5701,3 +5701,13 @@ msgstr "Vous ne pouvez pas corriger un paiement validé."
 #, python-brace-format
 msgid "{0} is {1} more than the bank line: say what becomes of the difference before matching them."
 msgstr "{0} dépasse la ligne bancaire de {1} : indiquez ce que devient la différence avant de les rapprocher."
+
+#: frontend/src/components/features/BankReconciliation/PaymentGivenBack.tsx
+#, python-brace-format
+msgid "The payment {0} goes back to {1}, as before: the difference of {2} is no longer booked."
+msgstr "Le paiement {0} reviendra à {1}, comme avant : la différence de {2} n'est plus comptabilisée."
+
+#: mint/apis/voucher_difference.py
+#, python-brace-format
+msgid "Made again as it was before {0}: its match with the bank line {1} was undone."
+msgstr "Refait tel qu'il était avant {0} : son rapprochement avec la ligne bancaire {1} a été annulé."
