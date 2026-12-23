@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mint VERSION\n"
 "Report-Msgid-Bugs-To: support@thecommit.company\n"
-"POT-Creation-Date: 2026-12-23 06:46+0000\n"
+"POT-Creation-Date: 2026-12-23 09:07+0000\n"
 "PO-Revision-Date: 2025-10-28 16:42+0000\n"
 "Last-Translator: Claude Code <noreply@anthropic.com>\n"
 "Language: fr\n"
@@ -23,7 +23,7 @@ msgstr ""
 msgid " "
 msgstr ""
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:283
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:288
 msgid "1 invoice"
 msgstr "1 facture"
 
@@ -107,16 +107,16 @@ msgstr "Accepter la suggestion rapprochera les deux transactions."
 #. Label of a Link field in DocType 'Mint Bank Transaction Rule'
 #. Label of a Link field in DocType 'Mint Transaction Rule Accounts'
 #. Label of a Link field in DocType 'Payment Gap Rule'
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:244
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:465
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:249
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:470
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:185
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:953
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:996
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1262
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:958
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1001
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1272
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:808
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:257
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1467
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1512
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1460
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1505
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:312
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:401
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:604
@@ -136,9 +136,9 @@ msgstr "La société du compte ne correspond pas à la société de la règle."
 msgid "Account for the difference"
 msgstr "Compte de la différence"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:998
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1003
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:260
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1514
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1507
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:315
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:673
 msgid "Account is required"
@@ -154,7 +154,7 @@ msgstr "Le compte {0} ne peut pas recevoir d'écritures."
 msgid "Account {0} does not belong to company {1}"
 msgstr ""
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1258
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1268
 msgid "Accounting Entries"
 msgstr "Écritures comptables"
 
@@ -189,7 +189,7 @@ msgstr ""
 msgid "Action"
 msgstr "Action"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:437
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:442
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:799
 msgid "Action Type"
 msgstr "Type d'action"
@@ -199,8 +199,8 @@ msgstr "Type d'action"
 msgid "Actions"
 msgstr "Actions"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1078
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1614
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1083
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1610
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:742
 msgid "Add Row"
 msgstr "Ajouter une ligne"
@@ -209,15 +209,15 @@ msgstr "Ajouter une ligne"
 msgid "Add Rule"
 msgstr "Ajouter une règle"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1029
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1033
 msgid "Add a charge to the payment entry with the difference amount"
 msgstr "Ajouter un débit/crédit à l'écriture de paiement avec le montant de la différence"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1013
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1017
 msgid "Add a charge to the payment entry with the unallocated amount"
 msgstr "Ajouter un débit/crédit à l'écriture de paiement avec le montant non alloué"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1169
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1174
 msgid "Add a row with the difference amount"
 msgstr "Ajouter une ligne avec le montant de la différence"
 
@@ -252,10 +252,10 @@ msgstr "Tous ({0})"
 msgid "All rows must have an amount and a type. Missing in row {0}"
 msgstr "Toutes les lignes doivent avoir un montant et un type. Manquant dans la ligne {0}"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:296
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:837
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:874
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1000
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:301
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:841
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:878
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1004
 msgid "Allocated"
 msgstr "Alloué"
 
@@ -276,8 +276,8 @@ msgstr "Amendé de"
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:251
 #: frontend/src/components/features/BankReconciliation/BankTransactionUnreconcileModal.tsx:83
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:986
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1470
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1571
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1463
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1566
 #: frontend/src/components/features/BankReconciliation/SelectedTransactionsTable.tsx:25
 #: frontend/src/components/features/PartyReconciliation/ReconcileDialog.tsx:79
 #: frontend/src/components/features/StatementImports/StatementImportLines.tsx:48
@@ -364,12 +364,12 @@ msgstr "S'applique à un paiement d'environ {0} % de la facture. Confirmée {1} 
 msgid "Apply the proposal"
 msgstr "Appliquer la proposition"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:430
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:435
 #, python-brace-format
 msgid "Are you sure you want to cancel this {} {}?"
 msgstr "Voulez-vous vraiment annuler ce {} {} ?"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:430
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:435
 msgid "Are you sure you want to unmatch the voucher from this transaction?"
 msgstr "Êtes-vous sûr de vouloir annuler l'appariement de la pièce de cette transaction ?"
 
@@ -398,12 +398,12 @@ msgctxt "Do MMM YYYY"
 msgid "As of {0}"
 msgstr "Au {0}"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:704
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1247
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:709
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1257
 msgid "Attachment"
 msgstr "Pièce jointe"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:633
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:637
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:367
 msgid "Attachments"
 msgstr "Pièces jointes"
@@ -422,7 +422,7 @@ msgstr "Retour"
 msgid "Back to Finance"
 msgstr "Revenez à l'espace Finance"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1227
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1235
 msgid "Back to Form"
 msgstr "Retour au formulaire"
 
@@ -472,7 +472,7 @@ msgctxt "Do MMM YYYY"
 msgid "Balances as per bank statement before {0}"
 msgstr "Soldes selon le relevé bancaire avant le {0}"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1289
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1299
 msgid "Bank"
 msgstr "Banque"
 
@@ -505,7 +505,7 @@ msgstr "Écritures bancaires créées"
 #. Option for the 'Classify As' (Select) field in DocType 'Mint Bank
 #. Transaction Rule'
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:131
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:350
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:355
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:64
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:529
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:635
@@ -514,7 +514,7 @@ msgstr "Écritures bancaires créées"
 msgid "Bank Entry"
 msgstr "Écriture de journal"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:537
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:538
 msgid "Bank Entry Created"
 msgstr "Écriture bancaire créée"
 
@@ -523,7 +523,7 @@ msgstr "Écriture bancaire créée"
 msgid "Bank Entry Type"
 msgstr "Type d'écriture bancaire"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:531
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:532
 msgid "Bank Entry created but file upload failed"
 msgstr "Écriture bancaire créée mais le téléchargement du fichier a échoué"
 
@@ -594,11 +594,11 @@ msgstr "La transaction bancaire {0} est déjà complètement rapprochée"
 msgid "Bank Transactions"
 msgstr "Transactions bancaires"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1067
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1072
 msgid "Bank account credit for withdrawal"
 msgstr "Crédit du compte bancaire pour le retrait"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1050
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1055
 msgid "Bank account debit for deposit"
 msgstr "Débit du compte bancaire pour le dépôt"
 
@@ -729,7 +729,7 @@ msgstr "Solde du relevé bancaire calculé"
 msgid "Calculated the same way, the day before the period starts."
 msgstr "Calculé de la même manière, la veille du début de la période."
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1457
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1450
 msgid "Calculating VAT..."
 msgstr "Calcul de la TVA..."
 
@@ -739,16 +739,16 @@ msgstr "Calcul de la TVA..."
 msgid "Can be \"1200 Dr\" and will be translated to 1200 in amount and \"Withdrawal\""
 msgstr "Peut être « 1200 Dr » et sera converti en 1200 pour le montant et « Retrait »"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:416
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:423
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:421
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:428
 #: frontend/src/components/features/BankReconciliation/BankBalance.tsx:323
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:270
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:192
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:783
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:788
 #: frontend/src/components/features/BankReconciliation/BankTransactionUnreconcileModal.tsx:120
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:287
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:639
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1272
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:643
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1276
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:143
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:374
 #: frontend/src/components/features/PartyReconciliation/ReconcileDialog.tsx:104
@@ -757,7 +757,7 @@ msgstr "Annuler"
 
 #. Option for the 'Document Status' (Select) field in DocType 'Mint Bank
 #. Statement Import'
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:373
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:378
 #: frontend/src/components/features/StatementImports/utils.ts:23
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:81
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import_list.js:44
@@ -871,7 +871,7 @@ msgstr "Compensé"
 msgid "Click here to import a bank file"
 msgstr "Cliquez ici pour importer un fichier bancaire"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:940
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:944
 msgid "Click to pay in full."
 msgstr "Cliquer pour payer intégralement."
 
@@ -880,11 +880,11 @@ msgid "Click to set the closing balance as per statement"
 msgstr "Cliquer pour définir le solde de clôture selon le relevé"
 
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:64
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:472
-#: frontend/src/components/features/BankReconciliation/Rules/CreateNewRule.tsx:59
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:477
+#: frontend/src/components/features/BankReconciliation/Rules/CreateNewRule.tsx:60
 #: frontend/src/components/features/BankReconciliation/Rules/EditRule.tsx:36
 #: frontend/src/components/features/BankReconciliation/Rules/EditRule.tsx:50
-#: frontend/src/components/features/BankReconciliation/Rules/EditRule.tsx:99
+#: frontend/src/components/features/BankReconciliation/Rules/EditRule.tsx:100
 #: frontend/src/components/features/BankReconciliation/Rules/RuleConfigureButton.tsx:243
 #: frontend/src/components/features/Settings/Settings.tsx:143
 #: frontend/src/components/ui/dialog.tsx:198
@@ -950,7 +950,7 @@ msgstr "Nom de la colonne"
 
 #. Label of a Link field in DocType 'Mint Bank Transaction Rule'
 #. Label of a Link field in DocType 'Payment Gap Rule'
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1241
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1251
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:81
 #: frontend/src/pages/BankStatementImporter.tsx:97
 #: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:121
@@ -975,7 +975,7 @@ msgstr "Correspondance complète"
 msgid "Completed"
 msgstr "Terminé"
 
-#: mint/apis/bank_reconciliation.py:1305
+#: mint/apis/bank_reconciliation.py:1312
 #, python-brace-format
 msgid "Completed from the bank line {0}: {1} against {2} on the scanned document."
 msgstr "Complétée depuis la ligne bancaire {0} : {1} contre {2} sur le document scanné."
@@ -998,7 +998,7 @@ msgstr "Configurer les filtres de correspondance pour les pièces"
 msgid "Configure settings for Mint."
 msgstr "Configurer les paramètres du rapprochement bancaire."
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1344
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1354
 msgid "Confirm and Submit"
 msgstr "Confirmer et valider"
 
@@ -1067,17 +1067,17 @@ msgstr "Copier dans le presse-papiers"
 msgid "Correct it in its tab if needed, validate it, then come back here."
 msgstr "Corrigez-le dans son onglet si nécessaire, validez-le, puis revenez ici."
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:954
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1015
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1264
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1468
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1542
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:959
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1020
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1274
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1461
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1536
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:605
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:687
 msgid "Cost Center"
 msgstr "Centre de coûts"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1539
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1533
 msgid "Cost Center is required"
 msgstr "Le centre de coûts est requis"
 
@@ -1134,10 +1134,10 @@ msgid "Created"
 msgstr ""
 
 #. Label of a Data field in DocType 'Mint Transaction Rule Accounts'
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:246
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:957
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1060
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1266
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:251
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:962
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1065
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1276
 #: frontend/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:104
 #: frontend/src/components/features/BankReconciliation/IncorrectlyClearedEntries.tsx:120
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:403
@@ -1177,7 +1177,7 @@ msgstr "Crédits"
 msgid "Currency"
 msgstr ""
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:622
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:626
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:360
 msgid "Custom Remarks"
 msgstr "Remarques personnalisées"
@@ -1221,10 +1221,10 @@ msgid "Date Range"
 msgstr "Plage de dates"
 
 #. Label of a Data field in DocType 'Mint Transaction Rule Accounts'
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:245
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:956
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1040
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1265
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:250
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:961
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1045
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1275
 #: frontend/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:103
 #: frontend/src/components/features/BankReconciliation/IncorrectlyClearedEntries.tsx:119
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:402
@@ -1300,7 +1300,7 @@ msgstr "Dépôt"
 #. Label of a Small Text field in DocType 'Mint Bank Statement Import
 #. Transactions'
 #: frontend/src/components/features/BankReconciliation/BankTransactionList.tsx:162
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1469
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1462
 #: frontend/src/components/features/BankReconciliation/SelectedTransactionsTable.tsx:22
 #: frontend/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:242
 #: frontend/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:299
@@ -1326,8 +1326,8 @@ msgid "Detected Date Format"
 msgstr "Format de date détecté"
 
 #: frontend/src/components/features/BankReconciliation/BankBalance.tsx:131
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1161
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1021
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1166
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1025
 msgid "Difference"
 msgstr "Différence"
 
@@ -1365,7 +1365,7 @@ msgstr "Affiche la barre latérale sur mobile."
 msgid "Do not import"
 msgstr "Ne pas importer"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:292
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:297
 #: frontend/src/components/features/BankReconciliation/BankTransactionUnreconcileModal.tsx:82
 #: frontend/src/components/features/PartyReconciliation/PartyDetail.tsx:249
 msgid "Document"
@@ -1430,7 +1430,7 @@ msgstr "Brouillon en attente"
 msgid "Draft {0} prepared: correct it in its tab, validate it, then come back here."
 msgstr "Brouillon {0} préparé : corrigez-le dans son onglet, validez-le, puis revenez ici."
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:748
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:753
 msgid "Drag and drop file here"
 msgstr "Glisser-déposer le fichier ici"
 
@@ -1446,7 +1446,7 @@ msgstr "Glisser pour réordonner"
 msgid "Drop a file here, or click to select a file"
 msgstr "Déposez un fichier ici, ou cliquez pour en sélectionner un"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:747
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:752
 msgid "Drop file here"
 msgstr "Déposer le fichier ici"
 
@@ -1458,9 +1458,9 @@ msgstr "Déposez des fichiers ici, ou cliquez pour sélectionner"
 msgid "Due"
 msgstr "Échéance"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:294
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:834
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1200
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:299
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:838
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1204
 #: frontend/src/components/features/StatementImports/LineInvoicesCard.tsx:221
 msgid "Due Date"
 msgstr "Date d'échéance"
@@ -1469,7 +1469,7 @@ msgstr "Date d'échéance"
 msgid "EU"
 msgstr "UE"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1341
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1351
 msgid "Edit"
 msgstr "Modifier"
 
@@ -1477,7 +1477,7 @@ msgstr "Modifier"
 msgid "Edit this rule"
 msgstr "Modifier cette règle"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:680
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:685
 msgid "Either the difference is booked: it is the last row of the table, on the account of the ticket, and you may change its amount or account (the VAT of the added rows is cut as the rule of their account says). Add a row for another expense of the same payment."
 msgstr "Soit l'écart est comptabilisé : c'est la dernière ligne du tableau, sur le compte du ticket ; vous pouvez modifier son montant ou son compte (la TVA des lignes ajoutées est décomposée selon la règle de leur compte). Ajoutez une ligne pour une autre dépense du même paiement."
 
@@ -1580,7 +1580,7 @@ msgstr "Transactions existantes appartenant au même compte bancaire et à la m�
 msgid "Expense Claim"
 msgstr "Note de frais"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:667
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:672
 msgid "Explanations"
 msgstr "Explications"
 
@@ -1738,7 +1738,7 @@ msgstr "Montant de la différence"
 msgid "General"
 msgstr "Général"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1054
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1058
 msgid "Get Unpaid Invoices"
 msgstr "Récupérer les factures impayées"
 
@@ -1793,9 +1793,9 @@ msgstr "Clé JSON du compte de service Google"
 msgid "Google Service Account JSON Key is not set in Mint Settings"
 msgstr "La clé JSON du compte de service Google n'est pas définie dans les paramètres du rapprochement bancaire"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:295
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:835
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1204
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:300
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:839
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1208
 msgid "Grand Total"
 msgstr "Total général"
 
@@ -1983,9 +1983,9 @@ msgstr ""
 msgid "Invoice Matches"
 msgstr "Correspondances de factures"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:293
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:833
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1196
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:298
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:837
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1200
 msgid "Invoice No"
 msgstr "N° de facture"
 
@@ -2042,8 +2042,8 @@ msgstr "La facture {0} de {1} présente encore un reste dû de {2}. Vous avez pa
 msgid "Invoice {0}: amount due"
 msgstr "Facture {0} : montant dû"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:820
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1265
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:824
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1269
 msgid "Invoices"
 msgstr "Factures"
 
@@ -2064,11 +2064,11 @@ msgstr "Tout est bon !"
 msgid "Journal Entry"
 msgstr "Écriture de journal"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1237
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1247
 msgid "Journal Entry Details"
 msgstr "Détails de l'écriture de journal"
 
-#: mint/apis/bank_reconciliation.py:1254 mint/apis/bank_reconciliation.py:1359
+#: mint/apis/bank_reconciliation.py:1261 mint/apis/bank_reconciliation.py:1368
 #, python-brace-format
 msgid "Journal Entry {0} is not a draft"
 msgstr "L'écriture de journal {0} n'est pas un brouillon"
@@ -2156,7 +2156,7 @@ msgstr "Lignes affichées"
 
 #: frontend/src/components/common/LinkFieldCombobox.tsx:281
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:102
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:787
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:792
 msgid "Loading..."
 msgstr "Chargement..."
 
@@ -2204,7 +2204,7 @@ msgstr "Établit une note de crédit de {0} sur l'article que vous choisissez, a
 msgid "Maps To"
 msgstr "Correspond à"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:353
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:358
 msgid "Match"
 msgstr "Correspondance"
 
@@ -2337,7 +2337,7 @@ msgid "Missing file"
 msgstr "Fichier manquant"
 
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:277
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:600
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:604
 msgid "Mode of Payment"
 msgstr "Mode de paiement"
 
@@ -2363,7 +2363,7 @@ msgstr "Plusieurs comptes"
 msgid "Multiple Accounts (Journal Template)"
 msgstr "Comptes multiples (modèle de journal)"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1192
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1196
 msgid "Name"
 msgstr ""
 
@@ -2405,7 +2405,7 @@ msgstr "Aucune société trouvée."
 msgid "No entries found"
 msgstr "Aucune écriture trouvée"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:283
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:288
 msgid "No invoice linked"
 msgstr "Aucune facture liée"
 
@@ -2657,11 +2657,11 @@ msgstr "Ouvre le formulaire de paiement avec la facture et les lignes du choix e
 msgid "Opens the settings of the company in a new tab: this screen stays open. The accounts are in the section Payment Gaps."
 msgstr "Ouvre les réglages de la société dans un nouvel onglet : cet écran reste ouvert. Les comptes se trouvent dans la section Différences de paiement."
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:662
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:667
 msgid "Or leave the rest of the bank line open: it pays another ticket"
 msgstr "Ou laissez le reste de la ligne bancaire ouvert : il règle un autre ticket"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1454
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1447
 msgid "Other Charges / Deductions"
 msgstr "Autres frais / Déductions"
 
@@ -2669,8 +2669,8 @@ msgstr "Autres frais / Déductions"
 # amount-still-due column `Outstanding`: upstream's
 # //// « En attente » (pending) is wrong for an amount. Same word as
 # pos_next's, so the bare key agrees.
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:836
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1208
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:840
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1212
 msgid "Outstanding"
 msgstr "Solde dû"
 
@@ -2703,7 +2703,7 @@ msgstr "Payé"
 msgid "Paid From"
 msgstr "Payé depuis"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:770
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:774
 msgid "Paid From (GL Account)"
 msgstr "Payé depuis (compte GL)"
 
@@ -2711,11 +2711,11 @@ msgstr "Payé depuis (compte GL)"
 msgid "Paid To"
 msgstr "Payé à"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:758
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:762
 msgid "Paid To (GL Account)"
 msgstr "Payé à (compte GL)"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:584
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:588
 msgid "Paid to (Party Type)"
 msgstr "Payé à (Type de tiers)"
 
@@ -2736,15 +2736,15 @@ msgstr "Partiellement rapproché"
 
 #. Label of a Dynamic Link field in DocType 'Mint Bank Transaction Rule'
 #. Label of a Dynamic Link field in DocType 'Mint Transaction Rule Accounts'
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:952
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1102
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1115
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1263
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:957
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1107
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1120
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1273
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:815
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:228
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:240
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:702
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:712
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:706
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:716
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:358
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:368
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:603
@@ -2772,7 +2772,7 @@ msgstr "Nom du tiers"
 
 #. Label of a Link field in DocType 'Mint Bank Transaction Rule'
 #. Label of a Link field in DocType 'Mint Transaction Rule Accounts'
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:977
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:982
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:213
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:292
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:654
@@ -2821,12 +2821,12 @@ msgid "Paste the Service Key (JSON) from the Google Cloud Console."
 msgstr "Coller la clé de service (JSON) depuis la console Google Cloud."
 
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:119
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:351
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:356
 #: frontend/src/components/features/PartyReconciliation/utils.ts:29
 msgid "Payment"
 msgstr "Paiement"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:459
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:464
 msgid "Payment Details"
 msgstr "Détails du paiement"
 
@@ -2847,7 +2847,7 @@ msgstr "Document de paiement"
 msgid "Payment Entry"
 msgstr "Écriture de paiement"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:506
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:510
 msgid "Payment Entry Created"
 msgstr "Écriture de paiement créée"
 
@@ -2979,14 +2979,14 @@ msgstr "Valeur positive/négative"
 msgid "Posted On"
 msgstr "Comptabilisé le"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:449
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:454
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:105
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:243
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:613
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1242
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:618
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1252
 #: frontend/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:100
 #: frontend/src/components/features/BankReconciliation/IncorrectlyClearedEntries.tsx:121
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:572
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:576
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:305
 msgid "Posting Date"
 msgstr "Date de comptabilisation"
@@ -3012,7 +3012,7 @@ msgstr "Préparer le brouillon"
 msgid "Prepared by {0} on {1}: {2} on {3}."
 msgstr "Préparé par {0} le {1} : {2} sur {3}."
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:787
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:792
 msgid "Preview"
 msgstr "Aperçu"
 
@@ -3020,7 +3020,7 @@ msgstr "Aperçu"
 msgid "Preview Transactions"
 msgstr "Aperçu des transactions"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1224
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1232
 msgid "Preview data is invalid. Please try again."
 msgstr "Les données d'aperçu sont invalides. Veuillez réessayer."
 
@@ -3108,7 +3108,7 @@ msgstr "En savoir plus dans le manuel"
 msgid "Received"
 msgstr "Reçu"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:584
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:588
 msgid "Received from (Party Type)"
 msgstr "Reçu de (Type de tiers)"
 
@@ -3243,8 +3243,8 @@ msgstr "Réf."
 #. Option for the 'Maps To' (Select) field in DocType 'Mint Bank Statement
 #. Import Template Columns'
 #. Label of a Data field in DocType 'Mint Bank Statement Import Transactions'
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:627
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:567
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:632
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:571
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:316
 #: frontend/src/components/features/PartyReconciliation/VoucherSheet.tsx:69
 #: frontend/src/pages/BankStatementImporter.tsx:201
@@ -3258,24 +3258,24 @@ msgstr "Référence"
 msgid "Reference #"
 msgstr "Référence #"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:619
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1243
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:624
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1253
 #: frontend/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:107
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:1004
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:578
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:582
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:311
 msgid "Reference Date"
 msgstr "Date de référence"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:623
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:628
 msgid "Reference Date is required"
 msgstr "La date de référence est requise"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:832
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:836
 msgid "Reference Document"
 msgstr "Document de référence"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1244
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1254
 msgid "Reference No"
 msgstr "N° de référence"
 
@@ -3291,7 +3291,7 @@ msgstr "La date de référence correspond à la date de transaction"
 msgid "Reference does not match the selected transaction"
 msgstr "La référence ne correspond pas à la transaction sélectionnée"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:629
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:634
 msgid "Reference is required"
 msgstr "La référence est requise"
 
@@ -3310,11 +3310,11 @@ msgstr "La référence correspond partiellement à la transaction sélectionnée
 msgid "Regex"
 msgstr "Regex"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:698
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:955
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1026
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1267
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1554
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:703
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:960
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1031
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1277
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1548
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:606
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:697
 msgid "Remarks"
@@ -3329,18 +3329,18 @@ msgstr "Retenir ce choix pour ce client"
 msgid "Remittance Reference"
 msgstr "Référence de paiement"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1081
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:893
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1617
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1086
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:897
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1613
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:745
 msgid "Remove"
 msgstr "Retirer"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1334
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1344
 msgid "Remove VAT"
 msgstr "Retirer la TVA"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1601
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1597
 msgid "Remove VAT extraction"
 msgstr "Supprimer l'extraction TVA"
 
@@ -3446,8 +3446,8 @@ msgid "Same amount: pick this one"
 msgstr "Même montant : choisir celle-ci"
 
 #: frontend/src/components/features/BankReconciliation/BankBalance.tsx:325
-#: frontend/src/components/features/BankReconciliation/Rules/CreateNewRule.tsx:55
-#: frontend/src/components/features/BankReconciliation/Rules/EditRule.tsx:95
+#: frontend/src/components/features/BankReconciliation/Rules/CreateNewRule.tsx:56
+#: frontend/src/components/features/BankReconciliation/Rules/EditRule.tsx:96
 #: frontend/src/components/features/Settings/Settings.tsx:145
 msgid "Save"
 msgstr "Enregistrer"
@@ -3518,7 +3518,7 @@ msgstr "Voir le journal des erreurs."
 msgid "See them"
 msgstr "Les voir"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1275
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1279
 msgid "Select"
 msgstr "Sélectionner"
 
@@ -3527,7 +3527,7 @@ msgstr "Sélectionner"
 msgid "Select Account"
 msgstr "Sélectionner un compte"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1061
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1065
 msgid "Select Invoices"
 msgstr "Sélectionner les factures"
 
@@ -3552,9 +3552,9 @@ msgstr "Sélectionner un compte bancaire à rapprocher"
 msgid "Select a transaction to match and reconcile with vouchers"
 msgstr "Sélectionner une transaction à faire correspondre et rapprocher avec des pièces"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:947
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:829
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1464
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:952
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:833
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1457
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:600
 msgid "Select all"
 msgstr "Tout sélectionner"
@@ -3563,9 +3563,9 @@ msgstr "Tout sélectionner"
 msgid "Select date"
 msgstr "Sélectionner une date"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:968
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:849
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1496
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:973
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:853
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1489
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:646
 #, python-brace-format
 msgid "Select row {0}"
@@ -3692,7 +3692,7 @@ msgstr "Compte unique"
 msgid "Spent"
 msgstr "Dépensé"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:238
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:243
 #, python-brace-format
 msgid "Split across {} accounts"
 msgstr "Répartie sur {} comptes"
@@ -3783,7 +3783,7 @@ msgstr "Montant en chaîne"
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:272
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:194
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:289
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:641
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:645
 msgid "Submit"
 msgstr "Valider"
 
@@ -3796,7 +3796,7 @@ msgstr "Valider"
 msgid "Submitted"
 msgstr ""
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1344
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1354
 msgid "Submitting..."
 msgstr "Soumission en cours..."
 
@@ -3901,17 +3901,17 @@ msgstr "Le compte bancaire n'est pas un compte de l'entreprise. Veuillez sélect
 msgid "The bank already had this line: nothing was created"
 msgstr "La banque avait déjà cette ligne : rien n'a été créé."
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:645
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:650
 #, python-brace-format
 msgid "The bank line and the ticket {0} are the same sum ({1})."
 msgstr "La ligne bancaire et le ticket {0} ont le même montant ({1})."
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:650
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:655
 #, python-brace-format
 msgid "The bank line is {0} against {1} on the ticket {2}."
 msgstr "La ligne bancaire est de {0} contre {1} sur le ticket {2}."
 
-#: mint/apis/bank_reconciliation.py:1382
+#: mint/apis/bank_reconciliation.py:1391
 #, python-brace-format
 msgid "The bank line is {0} different from the entry: complete the entry in the bank entry table."
 msgstr "La ligne bancaire présente un écart de {0} avec l'écriture : complétez l'écriture dans le tableau de l'écriture bancaire."
@@ -3920,7 +3920,7 @@ msgstr "La ligne bancaire présente un écart de {0} avec l'écriture : complét
 msgid "The bank line was cancelled"
 msgstr "La ligne bancaire a été annulée."
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:676
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:681
 #, python-brace-format
 msgid "The bank paid on {1}, after the date {0} of the ticket: the entry is booked at the date of the bank (the value date) and the date of the ticket stays as the reference date. Change either date here if needed."
 msgstr "La banque a payé le {1}, après la date {0} du ticket : l'écriture est comptabilisée à la date de la banque (date valeur) et la date du ticket reste la date de référence. Chacune des deux dates peut être modifiée ici si nécessaire."
@@ -3980,7 +3980,7 @@ msgstr "Le format de date détecté dans le fichier de relevé. Utilisé pour an
 msgid "The date of the transaction"
 msgstr "La date de la transaction"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:677
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:682
 msgid "The dates are those of the bank line: change them here if the entry must carry another one."
 msgstr "Les dates sont celles de la ligne bancaire : changez-les ici si l'écriture doit en porter une autre."
 
@@ -3997,11 +3997,11 @@ msgstr "Le document a été créé et rapproché. Téléchargement des pièces j
 msgid "The dunning {0} has no Income Account to book its fee on: set it on the Dunning Type {1}."
 msgstr "La relance {0} n'a pas de Compte de Produits pour comptabiliser ses frais : renseignez-le sur le Type de relance {1}."
 
-#: mint/apis/bank_reconciliation.py:1276
+#: mint/apis/bank_reconciliation.py:1283
 msgid "The entry is more than the bank line: the rest cannot be left open."
 msgstr "L'écriture dépasse la ligne bancaire : le reste ne peut pas être laissé ouvert."
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:684
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:689
 msgid "The entry is validated for its own sum. The rest of the bank line stays to be matched with the next ticket."
 msgstr "L'écriture est validée pour son propre montant. Le reste de la ligne bancaire reste à rapprocher avec le ticket suivant."
 
@@ -4050,7 +4050,7 @@ msgstr "Le solde de la facture moins le paiement : positif lorsque le paiement r
 msgid "The invoice has no sales account to take the balance off."
 msgstr "La facture n'a pas de compte de vente où déduire le solde."
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:938
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:942
 #, python-brace-format
 msgid "The invoice is not fully allocated as there is a difference of {0}."
 msgstr "La facture n'est pas entièrement allouée car il y a une différence de {0}."
@@ -4208,7 +4208,7 @@ msgid "The system found a mirror transaction ({0}) in another account with the s
 msgstr "Le système a trouvé une transaction miroir ({0}) dans un autre compte avec le même montant et la même date."
 
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:69
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:673
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:678
 msgid "The table comes with the rows of the ticket. Check the dates, settle the difference with the bank line if there is one, then validate: the entry is submitted and reconciled."
 msgstr "Le tableau reprend les lignes du ticket. Vérifiez les dates, réglez l'écart avec la ligne bancaire s'il y en a un, puis validez : l'écriture est soumise et rapprochée."
 
@@ -4253,7 +4253,7 @@ msgstr "Il y a une transaction non rapprochée avant le {0}."
 msgid "There was an error while importing the bank statement."
 msgstr "Une erreur s'est produite lors de l'importation du relevé bancaire."
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:402
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:407
 #: frontend/src/components/features/BankReconciliation/IncorrectlyClearedEntries.tsx:85
 msgid "There was an error while performing the action."
 msgstr "Une erreur s'est produite lors de l'exécution de l'action."
@@ -4309,7 +4309,7 @@ msgstr "Ce client paie {0} % de ses factures : {1} de ses {2} dernières facture
 msgid "This difference is above {0}: a person confirms it."
 msgstr "Cette différence dépasse {0} : une personne doit la confirmer."
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:640
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:645
 msgid "This entry has several lines on the bank account: it cannot be completed with a difference here."
 msgstr "Cette écriture a plusieurs lignes sur le compte bancaire : elle ne peut pas être complétée avec une différence ici."
 
@@ -4331,7 +4331,7 @@ msgstr "Ceci n'est pas une formule valide. Vérifiez la variable utilisée dans 
 msgid "This is required"
 msgstr "Ceci est requis"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:962
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:967
 msgid "This is the bank account entry. You cannot edit it."
 msgstr "Ceci est l'écriture du compte bancaire. Vous ne pouvez pas la modifier."
 
@@ -4383,7 +4383,7 @@ msgstr "Ce rapport affiche toutes les écritures dans le système où la <strong
 msgid "This transaction has been reconciled with the following document(s):"
 msgstr "Cette transaction a été rapprochée avec le(s) document(s) suivant(s) :"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:624
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:628
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:361
 msgid "This will be auto-populated if not set."
 msgstr "Ceci sera automatiquement rempli s'il n'est pas défini."
@@ -4406,7 +4406,7 @@ msgstr "Cochez au moins une facture et un paiement, un avoir ou une écriture."
 msgid "Ticked to use"
 msgstr "À utiliser (cochés)"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:656
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:661
 #, python-brace-format
 msgid "Ticket of {0}, bank on {1}."
 msgstr "Ticket du {0}, banque du {1}."
@@ -4458,20 +4458,20 @@ msgstr "À utiliser"
 msgid "Toggle Sidebar"
 msgstr "Basculer la barre latérale"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1310
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1266
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1320
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1270
 msgid "Total"
 msgstr "Total"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:996
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1000
 msgid "Total Amount"
 msgstr "Montant total"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1157
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1162
 msgid "Total Credit"
 msgstr "Total crédit"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1153
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1158
 msgid "Total Debit"
 msgstr "Total débit"
 
@@ -4545,7 +4545,7 @@ msgstr "Transactions à importer dans le système"
 #. Option for the 'Classify As' (Select) field in DocType 'Mint Bank
 #. Transaction Rule'
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:125
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:352
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:357
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:566
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:655
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:271
@@ -4574,7 +4574,7 @@ msgctxt "Mint Bank Transaction Rule"
 msgid "Transfer"
 msgstr "Virement"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:453
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:458
 msgid "Transfer Account"
 msgstr "Compte de virement"
 
@@ -4603,7 +4603,7 @@ msgstr "Essayez d'ajuster vos critères de recherche ou de filtre."
 #: frontend/src/components/common/PartyTypeDropdown.tsx:67
 #: frontend/src/components/common/PartyTypeDropdown.tsx:70
 #: frontend/src/components/features/BankReconciliation/BankTransactionList.tsx:167
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1188
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1192
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:45
 msgid "Type"
 msgstr "Type"
@@ -4622,14 +4622,14 @@ msgstr "US"
 
 #: frontend/src/components/features/BankReconciliation/BankTransactionList.tsx:166
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:419
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1005
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1009
 #: frontend/src/components/features/BankReconciliation/SelectedTransactionDetails.tsx:66
 msgid "Unallocated"
 msgstr "Non alloué"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:541
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:542
 #: frontend/src/components/features/BankReconciliation/BankTransactionList.tsx:212
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:510
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:514
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:232
 #: frontend/src/components/features/BankReconciliation/utils.ts:288
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:138
@@ -4641,7 +4641,7 @@ msgstr "Annuler"
 msgid "Undo Transaction Reconciliation"
 msgstr "Annuler le rapprochement de transaction"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:429
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:434
 #, python-brace-format
 msgid "Undo {}?"
 msgstr "Annuler {} ?"
@@ -4661,15 +4661,15 @@ msgstr "Décision inconnue : {0}."
 msgid "Unknown level or handling of the rule."
 msgstr "Niveau ou traitement de la règle inconnu."
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:429
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:434
 msgid "Unmatch Transaction?"
 msgstr "Annuler l'appariement de la transaction ?"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:373
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:378
 msgid "Unmatched"
 msgstr "Non apparié"
 
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1062
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1066
 #, python-brace-format
 msgid "Unpaid invoices from {0} for {1}."
 msgstr "Factures impayées de {0} pour {1}."
@@ -4748,8 +4748,8 @@ msgstr ""
 msgid "Usual share of the invoice"
 msgstr "Part habituelle de la facture"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1284
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1506
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1294
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1499
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:431
 msgid "VAT"
 msgstr "TVA"
@@ -4804,12 +4804,12 @@ msgstr "Voir la transaction plus ancienne"
 msgid "View older transactions"
 msgstr "Voir les transactions plus anciennes"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:445
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:450
 msgid "Voucher Name"
 msgstr "Nom de la pièce"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:441
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1240
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:446
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1250
 msgid "Voucher Type"
 msgstr "Type de pièce"
 
@@ -4818,7 +4818,7 @@ msgstr "Type de pièce"
 msgid "Waiting ({0})"
 msgstr "En attente ({0})"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1320
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1330
 msgid "Warning: The journal entry is not balanced. Debit and credit totals must be equal."
 msgstr "Attention : l'écriture de journal n'est pas équilibrée. Les totaux débit et crédit doivent être égaux."
 
@@ -4887,7 +4887,7 @@ msgstr "Ce qui sera comptabilisé"
 msgid "Will be auto-populated"
 msgstr "Sera rempli automatiquement"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1334
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1344
 msgid "With VAT"
 msgstr "Avec TVA"
 
@@ -5012,8 +5012,8 @@ msgstr "frais de relance"
 msgid "dunning_fee"
 msgstr ""
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1029
-#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1556
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1034
+#: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1550
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:699
 msgid "e.g. Bank Charges"
 msgstr "p. ex. Frais bancaires"
@@ -5060,7 +5060,7 @@ msgstr "laissé ouvert"
 msgid "or"
 msgstr "ou"
 
-#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:751
+#: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:756
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.js:199
 msgid "or click to browse"
 msgstr "ou cliquez pour parcourir"
@@ -5311,7 +5311,7 @@ msgstr "{0} transactions seront importées dans le système. Vérifiez les déta
 msgid "{0} was not prepared for this bank line."
 msgstr "{0} n'a pas été préparé pour cette ligne bancaire."
 
-#: mint/apis/bank_reconciliation.py:804
+#: mint/apis/bank_reconciliation.py:811
 #, python-brace-format
 msgid "{0} {1} does not exist"
 msgstr "{0} {1} n'existe pas"
@@ -5347,7 +5347,7 @@ msgstr "{0} : montant demandé {1}, reste dû {2}."
 msgid "{} Open"
 msgstr "{} Ouvert(s)"
 
-#: frontend/src/components/features/ActionLog/ActionLog.tsx:283
+#: frontend/src/components/features/ActionLog/ActionLog.tsx:288
 #, python-brace-format
 msgid "{} invoices"
 msgstr "{} factures"
