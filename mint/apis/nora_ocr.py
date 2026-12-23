@@ -361,7 +361,8 @@ def _normalize_type(type_str: str) -> str:
     return "Deposit"
 
 
-@frappe.whitelist()
+# //// Neoffice — POST only (it creates a scan), as ERPNext v16 and v15-hotfix do for what writes.
+@frappe.whitelist(methods=["POST"])
 def create_document_scan_for_bank_statement(file_url: str, force_create: bool = False) -> dict:
     """
     Create a Document Scan for bank statement extraction.
@@ -383,6 +384,11 @@ def create_document_scan_for_bank_statement(file_url: str, force_create: bool = 
     """
     import json
     from datetime import date
+
+    # //// Neoffice — the right start_ocr_processing asks for the import this scan is made for, and the one to make a scan. Asked
+    # //// before the try below, whose handler turns every error into a reply and a line of the error log.
+    frappe.has_permission("Mint Bank Statement Import", ptype="write", throw=True)
+    frappe.has_permission("Document Scan", ptype="create", throw=True)
 
     if not file_url:
         return {
@@ -478,6 +484,8 @@ def check_document_scan_status(document_scan_name: str) -> dict:
 
     try:
         doc = frappe.get_doc("Document Scan", document_scan_name)
+        # //// Neoffice — the lines of a statement are told to whoever may read the scan they come from.
+        doc.check_permission("read")
 
         if doc.ocr_status == "Completed":
             # Extract transactions from ocr_results
@@ -503,6 +511,9 @@ def check_document_scan_status(document_scan_name: str) -> dict:
                 "ocr_status": doc.ocr_status
             }
 
+    # //// Neoffice — a refusal stays a refusal: the last handler would answer it as a status.
+    except frappe.PermissionError:
+        raise
     except frappe.DoesNotExistError:
         return {"status": "Error", "error": _("Document Scan not found")}
     except Exception as e:
@@ -789,111 +800,6 @@ def check_ocr_processing_status(docname: str) -> dict:
     else:
         # Still processing
         return {"status": "Processing"}
-
-
-@frappe.whitelist()
-def test_bank_statement_extraction(file_url: str = None) -> dict:
-    """
-    Test function to extract bank transactions from a PDF.
-
-    This is a whitelisted function for testing the OCR integration
-    from the browser console or via API. Returns detailed timing and
-    retry information for debugging.
-
-    Args:
-        file_url: Frappe file URL to test
-
-    Returns:
-        dict: {
-            "success": bool,
-            "transactions": list,
-            "count": int,
-            "processing_time": float,
-            "retry_count": int,
-            "json_repair_applied": bool,
-            "document_scan_name": str,
-            "error": str (if failed)
-        }
-    """
-    import time
-
-    if not file_url:
-        return {
-            "success": False,
-            "error": "Please provide a file_url parameter"
-        }
-
-    start_time = time.time()
-
-    try:
-        # Call ocr_process directly to get full result with tracking
-        # CRITICAL: Use document_type="bank_statement" to DISABLE two-pass mode
-        # Bank statements must process ALL pages - no page can be skipped!
-        result = frappe.call(
-            "nora.api.ocr.ocr_process",
-            file_url=file_url,
-            prompt=BANK_STATEMENT_PROMPT,
-            output_schema=BANK_STATEMENT_SCHEMA,
-            create_document_scan=True,
-            add_to_rag=False,
-            validate_hallucination=False,
-            max_retries=2,  # More retries for testing
-            document_type="bank_statement",  # CRITICAL: Forces page-by-page, never skips pages
-            use_page_splitting=True,  # Enable page-by-page processing for multi-page PDFs
-            pages_per_batch=1,  # Process 1 page at a time (~25s/page with delay)
-            page_delay=2.0  # 2s delay between pages to avoid Cloudflare rate limiting
-        )
-
-        total_time = time.time() - start_time
-
-        if not result.get("success"):
-            return {
-                "success": False,
-                "error": result.get("error", "Unknown error"),
-                "transactions": [],
-                "processing_time": round(total_time, 2),
-                "retry_count": result.get("retry_count", 0),
-                "json_repair_applied": result.get("json_repair_applied", False),
-                "document_scan_name": result.get("document_scan_name")
-            }
-
-        # Normalize transactions
-        # Handle both direct list and dict with transactions/items key
-        data = result.get("data", [])
-        if isinstance(data, dict):
-            # Extract transactions from dict structure
-            data = data.get("transactions") or data.get("items") or []
-        normalized_transactions = []
-        for tx in data:
-            if not isinstance(tx, dict):
-                continue
-            normalized = {
-                "date": _normalize_date(tx.get("date", "")),
-                "amount": _normalize_amount(tx.get("amount", "0")),
-                "type": _normalize_type(tx.get("type", "")),
-                "description": str(tx.get("description", "") or "").strip()
-            }
-            if normalized["amount"] and normalized["amount"] != "0":
-                normalized_transactions.append(normalized)
-
-        return {
-            "success": True,
-            "transactions": normalized_transactions,
-            "count": len(normalized_transactions),
-            "processing_time": round(total_time, 2),
-            "retry_count": result.get("retry_count", 0),
-            "json_repair_applied": result.get("json_repair_applied", False),
-            "document_scan_name": result.get("document_scan_name"),
-            "model_used": result.get("model_used")
-        }
-
-    except Exception as e:
-        return {
-            "success": False,
-            "error": str(e),
-            "transactions": [],
-            "processing_time": round(time.time() - start_time, 2)
-        }
 
 
 # //// Neoffice — POST only (it creates an import), as ERPNext v16 and v15-hotfix do for what writes.

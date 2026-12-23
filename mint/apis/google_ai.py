@@ -70,6 +70,9 @@ def create_document_processor(processor_type_key: str = "BANK_STATEMENT"):
 	Returns:
 	        dict: A dictionary containing the processor details.
 	"""
+	# //// Neoffice — it acts with the Google key of the site and keeps something on that account: for whoever may change the settings.
+	frappe.has_permission("Mint Settings", ptype="write", throw=True)
+
 	if processor_type_key not in PROCESSOR_TYPES_CONFIG:
 		# //// Neoffice — upstream threw an f-string that never went through _(), so the message stayed
 		# //// English. One translatable template, the value is formatted after the translation.

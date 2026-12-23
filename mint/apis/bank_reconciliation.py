@@ -441,6 +441,10 @@ def preview_bank_entry_with_vat(bank_transaction_name: str,
         Returns:
             Dictionary with journal entry structure including all lines (base + VAT)
     """
+    # //// Neoffice — a preview is told to whoever may read the bank line and record the entry it shows, as the recording itself is.
+    frappe.has_permission("Bank Transaction", ptype="read", doc=bank_transaction_name, throw=True)
+    frappe.has_permission("Journal Entry", ptype="create", throw=True)
+
     # Get bank transaction details
     bank_transaction = frappe.db.get_values(
         "Bank Transaction",
@@ -559,6 +563,10 @@ def calculate_deductions_with_vat(
         - total_deductions: Total amount of all deductions
         - has_vat: Boolean indicating if VAT lines were added
     """
+    # //// Neoffice — the rates and the tax accounts of the company are for whoever may record the payment they are deducted from:
+    # //// without this line any signed-in account read them, a customer of the portal included.
+    frappe.has_permission("Payment Entry", ptype="create", throw=True)
+
     from mint.apis.vat_utils import (
         get_company_vat_method,
         get_account_tax_info,
