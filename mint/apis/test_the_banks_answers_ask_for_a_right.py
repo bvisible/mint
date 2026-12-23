@@ -238,3 +238,39 @@ class TestTheScanOfAStatementAsksForARight(FrappeTestCase):
 	def test_the_making_of_a_scan_answers_to_post_only(self):
 		methods = frappe.allowed_http_methods_for_whitelisted_func[nora_ocr.create_document_scan_for_bank_statement]
 		self.assertEqual(tuple(methods), ("POST",))
+
+
+@unittest.skipUnless(hasattr(br, "get_party_details"), "on Frappe 16 the screen asks ERPNext's own method, which asks for the right")
+class TestAPartyIsToldToWhoeverMayPayIt(FrappeTestCase):
+	"""A company with no default account for the party: no account is found, so nothing further down refuses the caller.
+
+	The search of the account is replaced, not the right: emptying the default account of a company would outlive the test.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		frappe.set_user("Administrator")
+		cls.company = frappe.get_all("Company", filters={"is_group": 0}, pluck="name", limit=1)[0]
+		employee = frappe.get_doc(
+			{
+				"doctype": "Employee",
+				"first_name": f"{PREFIX} Somebody",
+				"company": cls.company,
+				"status": "Active",
+				"gender": frappe.get_all("Gender", pluck="name", limit=1)[0],
+				"date_of_birth": "1990-01-01",
+				"date_of_joining": "2020-01-01",
+			}
+		)
+		employee.flags.ignore_mandatory = True
+		cls.employee = employee.insert().name
+
+	def test_an_employee_is_not_told_to_a_customer_of_the_portal(self):
+		with as_role("portal_customer"), patch.object(br, "get_party_account", return_value=None):
+			self.assertRaises(frappe.PermissionError, br.get_party_details, self.company, "Employee", self.employee)
+
+	def test_the_accountant_still_pays_an_employee(self):
+		with as_role("accountant"):
+			said = br.get_party_details(self.company, "Employee", self.employee)
+		self.assertIn(PREFIX, said["party_name"])

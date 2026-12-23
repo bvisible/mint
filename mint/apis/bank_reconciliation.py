@@ -800,6 +800,11 @@ def get_account_defaults(account: str):
 @frappe.whitelist(methods=["GET"])
 def get_party_details(company: str, party_type: str, party: str | int):
 
+    # //// Neoffice — the answer fills a payment, or a rule that makes one: the right to make a payment, as calculate_deductions_with_vat asks.
+    # //// Only the account was refused further down, and only when one is found. Not the right on the party, which ERPNext's payment form asks:
+    # //// our access rules keep the file of an employee from an accountant, who still pays that employee.
+    frappe.has_permission("Payment Entry", "create", throw=True)
+
     if not frappe.db.exists(party_type, party):
         # //// Neoffice — upstream injected the raw DocType name ("Customer") into a translated template,
         # //// so the message read half French, half English. We translate the DocType name too.
