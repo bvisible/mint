@@ -15,6 +15,7 @@ import { H1, H3, Paragraph } from "@/components/ui/typography"
 import { useCurrentCompany } from "@/hooks/useCurrentCompany"
 import { formatDate } from "@/lib/date"
 import { flt, formatCurrency } from "@/lib/numbers"
+import { getCompanyCurrency } from "@/lib/company" //// Neoffice — see the closing balance below
 import _ from "@/lib/translate"
 import { cn } from "@/lib/utils"
 import { EMBEDDED } from "@/lib/embedded" //// Neoffice — the logo block above is drawn outside the desk only
@@ -263,7 +264,7 @@ const StatementImportLog = () => {
                                     : <><span className="whitespace-nowrap">{formatDate(item.start_date, 'Do MMM YYYY')} –</span>{' '}
                                         <span className="whitespace-nowrap">{formatDate(item.end_date, 'Do MMM YYYY')}</span></>}</TableCell>
                                 <TableCell className="text-right">{item.number_of_transactions}</TableCell>
-                                <TableCell className="text-right font-mono">{formatCurrency(flt(item.closing_balance, 2))}</TableCell>
+                                <TableCell className="text-right font-mono">{/* //// Neoffice — the currency of the account: upstream wrote the balance of an account in euros in the currency of the site */}{formatCurrency(flt(item.closing_balance, 2), bankAccount?.account_currency ?? getCompanyCurrency(bankAccount?.company ?? ''))}</TableCell>
                                 {/* //// Neoffice — the file is its type's icon, its name in the tooltip (maintenance#1490): in the */}
                                 {/* //// half-width column upstream's full name ran past the table's edge. */}
                                 <TableCell><a

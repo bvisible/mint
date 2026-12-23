@@ -87,7 +87,7 @@ install. `FORCE_REBUILD=1` or the added `build:force` target does the real build
 
 #### `frontend/package.json`
 Ours, five changes:
-- the added `test` script runs `tests/amount_formula.test.mjs` (Node's own test runner, no dependency) before each build:
+- the added `test` script runs `tests/amount_formula.test.mjs` and `tests/amount_fields.test.mjs` (Node's own test runner, no dependency) before each build:
   what the screen computes from the amounts of a bank rule, on the list the server is tested on;
 - `build` and the added `build:force` prepend `NODE_OPTIONS=--max-old-space-size=4096` — vite
   runs out of heap on this project with Node's default limit;

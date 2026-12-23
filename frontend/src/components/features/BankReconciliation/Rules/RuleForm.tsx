@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { H4, Paragraph } from "@/components/ui/typography"
 //// Neoffice — added import: the amount of a rule's line is read as a calculation.
 import { computeAmountFormula } from "@/lib/amountFormula"
+import { getCompanyCurrency } from "@/lib/company" //// Neoffice — the currency of the two amounts, see RuleForm
 import _ from "@/lib/translate"
 import { cn } from "@/lib/utils"
 import { MintBankTransactionRule } from "@/types/Mint/MintBankTransactionRule"
@@ -22,6 +23,8 @@ import { ChangeEvent, useCallback, useContext, useMemo, useRef, useState } from 
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form"
 
 export const RuleForm = ({ isEdit = false }: { isEdit?: boolean }) => {
+    //// Neoffice — the two amounts are in the currency of the rule's company, not of the site
+    const currency = getCompanyCurrency(useWatch<MintBankTransactionRule, "company">({ name: "company" }) ?? "")
 
     return <div className="flex flex-col gap-4">
         <DataField
@@ -56,11 +59,13 @@ export const RuleForm = ({ isEdit = false }: { isEdit?: boolean }) => {
             <CurrencyFormField
                 name='min_amount'
                 label={_("Minimum Amount")}
+                currency={currency} //// Neoffice
             />
 
             <CurrencyFormField
                 name='max_amount'
                 label={_("Maximum Amount")}
+                currency={currency} //// Neoffice
             />
         </div>
 

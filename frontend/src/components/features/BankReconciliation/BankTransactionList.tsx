@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/date"
 //// Neoffice — upstream's file since the v1.5.4 merge (13.11.2026). Ours: the import button
 //// deposits a bank statement in the desk form instead of opening upstream's CSV importer.
 import { Table, TableBody, TableCell, TableHead, TableRow } from "@/components/ui/table"
-import { formatCurrency, getCurrencyFormatInfo } from "@/lib/numbers"
+import { formatCurrency, getCurrencyFormatInfo, readDecimalComma } from "@/lib/numbers" //// Neoffice — readDecimalComma: « 1500,5 » is 1500.50
 import { getCompanyCurrency } from "@/lib/company"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { ArrowDownRight, ArrowUpRight, CheckCircle2, ChevronDown, DollarSign, ExternalLink, ImportIcon, ListIcon, Search, Undo2, XCircle } from "lucide-react"
@@ -57,7 +57,7 @@ const BankTransactionListView = () => {
     }
 
     const [search, setSearch] = useDebounceValue('', 250)
-    const [amountFilter, setAmountFilter] = useState<{ value: number, stringValue?: string | number }>({ value: 0, stringValue: '0.00' })
+    const [amountFilter, setAmountFilter] = useState<{ value: number, stringValue?: string | number }>({ value: 0, stringValue: '' }) //// Neoffice — not '0.00': written in the field, it swallowed the first figure typed
     const [typeFilter, setTypeFilter] = useState('All')
     const [status, setStatus] = useState<'Reconciled' | 'Unreconciled' | 'All' | 'Partially Reconciled'>('All')
 
@@ -284,12 +284,14 @@ const Filters = ({
             <CurrencyInput
                 groupSeparator={groupSeparator}
                 decimalSeparator={decimalSeparator}
-                placeholder={`${currencySymbol}0${decimalSeparator}00`}
+                //// Neoffice — a space after the currency (here and in the prefix), as in the other amount fields: « CHF1'500 » read badly
+                placeholder={`${currencySymbol} 0${decimalSeparator}00`}
                 decimalsLimit={2}
                 value={amountFilter.stringValue}
                 maxLength={12}
                 decimalScale={2}
-                prefix={currencySymbol}
+                transformRawValue={readDecimalComma(groupSeparator, decimalSeparator)} //// Neoffice — see readDecimalComma
+                prefix={currencySymbol + " "}
                 onValueChange={(v, _n, values) => {
                     // If the input ends with a decimal or a decimal with trailing zeroes, store the string since we need the user to be able to type the decimals.
                     // When the user eventually types the decimals or blurs out, the value is formatted anyway.

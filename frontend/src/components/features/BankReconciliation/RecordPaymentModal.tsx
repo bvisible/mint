@@ -822,7 +822,7 @@ const InvoicesSection = ({ currency }: { currency: string }) => {
     return <div className="flex flex-col gap-2">
         <div className="flex gap-4 items-center">
             <H4 className="text-base">{_("Invoices")}</H4>
-            <GetUnpaidInvoicesButton />
+            <GetUnpaidInvoicesButton currency={currency} />{/* //// Neoffice — the currency of the bank line, for the amounts of its window */}
         </div>
         <Table>
             <TableHeader>
@@ -1039,7 +1039,8 @@ const Summary = ({ currency }: { currency: string }) => {
 
     </div>
 }
-const GetUnpaidInvoicesButton = () => {
+//// Neoffice — `currency`: the amounts of this window and of its list were written in the currency of the site
+const GetUnpaidInvoicesButton = ({ currency }: { currency: string }) => {
 
     const [isOpen, setIsOpen] = useAtom(isUnpaidInvoicesButtonOpen)
 
@@ -1063,9 +1064,10 @@ const GetUnpaidInvoicesButton = () => {
                     {/* //// Neoffice — wrapped in _() with placeholders (1f2847e). Upstream concatenates English */}
                     {/* //// fragments around the party name and the amount, which cannot be translated as a sentence. */}
                     <DialogTitle>{_("Select Invoices")}</DialogTitle>
-                    <DialogDescription>{_("Unpaid invoices from {0} for {1}.", [partyName ?? '', formatCurrency(amount)])}</DialogDescription>
+                    <DialogDescription>{_("Unpaid invoices from {0} for {1}.", [partyName ?? '', formatCurrency(amount, currency)])}</DialogDescription>
                 </DialogHeader>
-                <FetchInvoicesModal onClose={() => setIsOpen(false)} />
+                {/* //// Neoffice — `currency` added, see above. */}
+                <FetchInvoicesModal currency={currency} onClose={() => setIsOpen(false)} />
             </DialogContent>
         </Dialog>
     </>
@@ -1082,8 +1084,9 @@ interface OutstandingInvoice {
     payment_term_outstanding?: string,
     account?: string,
     allocated_amount?: number,
+    currency?: string, //// Neoffice — sent by the server already: the invoice says its own currency
 }
-const FetchInvoicesModal = ({ onClose }: { onClose: () => void }) => {
+const FetchInvoicesModal = ({ currency, onClose }: { currency: string, onClose: () => void }) => {
 
     const { getValues, setValue } = useFormContext<PaymentEntry>()
 
@@ -1253,10 +1256,10 @@ const FetchInvoicesModal = ({ onClose }: { onClose: () => void }) => {
                             {formatDate(ref.due_date)}
                         </TableCell>
                         <TableCell className="text-right">
-                            {formatCurrency(ref.invoice_amount)}
+                            {formatCurrency(ref.invoice_amount, ref.currency ?? currency)}{/* //// Neoffice — its currency */}
                         </TableCell>
                         <TableCell className="text-right font-medium">
-                            {formatCurrency(ref.outstanding_amount)}
+                            {formatCurrency(ref.outstanding_amount, ref.currency ?? currency)}{/* //// Neoffice — its currency */}
                         </TableCell>
                     </TableRow>
                 ))}
@@ -1267,7 +1270,7 @@ const FetchInvoicesModal = ({ onClose }: { onClose: () => void }) => {
             <div className="flex gap-2">
                 {/* //// Neoffice — wrapped in _() (1f2847e); upstream ships the bare English labels. */}
                 <span className="text-muted-foreground">{_("Invoices")}: <span className="text-foreground font-mono font-medium">{selectedInvoices.length}</span></span> /
-                <span className="text-muted-foreground">{_("Total")}: <span className="text-foreground font-mono font-medium">{formatCurrency(selectedInvoices.reduce((acc, invoice) => acc + invoice.outstanding_amount, 0))}</span></span>
+                <span className="text-muted-foreground">{_("Total")}: <span className="text-foreground font-mono font-medium">{formatCurrency(selectedInvoices.reduce((acc, invoice) => acc + invoice.outstanding_amount, 0), selectedInvoices[0]?.currency ?? currency)}</span></span>
             </div>
             {/* //// Neoffice — see the block marker above: footer made static so it sits inside the sticky bar instead of fixing to the viewport (c635ba9). */}
             <DialogFooter className="static m-0 border-0 bg-transparent p-0">
