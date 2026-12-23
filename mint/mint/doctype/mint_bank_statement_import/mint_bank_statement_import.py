@@ -653,7 +653,8 @@ def parse_xml_content(docname: str):  # //// Neoffice — `str`: a JSON body can
 
 	# //// Neoffice — an import refused before (_fail_with_context) and read this time no longer says « Error ».
 	if doc.status == "Error":
-		doc.status, doc.error = "Not Started", None
+		doc.status = "Not Started"
+		doc.error = None
 
 	# Clear existing transactions and populate with parsed data
 	doc.transactions = []
