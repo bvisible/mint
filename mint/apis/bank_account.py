@@ -11,7 +11,11 @@ from erpnext.accounts.doctype.bank_account import bank_account as erpnext_bank_a
 
 @frappe.whitelist(methods=["GET"])
 @frappe.read_only()
-def get_list(company: str, show_disabled: bool = False):  # permission-check: ok ERPNext's list reads with the rights of the person
+def get_list(company: str, show_disabled: bool = False):
+    # //// Neoffice — the accounts of the bank screen are for who may read a bank account. ERPNext's list lets through whoever
+    # //// may only « select » one in a field (a seller, a buyer), who then read the company's accounts on /banking.
+    frappe.has_permission("Bank Account", ptype="read", throw=True)
+
     bank_accounts = erpnext_bank_account.get_list(company, show_disabled)
 
     # //// Neoffice — added (01.10): what names the account's bank for its logo (logos.ts, findBankLogo), whatever the Bank

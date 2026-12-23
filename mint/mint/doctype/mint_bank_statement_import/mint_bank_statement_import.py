@@ -5,6 +5,8 @@
 # //// bank re-sends the same statement, and without the hash every re-upload created the whole
 # //// batch of Bank Transactions a second time. Upstream imports no hashlib.
 import hashlib
+# //// Neoffice — re: the closing tag of a statement file, and an IBAN without its spaces (_is_cut, _bare_iban below).
+import re
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -571,7 +573,7 @@ def _fail_with_context(doc, title: str, message: str):
 # //// Neoffice — POST only (it fills the transactions table), as ERPNext v16 and v15-hotfix do for what writes.
 # //// The desk form calls it with frappe.call (POST) and erpnextswiss imports it as a plain function.
 @frappe.whitelist(methods=["POST"])
-def parse_xml_content(docname):
+def parse_xml_content(docname: str):  # //// Neoffice — `str`: a JSON body cannot make it a filter
 	"""Parse CAMT XML file and populate transactions child table."""
 	from erpnextswiss.erpnextswiss.page.bank_wizard.bank_wizard import (
 		read_camt053_meta,
@@ -603,6 +605,18 @@ def parse_xml_content(docname):
 		content_hash = hashlib.md5(file_content.encode("utf-8")).hexdigest()
 		xml_string = file_content
 
+	# //// Neoffice — a file cut on its way (a download that stopped) was read up to the cut, without a word: the lines
+	# //// after it were missing from the bank and the import said « Completed ».
+	if _is_cut(xml_string):
+		_fail_with_context(
+			doc,
+			_("Incomplete file"),
+			_("The end of this file is missing. Download it again from your e-banking, then import it whole."),
+		)
+
+	# //// Neoffice — a statement of another bank account was only signalled, and its lines went to the account chosen.
+	_refuse_the_statement_of_another_account(doc, xml_string)
+
 	# Parse meta information
 	meta = read_camt053_meta(xml_string)
 
@@ -612,15 +626,8 @@ def parse_xml_content(docname):
 	if iban and iban != "n/a":
 		detected_bank_account = _find_bank_account_by_iban(iban)
 
-	# If bank_account is set, validate IBAN match
-	if doc.bank_account and detected_bank_account and doc.bank_account != detected_bank_account:
-		frappe.msgprint(
-			_("IBAN in XML ({0}) points to {1}, but {2} is selected. Using selected account.").format(
-				iban, detected_bank_account, doc.bank_account
-			),
-			indicator="orange",
-		)
-	elif not doc.bank_account and detected_bank_account:
+	# //// Neoffice — the message « Using selected account » left: the statement of another account is refused above.
+	if not doc.bank_account and detected_bank_account:
 		doc.bank_account = detected_bank_account
 
 	if not doc.bank_account:
@@ -644,6 +651,10 @@ def parse_xml_content(docname):
 	doc.opening_balance = meta.get("opening_balance", 0)
 	doc.closing_balance = meta.get("closing_balance", 0)
 
+	# //// Neoffice — an import refused before (_fail_with_context) and read this time no longer says « Error ».
+	if doc.status == "Error":
+		doc.status, doc.error = "Not Started", None
+
 	# Clear existing transactions and populate with parsed data
 	doc.transactions = []
 	stats = {"total": 0, "to_process": 0, "duplicates": 0}
@@ -651,10 +662,16 @@ def parse_xml_content(docname):
 	# //// because a batch-booked payment order repeats one bank reference on every line
 	# //// (5f69a55 "fix(bank import): keep every line of a batch-booked payment order")
 	occurrences = {}
+	left_aside = 0  # //// Neoffice — lines of 0.00, see below
 
 	for txn in transactions:
 		is_debit = txn.get("credit_debit") == "DBIT"
 		amount = float(txn.get("amount", 0))
+		# //// Neoffice — a line of 0.00 (the closing of an account, a notice) moves no money, and before_submit refuses an
+		# //// import that holds one: the whole statement stayed a draft. It is left aside, and the person is told.
+		if not amount:
+			left_aside += 1
+			continue
 		reference = txn.get("unique_reference", "")
 		stats["total"] += 1
 
@@ -692,7 +709,7 @@ def parse_xml_content(docname):
 			"description": _build_description(txn),
 			"reference": reference,
 			"unique_reference": reference,
-			"party_name": txn.get("party_name", ""),
+			"party_name": _plain_text(txn.get("party_name")),  # //// Neoffice — see _plain_text
 			"party_iban": txn.get("party_iban", ""),
 			"credit_debit": txn.get("credit_debit", ""),
 			"status": status,
@@ -702,8 +719,15 @@ def parse_xml_content(docname):
 			"matched_amount": matched_amount,
 			# //// Neoffice — the structured reference (QR / creditor reference) the reader matched the invoice on: the
 			# //// payment gap decider validates a partial payment by itself only when it equals the invoice's own.
-			"remittance_reference": str(txn.get("transaction_reference") or "")[:140],
+			"remittance_reference": _plain_text(txn.get("transaction_reference"))[:140],
 		})
+
+	# //// Neoffice — see the lines of 0.00 above
+	if left_aside:
+		frappe.msgprint(
+			_("Lines of 0.00 left aside: {0}. No money moved, there is nothing to reconcile.").format(left_aside),
+			indicator="blue",
+		)
 
 	# Auto-submit when there are no new transactions to process
 	if stats["to_process"] == 0:
@@ -948,6 +972,78 @@ def _read_file_content(file_url):
 	return file_doc.get_content()
 
 
+# //// Neoffice ▼▼▼ — what is refused or cleaned in a statement file before its lines are read (23.12, the same files as the
+# //// ones played on ERPNext's bank screen in version 16): cut on its way, of another bank account, text that looks like HTML.
+def _is_cut(xml_string: str) -> bool:
+	"""True when the first element of the file is never closed: the file stops before its end.
+
+	The reader (BeautifulSoup) closes by itself whatever is open, so nothing downstream can tell. Only the end is looked at:
+	a stray character that the reader copes with is no reason to refuse a statement."""
+	root = re.search(r"<([A-Za-z_][\w.:-]*)", xml_string or "")
+	return bool(root) and not re.search(rf"</{re.escape(root.group(1))}\s*>", xml_string)
+
+
+def _bare_iban(iban: str | None) -> str:
+	return re.sub(r"[^0-9A-Za-z]", "", iban or "").upper()
+
+
+def _is_qr_iban(iban: str) -> bool:
+	"""A QR-IBAN (CH or LI, IID from 30000 to 31999) is printed on the invoices; the statement names the account's IBAN."""
+	return iban[:2] in ("CH", "LI") and iban[4:9].isdigit() and 30000 <= int(iban[4:9]) <= 31999
+
+
+def _ibans_of_the_file(xml_string: str) -> set:
+	"""The IBANs of the accounts the file is about: the <Acct> of each statement, never the IBAN of a counterparty (a bank may
+	name its account by a number, and then the first IBAN of the file is the one of whoever was paid)."""
+	from bs4 import BeautifulSoup
+
+	ibans = set()
+	for statement in BeautifulSoup(xml_string, "lxml-xml").find_all(["Stmt", "Rpt", "Ntfctn"]):
+		account = statement.find("Acct", recursive=False)
+		iban = account and account.find("IBAN")
+		if iban:
+			ibans.add(_bare_iban(iban.get_text()))
+	return ibans - {""}
+
+
+def _refuse_the_statement_of_another_account(doc, xml_string: str):
+	"""Refuse a file whose account is not the bank account the person chose.
+
+	Nothing is refused without a proof: an account without an IBAN, or with its QR-IBAN only, takes the file, unless the file
+	is the one of another bank account of the company. Without a chosen account (EBICS), the file chooses it (below)."""
+	in_the_file = _ibans_of_the_file(xml_string) if doc.bank_account else set()
+	if not in_the_file:
+		return
+	account, iban = frappe.db.get_value("Bank Account", doc.bank_account, ["account", "iban"]) or (None, None)
+	own = {_bare_iban(iban), _bare_iban(frappe.db.get_value("Account", account, "iban") if account else "")} - {""}
+	if own & in_the_file:
+		return
+
+	stated = sorted(in_the_file)[0]
+	other = next((name for name in map(_find_bank_account_by_iban, sorted(in_the_file)) if name), None)
+	if other and other != doc.bank_account:
+		if not frappe.has_permission("Bank Account", "read", doc=other):
+			other = _("another bank account")
+		message = _("This file is the statement of {0} ({1}), not of {2}. Change the bank account, or import the right file.").format(
+			other, stated, doc.bank_account
+		)
+	else:
+		known = sorted(iban for iban in own if not _is_qr_iban(iban))
+		if not known:
+			return
+		message = _(
+			"This file is the statement of the account {0}, while {1} has the IBAN {2}. Import the right file, or correct the IBAN of the bank account."
+		).format(stated, doc.bank_account, known[0])
+	_fail_with_context(doc, _("Statement of another bank account"), message)
+
+
+def _plain_text(text) -> str:
+	"""A text of the bank, kept as text. With a « < » in it Frappe takes a field for HTML and cleans it at every save: « & »
+	was then shown « &amp; » on the import and « &amp;amp; » on the bank transaction, and a long text no longer fitted its field."""
+	return str(text or "").replace("<", "‹").replace(">", "›")
+# //// Neoffice ▲▲▲
+
+
 def _find_bank_account_by_iban(iban):
 	"""Find a Bank Account by IBAN."""
 	clean_iban = iban.replace(" ", "")
@@ -992,4 +1088,4 @@ def _build_description(txn):
 
 	# //// Neoffice — end of the added block above (d458754): CAMT AddtlNtryInf gives a far richer
 	# //// description than the bare reference. Upstream's file ended at transaction.imported = 1.
-	return "\n".join(lines)
+	return _plain_text("\n".join(lines))

@@ -58,8 +58,13 @@ frappe.ui.form.on("Mint Bank Statement Import", {
         if (frm.doc.docstatus === 0 && frm.doc.file && !frm.is_new()) {
             // XML
             if (frm.doc.file_type === "XML") {
-                if (frm.doc.transactions && frm.doc.transactions.length > 0) {
-                    frm.add_custom_button(__("Reprocess File"), () => start_xml_parsing(frm));
+                //// Neoffice — also for a file that was refused (another bank account, a file cut): the person corrects the
+                //// account or the file on this form, and what they changed is saved before the file is read again.
+                if (frm.doc.transactions?.length > 0 || frm.doc.status === "Error") {
+                    frm.add_custom_button(__("Reprocess File"), async () => {
+                        if (frm.is_dirty()) await frm.save();
+                        start_xml_parsing(frm);
+                    });
                 }
             }
             // PDF
