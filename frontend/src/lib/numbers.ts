@@ -31,6 +31,26 @@ export const formatCurrency = (value?: number, currency: string = '', decimals: 
     }
 }
 
+//// Neoffice — added function (no upstream equivalent). « 1500,5 » typed in an amount field was read 15005: where the point is
+//// the decimal sign, the field throws a comma away as a character it does not know, and says nothing. Who writes in French
+//// types the comma. To give to the `transformRawValue` of every amount field. Same function in the bank screen of ERPNext 16
+//// (banking/src/lib/numbers.ts): a change here is made there too.
+export const readDecimalComma = (groupSeparator: string, decimalSeparator: string) => (raw: string) => {
+    // where the comma already has a meaning (1,500.50 or 1.500,50), the field reads it right
+    if (decimalSeparator !== "." || groupSeparator.trim() === ",") return raw
+
+    const start = raw.search(/[\d,]/)
+    const amount = start === -1 ? "" : raw.slice(start)
+    if (!amount.includes(",")) return raw
+
+    const currency = raw.slice(0, start)
+    // pasted « 1.500,50 »: the points hold the thousands
+    if (/^\d{1,3}(\.\d{3})+,\d*$/.test(amount)) return currency + amount.replace(/\./g, "").replace(",", ".")
+    // pasted « 1,500 », « 1,500,000 » or « 1,500.50 »: the commas hold the thousands, and the field drops them
+    if (amount.includes(".") || amount.indexOf(",") !== amount.lastIndexOf(",") || /^\d{1,3},\d{3}$/.test(amount)) return raw
+    return currency + amount.replace(",", ".")
+}
+
 const replace_all = (str: string, search: string, replace: string) => {
     return str.split(search).join(replace);
 };

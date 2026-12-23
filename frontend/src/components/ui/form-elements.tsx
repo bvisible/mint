@@ -16,7 +16,7 @@ import PartyTypeDropdown, { PartyTypeDropdownProps } from "../common/PartyTypeDr
 import CurrencyInput from "react-currency-input-field"
 import { getSystemDefault } from "@/lib/frappe"
 import { getCurrencySymbol } from "@/lib/currency"
-import { getCurrencyFormatInfo } from "@/lib/numbers"
+import { getCurrencyFormatInfo, readDecimalComma } from "@/lib/numbers" //// Neoffice — readDecimalComma: « 1500,5 » is 1500.50
 import LinkFieldCombobox, { LinkFieldComboboxProps } from "../common/LinkFieldCombobox"
 import { Select, SelectContent, SelectTrigger, SelectValue } from "./select"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "./input-group"
@@ -322,6 +322,7 @@ export const CurrencyFormField = ({ name, rules, label, isRequired, formDescript
             value={field.value}
             maxLength={12}
             decimalScale={2}
+            transformRawValue={readDecimalComma(groupSeparator, decimalSeparator)} //// Neoffice — see readDecimalComma
             prefix={currencySymbol + " "}
             onValueChange={(v, _n, values) => {
                 // If the input ends with a decimal or a decimal with trailing zeroes, store the string since we need the user to be able to type the decimals.

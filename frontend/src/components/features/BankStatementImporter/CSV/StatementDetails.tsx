@@ -188,7 +188,7 @@ const StatementDetails = ({ data, bank, onBack }: Props) => {
                         </TableRow>
                         <TableRow>
                             <TableHead className='bg-muted/70'>{_("Closing Balance as of {}", [formatDate(data.statement_end_date, "Do MMMM YYYY")])}</TableHead>
-                            <TableCell className='font-mono'>{formatCurrency(flt(data.closing_balance, 2))}</TableCell>
+                            <TableCell className='font-mono'>{/* //// Neoffice — the currency of the statement, as its lines below */}{formatCurrency(flt(data.closing_balance, 2), data.currency)}</TableCell>
                         </TableRow>
                         <TableRow>
                             <TableHead className='bg-muted/70'>

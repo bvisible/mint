@@ -21,7 +21,7 @@ import { getCurrencySymbol } from "@/lib/currency"
 import { Virtuoso } from 'react-virtuoso'
 import { formatDate } from "@/lib/date"
 import { Badge } from "@/components/ui/badge"
-import { formatCurrency, getCurrencyFormatInfo } from "@/lib/numbers"
+import { formatCurrency, getCurrencyFormatInfo, readDecimalComma } from "@/lib/numbers" //// Neoffice — readDecimalComma: « 1500,5 » is 1500.50
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip"
 import { Skeleton } from "@/components/ui/skeleton"
 import { slug } from "@/lib/frappe"
@@ -228,12 +228,14 @@ const UnreconciledTransactions = () => {
                 <CurrencyInput
                     groupSeparator={groupSeparator}
                     decimalSeparator={decimalSeparator}
-                    placeholder={`${currencySymbol}0${decimalSeparator}00`}
+                    //// Neoffice — a space after the currency (here and in the prefix), as in the other amount fields: « CHF1'500 » read badly
+                    placeholder={`${currencySymbol} 0${decimalSeparator}00`}
                     decimalsLimit={2}
                     value={amountFilter.stringValue}
                     maxLength={12}
                     decimalScale={2}
-                    prefix={currencySymbol}
+                    transformRawValue={readDecimalComma(groupSeparator, decimalSeparator)} //// Neoffice — see readDecimalComma
+                    prefix={currencySymbol + " "}
                     onValueChange={(v, _n, values) => {
                         // If the input ends with a decimal or a decimal with trailing zeroes, store the string since we need the user to be able to type the decimals.
                         // When the user eventually types the decimals or blurs out, the value is formatted anyway.

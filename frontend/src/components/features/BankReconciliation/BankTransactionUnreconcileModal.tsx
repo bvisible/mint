@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import ErrorBanner from "@/components/ui/error-banner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatCurrency } from "@/lib/numbers"
+import { getCompanyCurrency } from "@/lib/company" //// Neoffice — see the amount of a voucher below
 import { Badge } from "@/components/ui/badge"
 import { slug } from "@/lib/frappe"
 import SelectedTransactionDetails from "./SelectedTransactionDetails"
@@ -96,7 +97,7 @@ const BankTransactionUnreconcileModalContent = () => {
                                     {`${_(voucher.payment_document)}: ${voucher.payment_entry}`}
                                 </a>
                             </TableCell>
-                            <TableCell>{formatCurrency(voucher.allocated_amount)}</TableCell>
+                            <TableCell>{/* //// Neoffice — the currency of the line: upstream wrote the amount in the currency of the site */}{formatCurrency(voucher.allocated_amount, transaction.currency || getCompanyCurrency(transaction.company ?? ''))}</TableCell>
                             <TableCell>{voucher.reconciliation_type === 'Voucher Created' ?
                                 <Badge className="bg-green-600 text-white rounded-sm">{_(voucher.reconciliation_type)}</Badge> :
                                 <Badge className="rounded-sm">{_(voucher.reconciliation_type ?? "Matched")}</Badge>}</TableCell>

@@ -76,7 +76,7 @@ export const bankRecDraftCompletionAtom = atom<string | null>(null)
 export const bankRecSearchText = atom<string>('')
 export const bankRecAmountFilter = atom<{ value: number, stringValue?: string | number }>({
     value: 0,
-    stringValue: '0.00'
+    stringValue: '' //// Neoffice — not '0.00': written in the field, it swallowed the first figure typed
 })
 export const bankRecTransactionTypeFilter = atom<string>('All')
 

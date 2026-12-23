@@ -8,7 +8,7 @@
     "build": "NODE_OPTIONS=--max-old-space-size=4096 vite build --base=/assets/mint/mint/ && yarn copy-html-entry",
     "build:force": "NODE_OPTIONS=--max-old-space-size=4096 vite build --base=/assets/mint/mint/ && yarn copy-html-entry",
     "lint": "eslint .",
-    "test": "node --test tests/amount_formula.test.mjs",
+    "test": "node --test tests/amount_formula.test.mjs tests/amount_fields.test.mjs",
     "preview": "vite preview",
     "copy-html-entry": "cp ../mint/public/mint/index.html ../mint/www/mint.html"
   },
