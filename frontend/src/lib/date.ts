@@ -28,7 +28,7 @@ const FRAPPE_DATE_FORMAT = "YYYY-MM-DD"
 //// Neoffice — added helper (no upstream equivalent): the user's language as boot sends it ("fr", "de",
 //// "pt-BR"…). dayjs ignores a locale it has not registered and keeps English, so an unknown language is
 //// harmless.
-const getUserLanguage = (): string => window?.frappe?.boot?.lang || 'en'
+export const getUserLanguage = (): string => window?.frappe?.boot?.lang || 'en'
 
 export const getUserDateFormat = () => {
 
