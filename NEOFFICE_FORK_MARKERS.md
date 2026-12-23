@@ -100,7 +100,9 @@ build**: the client VMs do not have the RAM to run vite, so `bench` must not reb
 install. `FORCE_REBUILD=1` or the added `build:force` target does the real build.
 
 #### `frontend/package.json`
-Ours, four changes:
+Ours, five changes:
+- the added `test` script runs `tests/amount_formula.test.mjs` (Node's own test runner, no dependency) before each build:
+  what the screen computes from the amounts of a bank rule, on the list the server is tested on;
 - `build` and the added `build:force` prepend `NODE_OPTIONS=--max-old-space-size=4096` — vite
   runs out of heap on this project with Node's default limit;
 - dependency `@neoffice/frappe-sidebar-react` pinned to a git SHA — the shared NeoCockpit shell
@@ -109,6 +111,10 @@ Ours, four changes:
 - dependency `@neoffice/nora-learn-react` pinned to a git SHA — the in-app tutorial overlay;
 - `react-router` / `react-router-dom` — required by `App.tsx`; upstream relies on the
   transitive copy.
+
+#### `mint/apis/amount_formula_cases.json`
+Added file, all ours: the amounts of a bank rule that are calculations, with what they give, and the texts that are not. The server
+(`mint/apis/test_bank_rules.py`) and the screen (`frontend/tests/amount_formula.test.mjs`) are tested on this one list.
 
 #### `frontend/.env.production`
 Upstream's (`VITE_BASE_NAME='mint'`), taken from `v1.5.4` at the merge of 13.11.2026: no divergence left.
