@@ -143,6 +143,22 @@ class MintBankStatementImport(Document):
 			})
 
 	def before_submit(self):
+		# //// Neoffice — an XML file that was refused (_fail_with_context: another bank account, a file cut) is not
+		# //// validated: it has no line, or those of the file before, and on_submit said « Completed » of it.
+		if self.file_type == "XML" and self.status == "Error":
+			frappe.throw(
+				"<br><br>".join(
+					filter(
+						None,
+						(
+							frappe.utils.escape_html(self.error or ""),
+							_('Correct the bank account or the file, then click on "{0}".').format(_("Reprocess File")),
+						),
+					)
+				),
+				title=_("Cannot read file"),
+			)
+
 		# Validate all rows have an amount and a type
 		for transaction in self.transactions:
 			if not transaction.get("amount") or not transaction.get("type"):
