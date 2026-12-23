@@ -44,6 +44,8 @@ POST_ONLY = (
 	bank_reconciliation.create_bulk_bank_entry_and_reconcile,
 	bank_reconciliation.create_bank_entry_and_reconcile,
 	bank_reconciliation.complete_draft_je_and_reconcile,
+	bank_reconciliation.create_payment_entry_and_reconcile,
+	bank_reconciliation.create_bulk_payment_entry_and_reconcile,
 	nora_ocr.start_ocr_processing,
 	nora_ocr.check_ocr_processing_status,
 	nora_ocr.create_import_from_document_scan,

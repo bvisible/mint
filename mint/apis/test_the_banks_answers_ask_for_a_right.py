@@ -240,7 +240,6 @@ class TestTheScanOfAStatementAsksForARight(FrappeTestCase):
 		self.assertEqual(tuple(methods), ("POST",))
 
 
-@unittest.skipUnless(hasattr(br, "get_party_details"), "on Frappe 16 the screen asks ERPNext's own method, which asks for the right")
 class TestAPartyIsToldToWhoeverMayPayIt(FrappeTestCase):
 	"""A company with no default account for the party: no account is found, so nothing further down refuses the caller.
 

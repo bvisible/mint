@@ -4,7 +4,9 @@
 # ////
 # //// On Frappe 16 our screens live in the banking module of ERPNext and call these methods by name. Three answers were made
 # //// for it: the list of the accounts, with what finds a bank's logo; the closing balance, typed there in ERPNext's own
-# //// document; the entry that a bank line was booked as, whose rows the history of the screen shows. The accountant plays the act; Administrator only lays the scenery.
+# //// document; the entry that a bank line was booked as, whose rows the history of the screen shows. A fourth stands in front of
+# //// ERPNext's own: the payment of an employee, whose file our access rules keep from the accountant who pays them.
+# //// The accountant plays the act; Administrator only lays the scenery.
 
 import unittest
 import unittest.mock
@@ -153,3 +155,117 @@ class TestTheBankScreenOfErpnext(FrappeTestCase):
 		charge = {"account": self.expense, "amount": 10.81, "description": "", "cost_center": None}
 		with as_role("portal_customer"):
 			self.assertRaises(frappe.PermissionError, br.calculate_deductions_with_vat, [charge], company=self.company)
+
+	# -- an employee is paid from a bank line ----------------------------------------------------------------------
+
+	def _employee(self):
+		employee = frappe.get_doc(
+			{
+				"doctype": "Employee",
+				"first_name": "ZZ-MINT Somebody",
+				"company": self.company,
+				"status": "Active",
+				"gender": frappe.get_all("Gender", pluck="name", limit=1)[0],
+				"date_of_birth": "1990-01-01",
+				"date_of_joining": "2020-01-01",
+			}
+		)
+		employee.flags.ignore_mandatory = True
+		return employee.insert(ignore_permissions=True).name
+
+	def _line_of(self, withdrawal):
+		line = frappe.get_doc(
+			{
+				"doctype": "Bank Transaction",
+				"date": nowdate(),
+				"bank_account": self.bank_account,
+				"currency": frappe.get_cached_value("Company", self.company, "default_currency"),
+				"withdrawal": withdrawal,
+				"description": "ZZ-MINT-EMPLOYEE",
+				"reference_number": f"ZZ-{frappe.generate_hash(length=8)}",
+			}
+		).insert(ignore_permissions=True)
+		line.submit()
+		return line
+
+	def _payment_of(self, line, employee, account):
+		"""What the window of a payment sends."""
+		return {
+			"payment_type": "Pay",
+			"bank_account": self.bank_account,
+			"company": self.company,
+			"party_type": "Employee",
+			"party": employee,
+			"paid_from": self.gl,
+			"paid_to": account,
+			"paid_amount": line.unallocated_amount,
+			"received_amount": line.unallocated_amount,
+			"reference_date": nowdate(),
+			"posting_date": nowdate(),
+			"reference_no": line.reference_number,
+		}
+
+	def test_the_accountant_pays_an_employee_whose_file_is_kept_from_her(self):
+		"""ERPNext asks for the file of the employee, to say the account and again to book: the window stayed closed to her."""
+		employee = self._employee()
+		lines = [self._line_of(amount) for amount in (42.5, 10, 11)]
+		with as_role("accountant"):
+			self.assertFalse(frappe.has_permission("Employee", "read", doc=employee))
+			said = br.get_party_details(self.company, "Employee", employee)
+			account = said["party_account"]
+			self.assertIn("ZZ-MINT", said["party_name"])
+			booked = [br.create_payment_entry_and_reconcile(lines[0].name, self._payment_of(lines[0], employee, account))]
+			booked += br.create_bulk_payment_entry_and_reconcile(
+				[lines[1].name, lines[2].name], "Employee", employee, account
+			)
+		for line, said, amount in zip(lines, booked, (42.5, 10, 11), strict=True):
+			payment = said["payment_entry"]
+			self.assertEqual((payment.docstatus, payment.party_type, payment.party), (1, "Employee", employee))
+			owed = frappe.get_all(
+				"GL Entry", filters={"voucher_no": payment.name, "account": account, "party": employee}, pluck="debit_in_account_currency"
+			)
+			self.assertEqual([flt(row, 2) for row in owed], [amount])
+			self.assertEqual(
+				frappe.db.get_value("Bank Transaction", line.name, ["status", "unallocated_amount"]), ("Reconciled", 0)
+			)
+
+	def test_a_customer_of_the_portal_pays_nobody(self):
+		employee, line = self._employee(), self._line_of(12)
+		account = frappe.db.get_value("Company", self.company, "default_payable_account")
+		with as_role("portal_customer"):
+			self.assertRaises(
+				frappe.PermissionError,
+				br.create_payment_entry_and_reconcile,
+				line.name,
+				self._payment_of(line, employee, account),
+			)
+			self.assertRaises(
+				frappe.PermissionError,
+				br.create_bulk_payment_entry_and_reconcile,
+				[line.name],
+				"Employee",
+				employee,
+				account,
+			)
+		self.assertEqual(frappe.db.get_value("Bank Transaction", line.name, "unallocated_amount"), 12)
+
+	def test_a_document_that_is_no_party_is_not_read(self):
+		with as_role("accountant"):
+			self.assertRaises(frappe.ValidationError, br.get_party_details, self.company, "User", "Administrator")
+
+	def test_a_supplier_is_paid_by_erpnext(self):
+		"""Only an employee is ours to book: the refusals of ERPNext stay for every other party."""
+		supplier = frappe.get_all("Supplier", filters={"disabled": 0}, pluck="name", limit=1)
+		if not supplier:
+			self.skipTest("no supplier on this site")
+		line = self._line_of(13)
+		with as_role("accountant"):
+			account = br.get_party_details(self.company, "Supplier", supplier[0])["party_account"]
+			payment = {**self._payment_of(line, supplier[0], account), "party_type": "Supplier"}
+			with unittest.mock.patch.object(
+				br.erpnext_tool, "create_payment_entry_and_reconcile", wraps=br.erpnext_tool.create_payment_entry_and_reconcile
+			) as upstream:
+				said = br.create_payment_entry_and_reconcile(line.name, payment)
+		upstream.assert_called_once()
+		self.assertEqual((said["payment_entry"].docstatus, said["payment_entry"].party), (1, supplier[0]))
+		self.assertEqual(frappe.db.get_value("Bank Transaction", line.name, "status"), "Reconciled")

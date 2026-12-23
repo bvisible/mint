@@ -14,9 +14,12 @@ import datetime
 # //// screen calls ERPNext's methods, and so do we. A change made to one of them on version-15 has nothing to change here.
 # //// One rule is asked before ERPNext's own matching: what becomes of the difference when a payment says more than the bank line
 # //// (reconcile_vouchers below, voucher_difference.py). ERPNext allocates the smaller of the two sums without a question.
+from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool as erpnext_tool
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
     reconcile_vouchers as match_vouchers,
 )
+# //// Neoffice — for the payment of an employee (see get_party_details)
+from erpnext.accounts.party import get_party_account, validate_party_company
 from erpnext import get_default_cost_center
 # //// Neoffice — added (10998d9). vat_utils.py is a file we added: Swiss VAT is extracted
 # //// from the TTC amount the SPA posts and split into a base line plus a tax line before the
@@ -472,6 +475,86 @@ def calculate_deductions_with_vat(
         "total_deductions": total_deductions,
         "has_vat": has_vat
     }
+
+
+# //// Neoffice — the party of a payment and its account, and the payment itself, for the bank screen of ERPNext. ERPNext 16 asks for
+# //// the right on the party (frappe/erpnext#59360), and our access rules keep the file of an employee from an accountant, who
+# //// still pays that employee: the window of a payment filled by a rule could not be booked. What is asked here is the right to
+# //// make a payment, as on version-15. Any other party stays with ERPNext and its own refusals.
+@frappe.whitelist(methods=["GET"])
+def get_party_details(company: str, party_type: str, party: str | int):
+    """The name of the party and the account its payment goes to."""
+    frappe.has_permission("Payment Entry", "create", throw=True)
+
+    if not frappe.db.exists("Party Type", party_type) or not frappe.db.exists(party_type, party):
+        frappe.throw(_("{0} {1} does not exist").format(_(party_type), party))
+    validate_party_company(party_type, party, company)
+
+    return {
+        "party_account": get_party_account(party_type, party, company),
+        "party_name": frappe.db.get_value(party_type, party, frappe.get_meta(party_type).get_title_field()),
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def create_payment_entry_and_reconcile(bank_transaction_name: str | int, payment_entry_doc: dict):
+    """Make the payment of a bank line and match them."""
+    if payment_entry_doc.get("party_type") != "Employee":
+        return erpnext_tool.create_payment_entry_and_reconcile(bank_transaction_name, payment_entry_doc)
+
+    frappe.has_permission("Bank Transaction", "write", doc=str(bank_transaction_name), throw=True)
+    payment = frappe.get_doc({**payment_entry_doc, "doctype": "Payment Entry"})
+    erpnext_tool.set_multi_currency_amounts(payment)
+    payment.insert()
+    payment.submit()
+    made = {"payment_doctype": "Payment Entry", "payment_name": payment.name, "amount": payment.paid_amount}
+    return {
+        "transaction": match_vouchers(bank_transaction_name, json.dumps([made]), is_new_voucher=True),
+        "payment_entry": payment,
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def create_bulk_payment_entry_and_reconcile(
+    bank_transaction_names: list[str | int],
+    party_type: str,
+    party: str | int,
+    account: str,
+    mode_of_payment: str | None = None,
+):
+    """The same party paid on several bank lines: one payment for each."""
+    if party_type != "Employee":
+        return erpnext_tool.create_bulk_payment_entry_and_reconcile(
+            bank_transaction_names, party_type, party, account, mode_of_payment
+        )
+
+    booked = []
+    for name in bank_transaction_names:
+        line = frappe.get_doc("Bank Transaction", str(name))
+        line.check_permission("write")
+        bank = frappe.get_cached_value("Bank Account", line.bank_account, "account")
+        paid = flt(line.withdrawal) > 0
+        booked.append(
+            create_payment_entry_and_reconcile(
+                line.name,
+                {
+                    "payment_type": "Pay" if paid else "Receive",
+                    "bank_account": line.bank_account,
+                    "company": line.company,
+                    "mode_of_payment": mode_of_payment,
+                    "party_type": party_type,
+                    "party": party,
+                    "paid_from": bank if paid else account,
+                    "paid_to": account if paid else bank,
+                    "paid_amount": line.unallocated_amount,
+                    "received_amount": line.unallocated_amount,
+                    "reference_date": line.date,
+                    "posting_date": line.date,
+                    "reference_no": (line.reference_number or line.description or "")[:140],
+                },
+            )
+        )
+    return booked
 
 
 # //// Neoffice — added: everything from here to the end of the file is ours (88a7d8b, 9bfe719, a401621, 23db5d9). ERPNext's
