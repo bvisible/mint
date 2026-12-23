@@ -337,6 +337,9 @@ class MintBankStatementImport(Document):
 								if abs(amount - sinv.outstanding_amount) <= 0.01 and not _payment_entry_exists_for(reference, amount, "Sales Invoice", invoice_name):
 									pe = frappe.get_doc({
 										"doctype": "Payment Entry",
+										# //// Neoffice — the company of the bank account: without it the entry takes the default company of
+										# //// the site, and an exact payment of another company is refused (left « Imported », in an Error Log)
+										"company": company,
 										"payment_type": "Receive",
 										"party_type": "Customer",
 										"party": sinv.customer,
@@ -381,6 +384,7 @@ class MintBankStatementImport(Document):
 								if pinv.outstanding_amount > 0 and abs(amount - pinv.outstanding_amount) <= 0.01 and not _payment_entry_exists_for(reference, amount, "Purchase Invoice", invoice_name):
 									pe = frappe.get_doc({
 										"doctype": "Payment Entry",
+										"company": company,  # //// Neoffice — see the customer branch above
 										"payment_type": "Pay",
 										"party_type": "Supplier",
 										"party": pinv.supplier,

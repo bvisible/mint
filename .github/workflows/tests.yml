@@ -26,7 +26,8 @@ jobs:
     uses: bvisible/neoffice-ci/.github/workflows/frappe-app-ci.yml@main
     with:
       app: mint
-      install_apps: erpnext,payments,neoffice_theme
+      # the bank writes on what these apps hold: the company card (wizard), the Swiss references and the VAT (erpnextswiss)
+      install_apps: "erpnext,payments,hrms,neoffice_wizard,neoffice_theme,erpnextswiss"
       skip_build: true   # SPA commit-the-build: assets committed, never built on instances
       test_args: ${{ inputs.test_args || '' }}
     # inherit: CI_REPORT_SECRET + FLEET_READ_TOKEN (neoffice_theme is private)

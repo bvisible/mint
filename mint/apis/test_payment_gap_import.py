@@ -8,6 +8,7 @@
 
 import unittest
 import uuid
+from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -110,6 +111,28 @@ class TestPaymentGapImport(GapImportCase):
 		self.assertEqual(line.status, "Paid")
 		self.assertFalse(line.difference_kind)
 		self.assertEqual(self._owed("Sales Invoice", self.sales), 0)
+
+	def test_an_exact_line_is_paid_in_the_company_of_its_bank_account(self):
+		# the entry named no company and took the default one: on a site whose default is another company it was refused,
+		# and the line stayed « Imported » with a row in the Error Log
+		other = frappe.db.get_value("Company", {"name": ["!=", COMPANY]}, "name", order_by="creation")
+		self.assertTrue(other, "needs a second company on the site")
+		read_defaults = frappe.defaults.get_defaults
+
+		def another_company_by_default(user=None):
+			return frappe._dict(read_defaults(user), company=other)
+
+		for doctype, invoice in (("Sales Invoice", self.sales), ("Purchase Invoice", self.purchase)):
+			with self.subTest(doctype), patch.object(frappe.defaults, "get_defaults", another_company_by_default):
+				statement = self._import(self._line(doctype, invoice, self._owed(doctype, invoice)))
+				line = statement.transactions[0]
+				self.assertEqual(line.status, "Paid")
+				self.assertEqual(self._owed(doctype, invoice), 0)
+				linked = frappe.get_all(
+					"Bank Transaction Payments", filters={"parent": line.bank_transaction}, pluck="payment_entry"
+				)
+				self.assertEqual(len(linked), 1)
+				self.assertEqual(frappe.db.get_value("Payment Entry", linked[0], "company"), COMPANY)
 
 	def test_a_rounding_passes_by_itself_once_the_company_switched_it_on(self):
 		self._settings(payment_gap_automatic=1)

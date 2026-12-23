@@ -172,6 +172,9 @@ scheduler_events = {
 # -------
 
 # before_tests = "mint.install.before_tests"
+# //// Neoffice — added: eleven test classes play on real invoices and bank lines, and a new site has none (the CI ran
+# //// green without them). The scene writes nothing on a site that has its company already.
+before_tests = "mint.bank_test_scene.make"
 
 # Overriding Methods
 # ------------------------------
