@@ -418,6 +418,8 @@ def create_bank_entry_and_reconcile(bank_transaction_name: str | int,
         # //// calculate_deductions_with_vat (4aa971b) does the same for Payment Entry deductions.
         # //// Neither exists upstream.
         "journal_entry": bank_entry.name,
+        # //// Neoffice — the entry itself, for the history of the bank screen: it shows the accounts the line was booked on.
+        "journal_entry_doc": bank_entry,
         "bank_transaction": bank_transaction_name
     }
 
@@ -1320,6 +1322,8 @@ def complete_draft_je_and_reconcile(bank_transaction_name: str,
     return {
         "transaction": transaction,
         "journal_entry": je.name,
+        # //// Neoffice — the entry itself, as create_bank_entry_and_reconcile answers it
+        "journal_entry_doc": je,
         "bank_transaction": bank_transaction_name,
     }
 

@@ -13,7 +13,7 @@ import { getCompanyCostCenter, getCompanyCurrency } from "@/lib/company"
 //// Neoffice — useFrappeFileUpload added (bc1a48f). This modal is heavily ours: the Swiss VAT
 //// preview step (10998d9, 9f68df2, 71db75b) and the justificatif attachment (bc1a48f,
 //// 16d00de). Upstream posts the entry straight away and attaches nothing.
-import { FrappeConfig, FrappeContext, useFrappeFileUpload, useFrappeGetCall, useFrappePostCall } from "frappe-react-sdk"
+import { FrappeConfig, FrappeContext, FrappeError, useFrappeFileUpload, useFrappeGetCall, useFrappePostCall } from "frappe-react-sdk"
 import { toast } from "sonner"
 import ErrorBanner from "@/components/ui/error-banner"
 import { Button } from "@/components/ui/button"
@@ -436,7 +436,7 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
     //// the VAT split server-side and returns the Journal Entry lines WITHOUT saving anything.
     const { call: previewBankEntry, loading: previewLoading, error: previewError } = useFrappePostCall('mint.apis.bank_reconciliation.preview_bank_entry_with_vat')
     //// Neoffice — a draft entry is completed (rewritten, submitted, reconciled), not created anew: it stays linked to its scan.
-    const { call: createBankEntry, loading: submitLoading, error: submitError } = useFrappePostCall(
+    const { call: createBankEntry, loading: submitLoading, error: submitError, reset: resetSubmit } = useFrappePostCall(
         draft ? 'mint.apis.bank_reconciliation.complete_draft_je_and_reconcile' : 'mint.apis.bank_reconciliation.create_bank_entry_and_reconcile')
 
     const setBankRecUnreconcileModalAtom = useSetAtom(bankRecUnreconcileModalAtom)
@@ -444,7 +444,6 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
 
     //// Neoffice — loading and error now cover the three calls (preview, submit, upload).
     const loading = previewLoading || submitLoading || uploadLoading
-    const error = previewError || submitError
 
     //// Neoffice — added (10998d9, 71db75b). Upstream's submit creates the entry; ours renders the
     //// preview first. The override argument exists because the VAT toggle has to re-preview with
@@ -489,6 +488,8 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
             //// returned the whole document. Both shapes are accepted so an instance running the older
             //// server does not break.
             const message = result?.message || result
+            //// Neoffice — the entry itself comes apart from its name: the history shows the accounts the line was booked on.
+            const journalEntry: JournalEntry | undefined = message.journal_entry_doc
 
             // Log the action for undo support
             addToActionLog({
@@ -502,10 +503,10 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                             reference_doctype: "Journal Entry",
                             //// Neoffice — same two shapes handled in the action log entry (bc1a48f).
                             reference_name: message.journal_entry?.name || message.journal_entry,
-                            reference_no: message.journal_entry?.cheque_no,
-                            reference_date: message.journal_entry?.cheque_date,
-                            posting_date: message.journal_entry?.posting_date,
-                            doc: message.journal_entry,
+                            reference_no: (journalEntry ?? data).cheque_no,
+                            reference_date: (journalEntry ?? data).cheque_date,
+                            posting_date: (journalEntry ?? data).posting_date,
+                            doc: journalEntry,
                         }
                     }
                 ]
@@ -573,6 +574,8 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
 
     const onEditPreview = () => {
         setPreviewData(null)
+        //// Neoffice — the refusal was about the entry shown: the next preview starts without it.
+        resetSubmit()
     }
 
     //// Neoffice — added (9f68df2, 71db75b). Toggling VAT off re-runs the preview at once with the
@@ -591,6 +594,8 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
             onEdit={onEditPreview}
             onConfirm={onConfirmSubmit}
             loading={loading}
+            //// Neoffice — a refusal of the server is said here: the form that said it is not on the screen.
+            error={submitError ?? previewError}
             vatDisabled={vatDisabled}
             onVatToggle={handleVatToggle}
             selectedFile={selectedFile}
@@ -602,7 +607,7 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
         {/* //// is only written from the preview screen. */}
         <form onSubmit={form.handleSubmit((data) => onPreview(data))}>
             <div className='flex flex-col gap-4'>
-                {error && <ErrorBanner error={error} />}
+                {previewError && <ErrorBanner error={previewError} />}
                 <div className='grid grid-cols-2 gap-4'>
                     <SelectedTransactionDetails transaction={selectedTransaction} />
 
@@ -1208,12 +1213,15 @@ interface JournalEntryPreviewProps {
     onEdit: () => void
     onConfirm: () => void
     loading?: boolean
+    //// Neoffice — the refusal of the server, said on the preview
+    error?: FrappeError | null
     vatDisabled: boolean
     onVatToggle: () => void
     selectedFile?: File | null
 }
 
-const JournalEntryPreview = ({ preview, onEdit, onConfirm, loading, vatDisabled, onVatToggle, selectedFile }: JournalEntryPreviewProps) => {
+//// Neoffice — error added: see JournalEntryPreviewProps
+const JournalEntryPreview = ({ preview, onEdit, onConfirm, loading, error, vatDisabled, onVatToggle, selectedFile }: JournalEntryPreviewProps) => {
     // Check if preview contains VAT lines
     const hasVatLines = preview?.accounts?.some(account => account._is_vat_line) ?? false
 
@@ -1233,6 +1241,8 @@ const JournalEntryPreview = ({ preview, onEdit, onConfirm, loading, vatDisabled,
 
     return (
         <div className='flex flex-col gap-4'>
+            {/* //// Neoffice — the entry was refused: the reason, where the button is */}
+            {error && <ErrorBanner error={error} />}
             <div className='bg-muted/50 p-4 rounded-md'>
                 <h3 className='font-semibold mb-2'>{_("Journal Entry Details")}</h3>
                 <div className='grid grid-cols-2 gap-2 text-sm'>

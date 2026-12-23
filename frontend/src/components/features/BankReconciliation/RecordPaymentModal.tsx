@@ -414,17 +414,21 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
                 // payment window opened by "See the detail" allocates the invoice and opens balanced")
                 // what the invoice receives: the payment and, when the gap is settled, the rows that make up the rest. The server
                 // method only spreads a payment; the sum is put here so that the window opens balanced (difference 0).
-                const paidAmount = Number(form.getValues(isWithdrawal ? 'paid_amount' : 'received_amount')) || 0
-                const deducted = deductions.reduce((sum, row) => sum + Number(row.amount || 0), 0)
-                const toAllocate = Math.min(invoice.outstanding_amount, Math.round((paidAmount + (settleInFull ? deducted : 0)) * 100) / 100)
+                const paidAmount = flt(form.getValues(isWithdrawal ? 'paid_amount' : 'received_amount'))
+                const deducted = deductions.reduce((sum, row) => sum + flt(row.amount), 0)
+                //// Neoffice — Payment Entry signs a deduction the other way round for a payment made: positive when receiving,
+                //// negative when paying. Added for both, a supplier's invoice paid 5.00 short kept 10.00 due: the gap was taken twice.
+                const settled = flt(isWithdrawal ? paidAmount - deducted : paidAmount + deducted, 2)
+                const toAllocate = Math.min(invoice.outstanding_amount, settled)
                 const references = (doc.references ?? []).map((row: { allocated_amount?: number }) => ({ ...row, allocated_amount: toAllocate }))
                 form.setValue('references', references)
                 form.setValue('deductions', deductions)
                 // //// Neoffice — see the marker above: same balanced-allocation fix, values recomputed instead of the
                 // server's doc.total_allocated_amount / doc.unallocated_amount / doc.difference_amount (5dd3a58)
                 form.setValue('total_allocated_amount', toAllocate)
-                form.setValue('unallocated_amount', Math.max(0, Math.round((paidAmount - toAllocate + (settleInFull ? deducted : 0)) * 100) / 100))
-                form.setValue('difference_amount', Math.round((toAllocate - paidAmount - (settleInFull ? deducted : 0)) * 100) / 100)
+                form.setValue('base_total_allocated_amount', toAllocate)
+                form.setValue('unallocated_amount', flt(settled - toAllocate, 2))
+                form.setValue('difference_amount', 0)
             } catch (err) {
                 console.error('Prefill of the invoice failed', err)
             }
@@ -1281,27 +1285,32 @@ const FetchInvoicesModal = ({ onClose }: { onClose: () => void }) => {
 
 
 
+//// Neoffice — added: the row of the VAT that was cut out of the row at `index` is always the next one. It is not looked up by its
+//// account: the account of the row above may have just been changed.
+const vatRowOf = (rows: PaymentEntryDeduction[], index: number) =>
+    rows[index]?._is_base_for_vat && rows[index + 1]?._is_vat_line ? rows[index + 1] : undefined
+
 const OtherChargesSection = ({ currency }: { currency: string }) => {
 
     const { setTotalAllocatedAmount } = usePaymentEntryCalculations()
-    //// Neoffice — setValue / watch and the VAT hook pulled in (4aa971b): the deductions table now
+    //// Neoffice — the VAT hook pulled in (4aa971b): the deductions table now
     //// rewrites its own rows when a VAT line is added or removed. Upstream only reads the form.
-    const { getValues, control, setValue, watch } = useFormContext<PaymentEntry>()
+    const { getValues, control } = useFormContext<PaymentEntry>()
     const { calculateVat } = useDeductionsVatCalculation()
 
     //// Neoffice — replace added to the field array (4aa971b): inserting a VAT line means
     //// rewriting the whole deductions array, not appending to it.
-    const { fields, append, remove, replace } = useFieldArray({
+    const { fields, append, replace } = useFieldArray({
         control: control,
         name: 'deductions'
     })
 
     const [selectedRows, setSelectedRows] = useState<number[]>([])
     //// Neoffice — added (4aa971b): the VAT call is a round trip to the server, so the header
-    //// shows a Calculating VAT indicator and the company drives the tax templates.
+    //// shows a Calculating VAT indicator.
     const [isCalculating, setIsCalculating] = useState(false)
-
-    const company = watch('company')
+    //// Neoffice — added: the amount the field held when it was entered. Left unchanged, it is already net: its VAT is not cut again.
+    const enteredAmount = useRef<number | null>(null)
 
     const onSelectRow = useCallback((index: number) => {
         setSelectedRows(prev => {
@@ -1324,43 +1333,31 @@ const OtherChargesSection = ({ currency }: { currency: string }) => {
     const onRemove = useCallback(() => {
         //// Neoffice — rewritten (4aa971b). Upstream removes rows one index at a time, which shifts
         //// the remaining indexes and detached the VAT line from its base line; filtering and
-        //// replacing the whole array keeps the pairs together.
-        // Filter out selected rows
-        const newDeductions = fields.filter((_, index) => !selectedRows.includes(index))
-        replace(newDeductions)
+        //// replacing the whole array keeps the pairs together: a row goes with its VAT. Read from the
+        //// form, not from the field array, which does not hold what was typed in the rows that stay.
+        const rows = getValues('deductions') ?? []
+        replace(rows.filter((_row, index) =>
+            !selectedRows.includes(index) && !(selectedRows.includes(index - 1) && vatRowOf(rows, index - 1))))
         setSelectedRows([])
         setTotalAllocatedAmount()
     //// Neoffice — added (4aa971b): removing a VAT line has to put the tax back into its base
     //// line, otherwise the deduction total silently dropped by the VAT amount.
-    }, [fields, selectedRows, replace, setTotalAllocatedAmount])
+    }, [getValues, selectedRows, replace, setTotalAllocatedAmount])
 
     const onRemoveVat = useCallback((index: number) => {
-        // Remove VAT line and update base amount
-        const deduction = fields[index]
-        if (!deduction._is_vat_line) return
-
-        // Find the base deduction (previous non-VAT line with same source)
-        const baseIndex = fields.findIndex((d, i) =>
-            i < index &&
-            d._is_base_for_vat &&
-            d.account === deduction._source_account
-        )
-
-        if (baseIndex >= 0) {
-            const baseDeduction = fields[baseIndex]
-            // Restore original amount (base + VAT)
-            const originalAmount = baseDeduction.amount + deduction.amount
-
-            // Update base deduction
-            setValue(`deductions.${baseIndex}.amount`, originalAmount)
-            setValue(`deductions.${baseIndex}._is_base_for_vat`, false)
-        }
-
-        //// Neoffice — added (4aa971b), tail of the remove-VAT handler above.
-        // Remove VAT line
-        remove(index)
+        //// Neoffice — the VAT goes back into the row it was cut from, the one just above.
+        const rows = getValues('deductions') ?? []
+        const vat = vatRowOf(rows, index - 1)
+        if (!vat) return
+        const base = rows[index - 1]
+        replace([
+            ...rows.slice(0, index - 1),
+            { ...base, amount: flt(flt(base.amount) + flt(vat.amount), 2), _is_base_for_vat: false },
+            ...rows.slice(index + 1)
+        ])
         setTotalAllocatedAmount()
-    }, [fields, setValue, remove, setTotalAllocatedAmount])
+    //// Neoffice — the rows are read from the form when the button is pressed
+    }, [getValues, replace, setTotalAllocatedAmount])
 
     //// Neoffice — rewritten (c85829f, 4aa971b): upstream just appends an empty row; ours also
     //// focuses the Account field of the new row, because that is always the next thing typed.
@@ -1391,62 +1388,58 @@ const OtherChargesSection = ({ currency }: { currency: string }) => {
 
     //// Neoffice — added (4aa971b): the whole VAT round trip. When the account or the amount of a
     //// deduction changes, the server splits it into base + VAT and the field array is replaced
-    //// with the result. Nothing like this exists upstream.
-    // Trigger VAT calculation when account or amount changes
-    const handleVatCalculation = useCallback(async (index: number) => {
-        const currentDeductions = getValues('deductions') || []
-        const deduction = currentDeductions[index]
-
-        // Skip if no account or amount is zero or if already a VAT line
-        if (!deduction?.account || deduction.amount === 0 || deduction._is_vat_line) {
-            return
-        }
-
-        // Check if there's already a VAT line for this deduction (next line)
-        const nextIndex = index + 1
-        const hasExistingVatLine = nextIndex < currentDeductions.length &&
-            currentDeductions[nextIndex]._is_vat_line &&
-            currentDeductions[nextIndex]._source_account === deduction.account
-
-        // If already has VAT line and this is a base line, remove the old VAT line first
-        if (hasExistingVatLine) {
-            // Remove the existing VAT line
-            const deductionsWithoutOldVat = [
-                ...currentDeductions.slice(0, nextIndex),
-                ...currentDeductions.slice(nextIndex + 1)
-            ]
-            replace(deductionsWithoutOldVat)
-            // Wait a tick for the replace to complete
-            await new Promise(resolve => setTimeout(resolve, 0))
-        }
+    //// with the result. Nothing like this exists upstream. The amount given is always the gross one: the
+    //// VAT cut out of it takes the place of the VAT row the deduction already had.
+    const cutVat = useCallback(async (index: number, gross: number) => {
+        const whole = { ...getValues('deductions')?.[index], amount: gross, _is_base_for_vat: false } as PaymentEntryDeduction
 
         setIsCalculating(true)
 
         try {
-            const result = await calculateVat({
-                deductions: [deduction],
-                company: company,
+            //// Neoffice — the whole row goes, never the net one
+            const { message } = await calculateVat({
+                deductions: [whole],
+                company: getValues('company'),
                 is_vat_excluded: false,
                 disable_vat_calculation: false
             })
 
-            if (result?.message?.has_vat && result?.message?.deductions) {
-                // Replace the single deduction with base + VAT
-                const freshDeductions = getValues('deductions') || []
-                const newDeductions = [
-                    ...freshDeductions.slice(0, index),
-                    ...result.message.deductions,
-                    ...freshDeductions.slice(index + 1)
-                ]
-                replace(newDeductions)
-                setTotalAllocatedAmount()
-            }
+            //// Neoffice — read again after the answer: the VAT row it had is replaced, or leaves with an account that has no VAT
+            const rows = getValues('deductions') ?? []
+            const hadVatRow = !!vatRowOf(rows, index)
+            if (!message.has_vat && !hadVatRow) return
+
+            const parts = message.has_vat ? message.deductions.map(part => ({ ...part, amount: flt(part.amount, 2) })) : [whole]
+            replace([...rows.slice(0, index), ...parts, ...rows.slice(index + (hadVatRow ? 2 : 1))])
+            setTotalAllocatedAmount()
         } catch (error) {
             console.error('VAT calculation error:', error)
         } finally {
             setIsCalculating(false)
         }
-    }, [calculateVat, company, getValues, replace, setTotalAllocatedAmount])
+    }, [calculateVat, getValues, replace, setTotalAllocatedAmount])
+
+    //// Neoffice — added: another account, another rule. What it cuts is the gross amount of the row, its own and its VAT row's.
+    const onAccountChange = useCallback((index: number) => {
+        const rows = getValues('deductions') ?? []
+        const gross = flt(flt(rows[index]?.amount) + flt(vatRowOf(rows, index)?.amount), 2)
+        if (!rows[index]?.account || gross === 0) return
+        cutVat(index, gross)
+    }, [cutVat, getValues])
+
+    //// Neoffice — added: the field is entered, its amount is remembered (see enteredAmount).
+    const onAmountFocus = useCallback((index: number) => {
+        enteredAmount.current = flt(getValues('deductions')?.[index]?.amount, 2)
+    }, [getValues])
+
+    //// Neoffice — added: an amount that was typed is gross, whatever the row showed before. One that was not touched is left alone:
+    //// its VAT was cut again each time the field was left (37.47, 34.66, 32.06 out of 40.50).
+    const onAmountBlur = useCallback((index: number) => {
+        const row = getValues('deductions')?.[index]
+        const amount = flt(row?.amount, 2)
+        if (!row?.account || amount === 0 || amount === enteredAmount.current) return
+        cutVat(index, amount)
+    }, [cutVat, getValues])
 
     return <div className="flex flex-col gap-2">
         <div className="flex gap-2 items-center">
@@ -1512,7 +1505,8 @@ const OtherChargesSection = ({ currency }: { currency: string }) => {
                                             label={_("Account")}
                                             rules={{
                                                 required: _("Account is required"),
-                                                onChange: () => handleVatCalculation(index)
+                                                //// Neoffice — another account cuts the gross amount again
+                                                onChange: () => onAccountChange(index)
                                             }}
                                             buttonClassName="min-w-64"
                                             isRequired
@@ -1560,7 +1554,8 @@ const OtherChargesSection = ({ currency }: { currency: string }) => {
                                     />
                                 )}
                             </TableCell>
-                            <TableCell className="text-right align-top">
+                            {/* //// Neoffice — the amount the field is entered with, see onAmountBlur */}
+                            <TableCell className="text-right align-top" onFocusCapture={isVatLine ? undefined : () => onAmountFocus(index)}>
                                 {isVatLine ? (
                                     <span className="font-mono text-sm text-blue-700 dark:text-blue-300">
                                         {formatCurrency(field.amount, currency)}
@@ -1577,7 +1572,8 @@ const OtherChargesSection = ({ currency }: { currency: string }) => {
                                                 setTotalAllocatedAmount()
                                             },
                                             onBlur: () => {
-                                                handleVatCalculation(index)
+                                                //// Neoffice — only an amount that was typed has its VAT cut
+                                                onAmountBlur(index)
                                             }
                                         }}
                                     />

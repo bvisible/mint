@@ -176,6 +176,31 @@ class TestDraftEntryDifference(FrappeTestCase):
 		self.assertEqual(len(entry.accounts), 3)
 		self.assertEqual(flt(entry.total_debit, 2), 990)
 
+	def test_the_screen_is_answered_the_accounts_an_entry_was_booked_on(self):
+		# the history of the bank screen reads them: with the name of the entry alone, opening it left a blank page
+		line, entry = self._line(990), self._draft_entry()
+		_, rows = self._table(line, entry, account=self.other)
+		completed = self._complete(line, entry, rows, disable_vat_calculation=True)
+
+		made_line = self._line(50)
+		with as_role("accountant"):
+			made = br.create_bank_entry_and_reconcile(
+				made_line.name,
+				cheque_date=nowdate(),
+				posting_date=nowdate(),
+				cheque_no="ZZ-TICKET",
+				user_remark="",
+				entries=[
+					{"account": self.gl, "bank_account": made_line.bank_account, "debit": 0, "credit": 50},
+					{"account": self.expense, "debit": 50, "credit": 0, "cost_center": self.cost_center},
+				],
+				disable_vat_calculation=True,
+			)
+
+		for said, accounts in ((completed, {self.gl, self.expense, self.other}), (made, {self.gl, self.expense})):
+			self.assertEqual(said["journal_entry_doc"].name, said["journal_entry"])
+			self.assertEqual({row.account for row in said["journal_entry_doc"].accounts}, accounts)
+
 	def test_the_rest_of_the_bank_line_can_be_left_for_the_next_ticket(self):
 		line, entry = self._line(990), self._draft_entry()
 		_, rows = self._table(line, entry, with_difference=False)
