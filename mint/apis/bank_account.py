@@ -7,6 +7,9 @@ from frappe.utils import getdate
 @frappe.whitelist(methods=["GET"])
 @frappe.read_only()
 def get_list(company: str, show_disabled: bool = False):
+    # //// Neoffice — the accounts of the bank screen are for who may read a bank account. get_list below lets through whoever
+    # //// may only « select » one in a field (a seller, a buyer), who then read the company's accounts on /mint.
+    frappe.has_permission("Bank Account", ptype="read", throw=True)
 
     filters = {
         "is_company_account": 1,

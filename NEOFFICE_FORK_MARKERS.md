@@ -125,6 +125,8 @@ Mixed. Compared with `upstream/develop`, **these fields are ours only**:
 `file_type` gains the `XML` option plus `default: PDF`, `hidden`, `read_only` (the wizard sets
 it); `file` becomes `hidden` (same reason); `bank_account.reqd` 1 → 0 and `status.reqd` 1 → 0
 (the wizard creates the document before those are known); `amended_from` hidden.
+Permissions: `submit` for Accounts User and Accounts Manager (23.12): without it an accountant of a new site reads a file and
+cannot validate it.
 **No upstream field was removed.**
 
 > Several of these are candidates to become **Custom Fields** instead of fork changes at the
