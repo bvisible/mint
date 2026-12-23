@@ -6,6 +6,10 @@ Frappe 16) they were skipped, and the run was green without them (22.12.2026: 45
 what they look for, once, before the tests: nothing is written on a site that has the company already (a copy of our
 work site keeps its own data).
 
+On Frappe 15 the whole suite is played with `--skip-test-records` (tests.yml): the runner first makes ERPNext's own test
+records, link after link, and the VAT template our field puts on an account closes a loop there (a template made before the
+account it names: the run stops before its first test). The tests of this app use none of those records.
+
 Neutral names only: this repository is public.
 """
 
@@ -237,7 +241,15 @@ def _people_and_article(taxes, accounts):
 			"is_sales_item": 1,
 			"is_purchase_item": 1,
 			"item_defaults": [
-				{"company": COMPANY, "income_account": accounts["sales"], "expense_account": accounts["expense"]}
+				{
+					"company": COMPANY,
+					# named: left empty, ERPNext 15 fills it with the warehouse of the site's default company, and refuses it
+					"default_warehouse": frappe.db.get_value(
+						"Warehouse", {"company": COMPANY, "is_group": 0}, order_by="name"
+					),
+					"income_account": accounts["sales"],
+					"expense_account": accounts["expense"],
+				}
 			],
 		}
 	).insert()
