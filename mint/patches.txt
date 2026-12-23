@@ -6,3 +6,5 @@
 # Patches added in this section will be executed after doctypes are migrated
 # //// Neoffice - on Frappe 16 the documents of the bank are those of ERPNext: what a company kept in ours goes over once
 mint.patches.v16_0.move_the_rules_and_balances_to_erpnext
+# //// Neoffice - the addresses a site kept of the bank (/mint) become its address on Frappe 16 (/banking)
+mint.patches.v16_0.move_the_old_address

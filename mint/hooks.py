@@ -158,6 +158,13 @@ doctype_list_js = {
 # //// Neoffice — upstream deletes the balances typed for a bank account with the account: they are ERPNext's document on
 # //// Frappe 16, and ERPNext does it (Bank Account, on_trash).
 
+# //// Neoffice — an address of the bank that still says /mint (sent by the hub, which serves Frappe 15 too) is kept as
+# //// /banking: what compares an address does not follow the redirection below (old_address.py).
+doc_events = {
+	doctype: {"before_validate": "mint.old_address.before_validate"}
+	for doctype in ("App Customization", "Cockpit Favorite", "Nora Learn", "Workspace")
+}
+
 # Scheduled Tasks
 # ---------------
 
