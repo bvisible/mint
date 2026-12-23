@@ -10,6 +10,8 @@ import { Separator } from "@/components/ui/separator"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { H4, Paragraph } from "@/components/ui/typography"
+//// Neoffice — added import: the amount of a rule's line is read as a calculation.
+import { computeAmountFormula } from "@/lib/amountFormula"
 import _ from "@/lib/translate"
 import { cn } from "@/lib/utils"
 import { MintBankTransactionRule } from "@/types/Mint/MintBankTransactionRule"
@@ -443,16 +445,10 @@ const AmountFormulaRenderer = ({ value }: { value?: string }) => {
 
     if (isNaN(Number(value))) {
 
-        let calculatedValue = "";
+        //// Neoffice — the formula is read as a calculation (amountFormula.ts); upstream ran it as code of the page.
+        const calculatedValue = computeAmountFormula(value ?? "", 200);
 
-        try {
-            calculatedValue = eval(`const transaction_amount = 200; ${value}`);
-        } catch (error: unknown) {
-            console.error(error);
-            calculatedValue = "Error";
-        }
-
-        const isComputationValid = !isNaN(Number(calculatedValue)) && calculatedValue !== undefined && calculatedValue !== null;
+        const isComputationValid = calculatedValue !== null;
 
         return <Tooltip>
             <TooltipTrigger asChild>
@@ -462,7 +458,8 @@ const AmountFormulaRenderer = ({ value }: { value?: string }) => {
                 <p className="text-sm">
                     {isComputationValid ? _("This is a formula based value.") : _("This is not a valid formula. Check the variable used in the formula.")}
                     <br /><br />
-                    {_("Example: If the transaction amount is 200, then this will be calculated as {} = {}", [value ?? "", calculatedValue])}
+                    {/* //// Neoffice — the result is a number or null, no longer a text: null is shown as an error. */}
+                    {_("Example: If the transaction amount is 200, then this will be calculated as {} = {}", [value ?? "", isComputationValid ? String(calculatedValue) : _("Error")])}
                 </p>
             </TooltipContent>
         </Tooltip>

@@ -7,6 +7,8 @@ import _ from "@/lib/translate"
 import { UnreconciledTransaction, useGetRuleForTransaction, useRefreshUnreconciledTransactions, useUpdateActionLog } from "./utils"
 import { useFieldArray, useForm, useFormContext, useWatch } from "react-hook-form"
 import { JournalEntry } from "@/types/Accounts/JournalEntry"
+//// Neoffice — added import: the amount of a rule's line is read as a calculation.
+import { evaluateAmountFormula } from "@/lib/amountFormula"
 import { getCompanyCostCenter, getCompanyCurrency } from "@/lib/company"
 //// Neoffice — useFrappeFileUpload added (bc1a48f). This modal is heavily ours: the Swiss VAT
 //// preview step (10998d9, 9f68df2, 71db75b) and the justificatif attachment (bc1a48f,
@@ -375,38 +377,16 @@ const BankEntryForm = ({ selectedTransaction, draft }: { selectedTransaction: Un
                         })
                     } else {
 
-                        /**
-                         * The debit and credit amounts can also be expressions - like "transaction_amount * 0.5"
-                         * So we need to compute the value of the expression
-                         * We can use the eval function to do this. But we need to expose certain variables to the expression.
-                         * One of them is transaction_amount which is the unallocated amount of the selected transaction
-                         * @param expression - The expression to compute
-                         * @returns The computed value
-                         */
-                        const computeExpression = (expression: string) => {
-
-                            const script = `
-                                const transaction_amount = ${selectedTransaction.unallocated_amount ?? 0}
-                                ${expression};
-                            `
-
-                            let value = 0;
-
-                            try {
-                                value = eval(script);
-                            } catch (error: unknown) {
-                                console.error(error);
-                                value = 0;
-                            }
-
-                            return value;
-                        }
+                        //// Neoffice — the debit and credit amounts can also be formulas, like "transaction_amount * 0.5".
+                        //// Upstream ran them as code of the page; amountFormula.ts reads them as calculations, and nothing else.
+                        const transactionAmount = selectedTransaction.unallocated_amount ?? 0
                         if (!acc?.debit && !acc?.credit) {
                             hasTotallyEmptyRowEarlier = true;
                         }
 
-                        const computedDebit = acc?.debit ? flt(computeExpression(acc.debit), 2) : 0
-                        const computedCredit = acc?.credit ? flt(computeExpression(acc.credit), 2) : 0
+                        //// Neoffice — evaluateAmountFormula in the place of upstream's computeExpression (see above).
+                        const computedDebit = acc?.debit ? flt(evaluateAmountFormula(acc.debit, transactionAmount), 2) : 0
+                        const computedCredit = acc?.credit ? flt(evaluateAmountFormula(acc.credit, transactionAmount), 2) : 0
 
                         totalDebits = flt(totalDebits + computedDebit, 2)
                         totalCredits = flt(totalCredits + computedCredit, 2)

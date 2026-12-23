@@ -51,6 +51,10 @@ jobs:
       - name: Install
         run: cd frontend && yarn install --frozen-lockfile
 
+      # //// Neoffice — what the screen computes from a rule's amounts, on the list the server is tested on.
+      - name: Test
+        run: cd frontend && yarn test
+
       - name: Build
         run: cd frontend && yarn build
 
