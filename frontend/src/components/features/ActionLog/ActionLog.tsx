@@ -12,7 +12,7 @@ import { getCompanyCurrency } from '@/lib/company'
 import { formatCurrency } from '@/lib/numbers'
 import dayjs from 'dayjs'
 import { cn } from '@/lib/utils'
-import { formatDate } from '@/lib/date'
+import { formatDate, getUserLanguage } from '@/lib/date' //// Neoffice — getUserLanguage added, see its header
 import { Separator } from '@/components/ui/separator'
 import { slug } from '@/lib/frappe'
 import { PaymentEntry } from '@/types/Accounts/PaymentEntry'
@@ -142,7 +142,8 @@ const ActionGroupHeader = ({ action }: { action: ActionLogType }) => {
         {action.type === 'transfer' && <ArrowRightLeftIcon className='w-4 h-4' />}
         {action.type === 'bank_entry' && <LandmarkIcon className='w-4 h-4' />}
         <span className='flex items-center gap-2 text-sm'>
-            {label} - {dayjs(action.timestamp).fromNow()}
+            {/* //// Neoffice — "a few seconds ago" follows the language of the user, as every other date (lib/date.ts). */}
+            {label} - {dayjs(action.timestamp).locale(getUserLanguage()).fromNow()}
         </span>
     </div>
 }
@@ -208,7 +209,8 @@ const Row = ({ item, index, isLast, action }: { item: ActionLogItem, index: numb
                 </div>
             </div>
         </div>
-        <div className='w-10 h-10 flex items-center justify-center'>
+        {/* //// Neoffice — the button has its word and is always there: the box is no longer the 40 px of an icon. */}
+        <div className='flex shrink-0 items-center justify-center'>
             <CancelActionLogItem item={item} type={action.type} timestamp={action.timestamp} bank={bank} />
         </div>
     </div>
@@ -413,22 +415,14 @@ const CancelActionLogItem = ({ item, type, timestamp, bank }: { item: ActionLogI
     }
 
     return <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
-        <Tooltip>
-            <TooltipTrigger asChild>
-                <AlertDialogTrigger asChild>
-                    <Button
-                        variant={'ghost'}
-                        size='icon'
-                        title={_("Cancel")}
-                        className='hover:text-destructive hover:bg-destructive/5 text-muted-foreground hidden group-hover:inline-flex'>
-                        <CircleXIcon className='w-8 h-8' />
-                    </Button>
-                </AlertDialogTrigger>
-            </TooltipTrigger>
-            <TooltipContent>
-                {_("Cancel")}
-            </TooltipContent>
-        </Tooltip>
+        {/* //// Neoffice — upstream shows an icon when the row is hovered ("hidden group-hover:inline-flex"). The page also loads the */}
+        {/* //// desk's sheet, whose `.hidden { display: none !important }` wins: the button never came, and nobody could undo from here */}
+        {/* //// (23.12.2026). It is always there now, with its word: a finger has no hover either. */}
+        <AlertDialogTrigger asChild>
+            <Button variant='outline' size='sm'>
+                <CircleXIcon /> {_("Undo")}
+            </Button>
+        </AlertDialogTrigger>
         <AlertDialogContent className='min-w-3xl'>
             <AlertDialogHeader>
                 {/* //// Neoffice — the DocType name is translated, not printed raw ("Undo Sales Invoice?"); the description just below already does this. */}

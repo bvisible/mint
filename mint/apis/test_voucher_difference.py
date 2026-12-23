@@ -200,8 +200,8 @@ class TestVoucherDifference(BankLineCase):
 		self._match(line, payment, difference="booked", difference_account=self.expense)
 		return line, frappe.db.get_value("Payment Entry", {"amended_from": payment.name}), flt(owed - 100, 2)
 
-	def _back_as_it_was(self, line, again, owed):
-		self.assertEqual(self._state(line), ("Unreconciled", 98))
+	def _back_as_it_was(self, line, again, owed, status="Unreconciled", left=98):
+		self.assertEqual(self._state(line), (status, left))
 		self.assertEqual(frappe.db.get_value("Payment Entry", again, "docstatus"), 2)
 		back = frappe.get_doc("Payment Entry", {"amended_from": again})
 		self.assertEqual((back.docstatus, back.paid_amount, back.received_amount), (1, 100, 100))
@@ -234,6 +234,12 @@ class TestVoucherDifference(BankLineCase):
 		with as_role("accountant"):
 			unreconcile_transaction_entry(line.name, "Payment Entry", again)
 		self._back_as_it_was(line, again, owed)
+
+	def test_cancelling_the_bank_line_itself_gives_the_payment_back_too(self):
+		line, again, owed = self._booked()
+		with as_role("head_accountant"):  # an accountant may not cancel a bank line
+			frappe.get_doc("Bank Transaction", line.name).cancel()
+		self._back_as_it_was(line, again, owed, status="Cancelled", left=0)
 
 	def test_a_corrected_payment_the_person_cancels_is_not_made_again(self):
 		line, again, _owed = self._booked()

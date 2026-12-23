@@ -162,6 +162,7 @@ doc_events = {
 	# //// difference stayed in the accounts without a word.
 	"Bank Transaction": {
 		"on_update_after_submit": "mint.apis.voucher_difference.give_back_what_left",
+		"on_cancel": "mint.apis.voucher_difference.give_back_what_left",
 	},
 }
 

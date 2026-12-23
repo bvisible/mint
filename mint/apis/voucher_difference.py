@@ -254,9 +254,11 @@ def get_payments_given_back(bank_transaction: str) -> list[dict]:
 
 
 def give_back_what_left(line, method=None):
-	"""Bank Transaction, on_update_after_submit (hooks.py): the vouchers that are no longer on the line."""
-	before = line.get_doc_before_save()
-	kept = {(row.payment_document, row.payment_entry) for row in line.payment_entries}
+	"""Bank Transaction, on_update_after_submit and on_cancel (hooks.py): the vouchers that are no longer on the line, and all
+	of them when the line itself is cancelled (its rows stay on it, but they match nothing any more)."""
+	cancelled = line.docstatus == 2
+	before = line if cancelled else line.get_doc_before_save()
+	kept = set() if cancelled else {(row.payment_document, row.payment_entry) for row in line.payment_entries}
 	for row in before.payment_entries if before else []:
 		if (row.payment_document, row.payment_entry) not in kept:
 			_give_back(line.name, row.payment_document, row.payment_entry)
