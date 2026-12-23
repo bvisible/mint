@@ -5571,3 +5571,133 @@ msgstr "La ligne bancaire est différente de {0} du document scanné : la diffé
 #: frontend/src/components/features/BankReconciliation
 msgid "The bank line is {0} against {1} on the ticket {2}: the difference is the last row of the table, on the account of the ticket."
 msgstr "La ligne bancaire est de {0} contre {1} sur le ticket {2} : l'écart est la dernière ligne du tableau, sur le compte du ticket."
+
+#: mint/apis/voucher_difference.py:85
+msgid "A part of this payment is already matched with another bank line: undo that match first."
+msgstr "Une partie de ce paiement est déjà rapprochée d'une autre ligne bancaire : annulez ce rapprochement d'abord."
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:131
+msgid "Bank line"
+msgstr "Ligne bancaire"
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:176
+#, python-brace-format
+msgid "Book {0} and reconcile"
+msgstr "Comptabiliser {0} et rapprocher"
+
+#: mint/apis/voucher_difference.py:193
+msgid "Choose the account of the difference."
+msgstr "Choisissez le compte de la différence."
+
+#: mint/apis/voucher_difference.py:105
+msgid "Difference with the bank line"
+msgstr "Différence avec la ligne bancaire"
+
+#: frontend/src/components/features/StatementImports/LineInvoicesCard.tsx:155
+msgid "Found by the reference of the slip."
+msgstr "Trouvée par la référence du bulletin de versement."
+
+#: frontend/src/components/features/StatementImports/LineInvoicesCard.tsx:300
+msgid "Keep it for the customer, on no invoice"
+msgstr "Le garder pour le client, sur aucune facture"
+
+#: mint/apis/voucher_difference.py:213
+#, python-brace-format
+msgid "Made again from {0} for what the bank moved: the difference of {1} is booked on {2}."
+msgstr "Refait à partir de {0} pour le montant réellement passé en banque : la différence de {1} est comptabilisée sur {2}."
+
+#: mint/apis/voucher_difference.py:167
+msgid "Match the payments one by one: together they are more than the bank line."
+msgstr "Rapprochez les paiements un par un : ensemble, ils dépassent la ligne bancaire."
+
+#: mint/apis/voucher_difference.py:174
+#, python-brace-format
+msgid "Matched for {0}. The rest of {1}, {2}, is expected through another transfer."
+msgstr "Rapproché pour {0}. Le reste de {1}, {2}, est attendu par un autre versement."
+
+#: mint/apis/voucher_difference.py:70
+msgid "Only the difference of a payment can be booked here. Correct this entry itself, then match it."
+msgstr "Seule la différence d'un paiement peut être comptabilisée ici. Corrigez d'abord cette écriture elle-même, puis rapprochez-la."
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:132
+msgid "Payment still to match"
+msgstr "Paiement encore à rapprocher"
+
+#: mint/apis/voucher_difference.py:164
+msgid "The amounts differ"
+msgstr "Les montants diffèrent"
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:140
+#, python-brace-format
+msgid "The bank line is matched for {0}. The payment stays open for {1}, and is proposed again for the next transfer."
+msgstr "La ligne bancaire est rapprochée pour {0}. Le paiement reste ouvert pour {1} et sera proposé à nouveau pour le prochain versement."
+
+#: mint/apis/voucher_difference.py:83
+msgid "The difference of a payment in a foreign currency is not booked here."
+msgstr "La différence d'un paiement en monnaie étrangère n'est pas comptabilisée ici."
+
+#: mint/apis/voucher_difference.py:81
+msgid "The difference of a transfer between two accounts is not booked here."
+msgstr "La différence d'un transfert entre deux comptes n'est pas comptabilisée ici."
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:146
+#, python-brace-format
+msgid "The payment is cancelled and made again for {0}, with {1} on the account you choose. The invoice it settles stays settled. For a fee kept by the bank or a small loss."
+msgstr "Le paiement est annulé et refait pour {0}, avec {1} sur le compte que vous choisissez. La facture qu'il solde reste soldée. Pour des frais retenus par la banque ou une petite perte."
+
+#: frontend/src/components/features/StatementImports/LineInvoicesCard.tsx:148
+#, python-brace-format
+msgid "The reference is that of {0}, already paid. This payment does not settle it."
+msgstr "La référence est celle de {0}, déjà payée. Ce paiement ne la solde pas."
+
+#: frontend/src/components/features/StatementImports/LineInvoicesCard.tsx:147
+#, python-brace-format
+msgid "The reference is that of {0}, paid on {1}. This payment does not settle it."
+msgstr "La référence est celle de {0}, payée le {1}. Ce paiement ne la solde pas."
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:139
+msgid "The rest comes in another transfer"
+msgstr "Le reste arrive par un autre versement"
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:139
+msgid "The rest leaves in another transfer"
+msgstr "Le reste part par un autre versement"
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:144
+msgid "The rest will not be paid: book it"
+msgstr "Le reste ne sera pas payé : le comptabiliser"
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:144
+msgid "The rest will not come: book it"
+msgstr "Le reste n'arrivera pas : le comptabiliser"
+
+#: frontend/src/components/features/StatementImports/LineInvoicesCard.tsx:139
+msgid "This invoice is already paid"
+msgstr "Cette facture est déjà payée"
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:170
+msgid "This is not the right payment"
+msgstr "Ce n'est pas le bon paiement"
+
+#: mint/apis/voucher_difference.py:79
+msgid "This payment is not validated."
+msgstr "Ce paiement n'est pas validé."
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:124
+#, python-brace-format
+msgid "This payment is {0} more than the bank line"
+msgstr "Ce paiement est supérieur de {0} à la ligne bancaire"
+
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:135
+#: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:136
+msgid "What becomes of the difference?"
+msgstr "Que devient la différence ?"
+
+#: mint/apis/voucher_difference.py:88
+msgid "You may not correct a validated payment."
+msgstr "Vous ne pouvez pas corriger un paiement validé."
+
+#: mint/apis/voucher_difference.py:161
+#, python-brace-format
+msgid "{0} is {1} more than the bank line: say what becomes of the difference before matching them."
+msgstr "{0} dépasse la ligne bancaire de {1} : indiquez ce que devient la différence avant de les rapprocher."

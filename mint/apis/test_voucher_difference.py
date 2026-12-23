@@ -7,7 +7,9 @@
 # //// booked on an account and the payment made again for what the bank moved. A smaller payment goes through as before. The
 # //// accountant plays the act; Administrator only lays the scenery.
 
+import inspect
 import json
+import unittest
 
 import frappe
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
@@ -21,8 +23,12 @@ from mint.apis.test_payment_gap import COMPANY, LEDGER
 from mint.apis.test_payment_gap_import import GapImportCase
 
 
-class TestVoucherDifference(GapImportCase):
-	# -- the scenery ------------------------------------------------------------------------------------------------------
+# //// Neoffice — on Frappe 16 the bank screen and its reconcile_vouchers are ERPNext's: nobody is asked about the difference there.
+ASKED = "difference" in inspect.signature(br.reconcile_vouchers).parameters
+
+
+class BankLineCase(GapImportCase):
+	"""A payment typed by hand, a bank line, and the accountant who matches them."""
 
 	def _payment(self, amount, invoice_type="Sales Invoice"):
 		"""A payment typed by hand for a part of an open invoice, before the bank says anything."""
@@ -76,6 +82,9 @@ class TestVoucherDifference(GapImportCase):
 			)
 		)
 
+
+@unittest.skipUnless(ASKED, "the bank screen of this version is ERPNext's")
+class TestVoucherDifference(BankLineCase):
 	# -- a payment larger than the line -----------------------------------------------------------------------------------
 
 	def test_a_larger_payment_is_not_matched_until_the_difference_is_said(self):
@@ -200,8 +209,14 @@ class TestVoucherDifference(GapImportCase):
 		self._match(line, other)
 		self.assertEqual(self._state(line), ("Reconciled", 0))
 
-	# -- who, and when ----------------------------------------------------------------------------------------------------
+	def test_somebody_who_may_not_read_the_bank_learns_nothing(self):
+		payment, line = self._payment(100), self._bank_line(98)
+		for role in ("Guest", "sales_user"):
+			with self.subTest(role), as_role(role), self.assertRaises(frappe.PermissionError):
+				vd.get_voucher_difference(line.name, "Payment Entry", payment.name)
 
+
+class TestWhoMatchedTheLine(BankLineCase):
 	def test_the_screen_says_who_matched_the_line_not_who_typed_the_payment(self):
 		payment, line = self._payment(100), self._bank_line(100)
 		frappe.db.set_value(
@@ -214,12 +229,6 @@ class TestVoucherDifference(GapImportCase):
 		voucher = follow_up._vouchers(line.name)[0]
 		self.assertEqual(voucher["by"], who)
 		self.assertNotEqual(str(voucher["on"])[:10], "2026-01-02")
-
-	def test_somebody_who_may_not_read_the_bank_learns_nothing(self):
-		payment, line = self._payment(100), self._bank_line(98)
-		for role in ("Guest", "sales_user"):
-			with self.subTest(role), as_role(role), self.assertRaises(frappe.PermissionError):
-				vd.get_voucher_difference(line.name, "Payment Entry", payment.name)
 
 
 class TestTheImportTakesOnlyThePaymentOfTheLine(GapImportCase):
