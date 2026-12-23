@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mint VERSION\n"
 "Report-Msgid-Bugs-To: support@thecommit.company\n"
-"POT-Creation-Date: 2026-12-23 11:54+0000\n"
+"POT-Creation-Date: 2026-12-23 12:32+0000\n"
 "PO-Revision-Date: 2025-10-28 16:42+0000\n"
 "Last-Translator: Claude Code <noreply@anthropic.com>\n"
 "Language: fr\n"
@@ -247,7 +247,7 @@ msgstr "Tout"
 msgid "All ({0})"
 msgstr "Tous ({0})"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:149
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:165
 #, python-brace-format
 msgid "All rows must have an amount and a type. Missing in row {0}"
 msgstr "Toutes les lignes doivent avoir un montant et un type. Manquant dans la ligne {0}"
@@ -765,11 +765,12 @@ msgstr "Annuler"
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:586
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:602
 msgid "Cannot parse a submitted or cancelled document"
 msgstr "Impossible de traiter un document validé ou annulé"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:598
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:159
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:614
 msgid "Cannot read file"
 msgstr "Impossible de lire le fichier"
 
@@ -1067,6 +1068,11 @@ msgstr "Copier dans le presse-papiers"
 msgid "Correct it in its tab if needed, validate it, then come back here."
 msgstr "Corrigez-le dans son onglet si nécessaire, validez-le, puis revenez ici."
 
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:155
+#, python-brace-format
+msgid "Correct the bank account or the file, then click on \"{0}\"."
+msgstr "Corrigez le compte bancaire ou le fichier, puis cliquez sur \"{0}\"."
+
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:959
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1020
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1274
@@ -1086,7 +1092,7 @@ msgstr "Le centre de coûts est requis"
 msgid "Could not copy"
 msgstr "Impossible de copier"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:598
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:614
 msgid "Could not read file content"
 msgstr "Impossible de lire le contenu du fichier"
 
@@ -1391,7 +1397,7 @@ msgstr ""
 msgid "Document Type"
 msgstr "Type de document"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:586
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:602
 msgid "Document cannot be parsed"
 msgstr "Le document ne peut pas être analysé"
 
@@ -1659,7 +1665,7 @@ msgstr "Type de fichier"
 msgid "File deposited by hand"
 msgstr "Fichier déposé à la main"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:592
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:608
 msgid "File type must be XML"
 msgstr "Le type de fichier doit être XML"
 
@@ -1913,7 +1919,7 @@ msgstr "Dans ce cas, le montant sera calculé à 25% du montant de la transactio
 msgid "Include Drafts"
 msgstr "Inclure les brouillons"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:613
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:629
 msgid "Incomplete file"
 msgstr "Fichier incomplet"
 
@@ -2144,7 +2150,7 @@ msgstr ""
 msgid "Lines"
 msgstr "Lignes"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:728
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:745
 #, python-brace-format
 msgid "Lines of 0.00 left aside: {0}. No money moved, there is nothing to reconcile."
 msgstr "Lignes à 0.00 mises de côté : {0}. Aucun mouvement d'argent : rien à rapprocher."
@@ -2328,7 +2334,7 @@ msgstr "Paramètres du rapprochement bancaire"
 msgid "Mint Transaction Rule Accounts"
 msgstr ""
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:634
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:650
 msgid "Missing IBAN"
 msgstr "IBAN manquant"
 
@@ -2336,7 +2342,7 @@ msgstr "IBAN manquant"
 msgid "Missing document_scan_name"
 msgstr "document_scan_name manquant"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:589
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:605
 msgid "Missing file"
 msgstr "Fichier manquant"
 
@@ -2429,7 +2435,7 @@ msgstr "Aucune facture reconnue : à rapprocher dans le rapprochement bancaire"
 msgid "No invoice was recognised for this line."
 msgstr "Aucune facture n'a été reconnue pour cette ligne."
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:735
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:752
 msgid "No new transactions to import"
 msgstr "Aucune nouvelle transaction à importer"
 
@@ -2476,7 +2482,7 @@ msgstr "Aucune transaction trouvée"
 msgid "No transactions found for the given filters."
 msgstr "Aucune transaction trouvée pour les filtres donnés."
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:163
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:179
 msgid "No transactions to import"
 msgstr "Aucune transaction à importer"
 
@@ -2924,11 +2930,11 @@ msgstr "Veuillez ajouter un compte pour la règle d'écriture bancaire."
 msgid "Please attach a file"
 msgstr "Veuillez joindre un fichier"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:589
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:605
 msgid "Please attach an XML file first"
 msgstr "Veuillez d'abord joindre un fichier XML"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:634
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:650
 #, python-brace-format
 msgid "Please check your IBAN. It is missing: {0}"
 msgstr "Veuillez vérifier votre IBAN. Il manque : {0}"
@@ -3353,6 +3359,7 @@ msgid "Reports"
 msgstr "Rapports"
 
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.js:64
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:155
 msgid "Reprocess File"
 msgstr "Retraiter le fichier"
 
@@ -3754,7 +3761,7 @@ msgstr "Type de relevé"
 msgid "Statement minus system."
 msgstr "Relevé moins système."
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:1037
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:1054
 msgid "Statement of another bank account"
 msgstr "Relevé d'un autre compte bancaire"
 
@@ -4005,7 +4012,7 @@ msgstr "Le document a été créé et rapproché. Téléchargement des pièces j
 msgid "The dunning {0} has no Income Account to book its fee on: set it on the Dunning Type {1}."
 msgstr "La relance {0} n'a pas de Compte de Produits pour comptabiliser ses frais : renseignez-le sur le Type de relance {1}."
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:614
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:630
 msgid "The end of this file is missing. Download it again from your e-banking, then import it whole."
 msgstr "La fin de ce fichier est manquante. Téléchargez-le à nouveau depuis votre e-banking, puis importez-le entièrement."
 
@@ -4325,12 +4332,12 @@ msgstr "Cette différence dépasse {0} : une personne doit la confirmer."
 msgid "This entry has several lines on the bank account: it cannot be completed with a difference here."
 msgstr "Cette écriture a plusieurs lignes sur le compte bancaire : elle ne peut pas être complétée avec une différence ici."
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:1035
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:1052
 #, python-brace-format
 msgid "This file is the statement of the account {0}, while {1} has the IBAN {2}. Import the right file, or correct the IBAN of the bank account."
 msgstr "Ce fichier est le relevé du compte {0}, alors que {1} a l'IBAN {2}. Importez le bon fichier ou corrigez l'IBAN du compte bancaire."
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:1027
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:1044
 #, python-brace-format
 msgid "This file is the statement of {0} ({1}), not of {2}. Change the bank account, or import the right file."
 msgstr "Ce fichier est le relevé de {0} ({1}), et non de {2}. Modifiez le compte bancaire ou importez le bon fichier."
@@ -4939,7 +4946,7 @@ msgstr "Travaillez en pleine page"
 msgid "Write off the balance as a loss or a discount"
 msgstr "Passer le solde en perte ou en escompte"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:592
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:608
 msgid "Wrong file type"
 msgstr "Type de fichier incorrect"
 
@@ -4954,7 +4961,7 @@ msgstr ""
 msgid "XML Details"
 msgstr "Détails XML"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:467
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:483
 msgid "XML Import Complete"
 msgstr "Import XML terminé"
 
@@ -5005,7 +5012,7 @@ msgstr "rabais accepté"
 msgid "accepted_rebate"
 msgstr "rabais accepté"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:1026
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:1043
 msgid "another bank account"
 msgstr "un autre compte bancaire"
 
@@ -5167,9 +5174,9 @@ msgstr "{0} (p. ex. {1})"
 
 #: mint/apis/gap_rule.py:145 mint/apis/line_invoices.py:267
 #: mint/apis/statement_follow_up.py:719
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:354
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:399
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:513
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:370
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:415
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:529
 #, python-brace-format
 msgid "{0} - Payment for {1}"
 msgstr "{0} - Paiement pour {1}"
@@ -5189,22 +5196,22 @@ msgstr "{0} déjà dans la banque"
 msgid "{0} are taken off the turnover, on the sales account of the invoice and with its VAT: one entry, and the invoice is settled. For an arrangement with the customer, a commercial gesture or a rebate."
 msgstr "{0} est déduit du chiffre d'affaires, sur le compte de vente de la facture et avec sa TVA : une seule écriture, et la facture est soldée. Pour un arrangement avec le client, un geste commercial ou un rabais."
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:441
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:457
 #, python-brace-format
 msgid "{0} auto-matched"
 msgstr "{0} rapprochées automatiquement"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:436
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:452
 #, python-brace-format
 msgid "{0} created"
 msgstr "{0} créées"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:439
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:455
 #, python-brace-format
 msgid "{0} duplicates skipped"
 msgstr "{0} doublons ignorés"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:454
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:470
 #, python-brace-format
 msgid "{0} errors"
 msgstr "{0} erreurs"
@@ -5279,7 +5286,7 @@ msgstr "{0} payés en trop sur la facture {1}"
 msgid "{0} passed by themselves"
 msgstr "{0} passées seules"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:445
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:461
 #, python-brace-format
 msgid "{0} passed with a gap (total {1})"
 msgstr "{0} comptabilisées avec une différence (total {1})"
@@ -5290,7 +5297,7 @@ msgid "{0} to apply"
 msgstr "{0} à appliquer"
 
 #: mint/apis/statement_follow_up.py:807
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:450
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:466
 #, python-brace-format
 msgid "{0} to decide"
 msgstr "{0} à décider"
@@ -5300,7 +5307,7 @@ msgstr "{0} à décider"
 msgid "{0} to match"
 msgstr "{0} à rapprocher"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:452
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:468
 #, python-brace-format
 msgid "{0} to review in Mint"
 msgstr "{0} à traiter dans le rapprochement bancaire"
@@ -5322,7 +5329,7 @@ msgstr "{0} transactions extraites"
 msgid "{0} transactions found"
 msgstr "{0} transactions trouvées"
 
-#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:435
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:451
 #, python-brace-format
 msgid "{0} transactions processed"
 msgstr "{0} transactions traitées"
