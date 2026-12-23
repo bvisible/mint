@@ -48,7 +48,15 @@ def get_closing_balance_as_per_statement(bank_account: str, date: str):
     latest_balance = frappe.get_list("Mint Bank Statement Balance", filters={
         "bank_account": bank_account,
         "date": ["<=", date]
-    }, fields=["balance", "date"], order_by="date desc", limit=1)
+    }, fields=["balance", "date", "modified"], order_by="date desc", limit=1)
+
+    # //// Neoffice — on Frappe 16 the balance is typed in the bank screen of ERPNext, which keeps it in its own document
+    # //// (Bank Account Balance). The latest day wins; for the same day, the one written last.
+    latest_balance += frappe.get_list("Bank Account Balance", filters={
+        "bank_account": bank_account,
+        "date": ["<=", date]
+    }, fields=["balance", "date", "modified"], order_by="date desc", limit=1)
+    latest_balance.sort(key=lambda row: (getdate(row.date), row.modified), reverse=True)
 
     # //// Neoffice — the statement file the bank sent carries its closing balance: when it is more recent than the one
     # //// somebody typed (or nobody typed any), it is the balance as per statement, and the answer says where it
