@@ -112,14 +112,23 @@ def _party_of(bank_line, line, party_type: str, chosen: str | None):
 	return None, None
 
 
+def _is_foreign(company: str, currency: str) -> bool:
+	return currency != frappe.get_cached_value("Company", company, "default_currency")
+
+
 def _open_invoices(doctype: str, party: str, company: str, currency: str, amount: float) -> list[dict]:
 	party_field = "customer" if doctype == "Sales Invoice" else "supplier"
+	filters = {"docstatus": 1, "company": company, party_field: party, "outstanding_amount": (">", 0), "currency": currency}
+	if _is_foreign(company, currency):
+		# what is still owed is told in the currency of the account of the party: an invoice in euros booked on an account in
+		# francs says francs, and cannot be compared with what the bank received. The payment window settles that one.
+		filters["party_account_currency"] = currency
 	fields = ["name", "posting_date", "due_date", "outstanding_amount", "grand_total", "currency"]
 	if doctype == "Purchase Invoice":
 		fields.append("bill_no")
 	rows = frappe.get_list(
 		doctype,
-		filters={"docstatus": 1, "company": company, party_field: party, "outstanding_amount": (">", 0), "currency": currency},
+		filters=filters,
 		fields=fields,
 		order_by="due_date asc, posting_date asc, name asc",
 		limit_page_length=MAX_INVOICES,
@@ -312,6 +321,10 @@ def _entry(bank_line, doctype: str, party_type: str, party: str, allocations: li
 	total = flt(sum(row["amount"] for row in allocations), 2)
 	pe.paid_amount = pe.received_amount = total
 	pe.posting_date = bank_line.date
+	if _is_foreign(bank_line.company, bank_line.currency):
+		# ERPNext put the rate of the invoice: the money came at the rate of the day of the bank line, which the entry looks up
+		# itself when it has none, and what the rate moved between the two goes to the exchange gain or loss
+		pe.source_exchange_rate = pe.target_exchange_rate = 0
 	pe.reference_date = bank_line.date
 	pe.reference_no = reference
 	pe.remarks = _("{0} - Payment for {1}").format(party, ", ".join(row["invoice"] for row in allocations))
@@ -325,21 +338,22 @@ def _check_allocations(bank_line, doctype: str, party: str, allocations: list[di
 		frappe.throw(_("Pick the invoices this payment settles."))
 	if len({row["invoice"] for row in allocations}) != len(allocations):
 		frappe.throw(_("An invoice appears twice in the split."))
-	company_currency = frappe.get_cached_value("Company", bank_line.company, "default_currency")
-	if bank_line.currency != company_currency:
-		frappe.throw(_("A payment in a foreign currency is recorded in the payment window."))
+	foreign = _is_foreign(bank_line.company, bank_line.currency)
 	party_field = "customer" if doctype == "Sales Invoice" else "supplier"
 	for row in allocations:
 		invoice = frappe.db.get_value(
 			doctype,
 			row["invoice"],
-			["docstatus", "company", party_field, "outstanding_amount", "currency"],
+			["docstatus", "company", party_field, "outstanding_amount", "currency", "party_account_currency"],
 			as_dict=True,
 		)
 		if not invoice or invoice.docstatus != 1 or invoice.company != bank_line.company or invoice[party_field] != party:
 			frappe.throw(_("{0} is not an open invoice of {1}.").format(row["invoice"], party))
 		if invoice.currency != bank_line.currency:
 			frappe.throw(_("{0} is not in the currency of the payment.").format(row["invoice"]))
+		if foreign and invoice.party_account_currency != bank_line.currency:
+			# booked on an account in another currency: see _open_invoices
+			frappe.throw(_("A payment in a foreign currency is recorded in the payment window."))
 		if row["amount"] > flt(invoice.outstanding_amount) + CENT:
 			frappe.throw(
 				_("{0}: {1} asked, {2} still owed.").format(row["invoice"], row["amount"], flt(invoice.outstanding_amount, 2))

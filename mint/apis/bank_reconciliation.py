@@ -427,6 +427,8 @@ def create_bank_entry_and_reconcile(bank_transaction_name: str | int,
             "cost_center": cost_center
         })
 
+    # //// Neoffice — a bank account in euros could not record its own fees: see _book_rows_in_their_currency
+    _book_rows_in_their_currency(bank_entry, bank_transaction.currency)
     bank_entry.insert()
     bank_entry.submit()
 
@@ -1257,6 +1259,60 @@ def get_draft_je_difference(bank_transaction_name: str, journal_entry_name: str)
         # //// Neoffice — can_complete now comes from the has_difference/can_complete facts computed above (59ee9f8)
         "can_complete": can_complete,
     }
+
+
+# //// Neoffice — added: upstream (« TODO: Multi currency support », still there in ERPNext v16) writes the amount of the
+# //// bank line on every row as it is. On a bank account in euros ERPNext refused the entry (« Please check Multi Currency
+# //// option to allow accounts with other currency »): the fees of such an account could not be recorded from the bank
+# //// screen at all. The rows arrive in the currency of the bank line, which is what the person reads and types; each one is
+# //// booked in the currency of its account, at the rate of the day. Nothing is touched when everything is in the currency
+# //// of the company. To be dropped the day upstream does it.
+def _book_rows_in_their_currency(entry, currency: str):
+    """Book the rows of a journal entry, given in the currency of the bank line, in the currency of each account."""
+    from erpnext.setup.utils import get_exchange_rate
+
+    own = frappe.get_cached_value("Company", entry.company, "default_currency")
+    currencies = {row.account: frappe.get_cached_value("Account", row.account, "account_currency") or own for row in entry.accounts}
+    currency = currency or own
+    if {currency, *currencies.values()} == {own}:
+        return
+
+    def rate_of(foreign):
+        rate = 1.0 if foreign == own else flt(get_exchange_rate(foreign, own, entry.posting_date))
+        if not rate:
+            frappe.throw(
+                _(
+                    "Unable to find exchange rate for {0} to {1} for key date {2}. Please create a Currency Exchange record manually"
+                ).format(foreign, own, entry.posting_date)
+            )
+        return rate
+
+    def left():
+        return flt(sum(flt(row.debit) for row in entry.accounts) - sum(flt(row.credit) for row in entry.accounts), 2)
+
+    # an entry that does not balance as it was typed is ERPNext's to refuse, never ours to round away
+    balanced = not flt(
+        sum(flt(row.debit_in_account_currency) - flt(row.credit_in_account_currency) for row in entry.accounts), 2
+    )
+    line_rate = rate_of(currency)
+    entry.multi_currency = 1
+    for row in entry.accounts:
+        row.account_currency = currencies[row.account]
+        row.exchange_rate = line_rate if row.account_currency == currency else rate_of(row.account_currency)
+        for side in ("debit", "credit"):
+            amount = flt(row.get(f"{side}_in_account_currency"))
+            booked = flt(amount * line_rate, 2)
+            row.set(side, booked)
+            row.set(f"{side}_in_account_currency", amount if row.account_currency == currency else flt(booked / row.exchange_rate, 2))
+
+    # each row is rounded to the cent by itself: a base and its VAT can make one cent more, or less, than the bank row
+    gap = left()
+    rows = [row for row in entry.accounts if row.account_currency == own]
+    if balanced and gap and rows:
+        row = max(rows, key=lambda r: max(flt(r.debit), flt(r.credit)))
+        side, gap = ("debit", -gap) if flt(row.debit) else ("credit", gap)
+        row.set(side, flt(row.get(side) + gap, 2))
+        row.set(f"{side}_in_account_currency", row.get(side))
 
 
 def _bank_row_follows_the_rest(entries: list, withdrawal: bool):
