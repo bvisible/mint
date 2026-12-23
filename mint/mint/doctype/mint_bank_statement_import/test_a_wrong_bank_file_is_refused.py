@@ -166,6 +166,29 @@ class TestAWrongBankFileIsRefused(FrappeTestCase):
 		doc = self._read(whole, doc)
 		self.assertEqual((doc.status, doc.error or "", len(doc.transactions)), ("Not Started", "", 1))
 
+	def test_a_file_refused_is_not_validated_until_it_is_read_again(self):
+		whole = statement(entry(1, "10.00"))
+		doc = self._refused(whole[:-3])
+		with as_role("accountant"), self.assertRaises(frappe.ValidationError) as raised:
+			doc.submit()
+		self.assertIn(doc.error, str(raised.exception))
+		doc.reload()
+		self.assertEqual((doc.status, doc.docstatus), ("Error", 0))
+		doc = self._read(whole, doc)
+		with as_role("accountant"):
+			doc.submit()
+		self.assertEqual((doc.reload().status, doc.docstatus), ("Completed", 1))
+
+	def test_a_wrong_file_put_after_a_right_one_does_not_import_the_lines_of_the_first(self):
+		doc = self._read(statement(entry(1, "10.00")))
+		with as_role("accountant"), patch.object(
+			importer, "_read_file_content", lambda url: statement(entry(2, "20.00"))[:-3].encode()
+		), self.assertRaises(frappe.ValidationError):
+			importer.parse_xml_content(doc.name)
+		with as_role("accountant"), self.assertRaises(frappe.ValidationError):
+			doc.reload().submit()
+		self.assertFalse(frappe.db.exists("Bank Transaction", {"reference_number": ["like", "WRONGFILE-%"]}))
+
 	def test_a_file_with_a_prefix_on_its_elements_or_a_character_after_its_end_is_whole(self):
 		self.assertFalse(importer._is_cut("<?xml version='1.0'?><!-- a --><ns2:Document><ns2:A/></ns2:Document>\n\x1a"))
 		self.assertFalse(importer._is_cut(""))  # no file at all is said otherwise
