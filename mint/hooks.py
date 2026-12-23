@@ -161,8 +161,16 @@ doctype_list_js = {
 # //// Neoffice — an address of the bank that still says /mint (sent by the hub, which serves Frappe 15 too) is kept as
 # //// /banking: what compares an address does not follow the redirection below (old_address.py).
 doc_events = {
-	doctype: {"before_validate": "mint.old_address.before_validate"}
-	for doctype in ("App Customization", "Cockpit Favorite", "Nora Learn", "Workspace")
+	**{
+		doctype: {"before_validate": "mint.old_address.before_validate"}
+		for doctype in ("App Customization", "Cockpit Favorite", "Nora Learn", "Workspace")
+	},
+	# //// Neoffice — added: a payment made again with its difference booked comes back as it was when its match is undone, from
+	# //// any screen (ours, ERPNext's on Frappe 16, the bank line itself). Upstream only takes it off the line, and the booked
+	# //// difference stayed in the accounts without a word.
+	"Bank Transaction": {
+		"on_update_after_submit": "mint.apis.voucher_difference.give_back_what_left",
+	},
 }
 
 # Scheduled Tasks

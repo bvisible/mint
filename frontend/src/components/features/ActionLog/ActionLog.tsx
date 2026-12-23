@@ -25,6 +25,7 @@ import { toast } from 'sonner'
 import { getErrorMessage } from '@/lib/frappe'
 import ErrorBanner from '@/components/ui/error-banner'
 import SelectedTransactionDetails from '../BankReconciliation/SelectedTransactionDetails'
+import PaymentGivenBack from '../BankReconciliation/PaymentGivenBack' //// Neoffice — see its header
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 const ActionLog = () => {
@@ -471,6 +472,8 @@ const CancelActionLogItem = ({ item, type, timestamp, bank }: { item: ActionLogI
                         <TableCell><JournalEntryAccountsTable item={item} bank={bank} /></TableCell>
                     </TableRow>}
                 </Table>
+                {/* //// Neoffice — see the marker on the import: a payment whose difference was booked comes back as it was. */}
+                {type === 'match' && isOpen && <PaymentGivenBack transaction={item.bankTransaction.name} currency={item.bankTransaction.currency || getCompanyCurrency(item.bankTransaction.company ?? '')} />}
             </div>
             <AlertDialogFooter>
                 <AlertDialogCancel disabled={loading}>

@@ -10,8 +10,6 @@
 import json
 
 import frappe
-# //// Neoffice — on Frappe 16 the undoing of a match is ERPNext's; the question before it is ours (reconcile_vouchers).
-from erpnext.accounts.doctype.bank_transaction.bank_transaction import unreconcile_transaction
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from frappe.tests.roles import as_role
 from frappe.utils import flt, getdate, nowdate
@@ -21,6 +19,16 @@ from mint.apis import statement_follow_up as follow_up
 from mint.apis import voucher_difference as vd
 from mint.apis.test_payment_gap import COMPANY, LEDGER
 from mint.apis.test_payment_gap_import import GapImportCase
+
+# //// Neoffice — the undoing of a match is ERPNext's on Frappe 16, ours on Frappe 15; the question and the payment given back are ours on both.
+try:
+	from erpnext.accounts.doctype.bank_transaction.bank_transaction import (
+		unreconcile_transaction,
+		unreconcile_transaction_entry,
+	)
+except ImportError:
+	from mint.apis.bank_reconciliation import undo_reconciliation_action as unreconcile_transaction_entry
+	from mint.apis.bank_reconciliation import unreconcile_transaction
 
 
 class BankLineCase(GapImportCase):
@@ -183,15 +191,81 @@ class TestVoucherDifference(BankLineCase):
 		self._match(line, entry, difference="awaiting")
 		self.assertEqual(self._state(line), ("Reconciled", 0))
 
-	def test_undoing_the_match_gives_the_line_back_and_keeps_the_corrected_payment(self):
+	# -- undoing the match --------------------------------------------------------------------------------------------------
+
+	def _booked(self):
+		"""A payment of 100 matched with a line of 98, its difference booked: the line, the payment made again, what is owed."""
+		owed = self._owed("Sales Invoice", self.sales)
 		payment, line = self._payment(100), self._bank_line(98)
 		self._match(line, payment, difference="booked", difference_account=self.expense)
-		again = frappe.db.get_value("Payment Entry", {"amended_from": payment.name})
-		with as_role("accountant"):
-			unreconcile_transaction(line.name)
+		return line, frappe.db.get_value("Payment Entry", {"amended_from": payment.name}), flt(owed - 100, 2)
+
+	def _back_as_it_was(self, line, again, owed):
 		self.assertEqual(self._state(line), ("Unreconciled", 98))
-		self.assertEqual(frappe.db.get_value("Payment Entry", again, "docstatus"), 1)
-		self.assertFalse(self._cleared(again))
+		self.assertEqual(frappe.db.get_value("Payment Entry", again, "docstatus"), 2)
+		back = frappe.get_doc("Payment Entry", {"amended_from": again})
+		self.assertEqual((back.docstatus, back.paid_amount, back.received_amount), (1, 100, 100))
+		self.assertEqual((len(back.deductions), back.clearance_date), (0, None))
+		self.assertEqual(self._owed("Sales Invoice", self.sales), owed)
+		# nothing of the difference stays on its account
+		vouchers = frappe.get_all("Payment Entry", filters={"name": ("in", [again, back.name])}, pluck="name")
+		booked = frappe.get_all(
+			"GL Entry", filters={"voucher_no": ("in", vouchers), "account": self.expense, "is_cancelled": 0}
+		)
+		self.assertFalse(booked)
+		return back
+
+	def test_undoing_the_match_gives_the_payment_back_without_its_difference(self):
+		line, again, owed = self._booked()
+		with as_role("accountant"):
+			said = vd.get_payments_given_back(line.name)
+			unreconcile_transaction(line.name)
+		self.assertEqual(said, [{"voucher": again, "amount": 100, "difference": 2}])
+		back = self._back_as_it_was(line, again, owed)
+		# matched again and undone again, it is a payment like any other
+		self._match(line, back, difference="awaiting")
+		with as_role("accountant"):
+			self.assertEqual(vd.get_payments_given_back(line.name), [])
+			unreconcile_transaction(line.name)
+		self.assertEqual(frappe.db.get_value("Payment Entry", back.name, "docstatus"), 1)
+
+	def test_undoing_it_from_the_history_does_the_same(self):
+		line, again, owed = self._booked()
+		with as_role("accountant"):
+			unreconcile_transaction_entry(line.name, "Payment Entry", again)
+		self._back_as_it_was(line, again, owed)
+
+	def test_a_corrected_payment_the_person_cancels_is_not_made_again(self):
+		line, again, _owed = self._booked()
+		with as_role("accountant"):
+			frappe.get_doc("Payment Entry", again).cancel()
+		self.assertEqual(self._state(line), ("Unreconciled", 98))
+		self.assertFalse(frappe.db.exists("Payment Entry", {"amended_from": again}))
+
+	def test_a_payment_amended_by_hand_stays_as_the_person_left_it(self):
+		payment, line = self._payment(100), self._bank_line(98)
+		with as_role("accountant"):
+			frappe.get_doc("Payment Entry", payment.name).cancel()
+			amended = frappe.copy_doc(payment)
+			amended.amended_from = payment.name
+			amended.paid_amount = amended.received_amount = 98
+			amended.references[0].allocated_amount = 98
+			amended.insert()
+			amended.submit()
+		self._match(line, amended)
+		with as_role("accountant"):
+			self.assertEqual(vd.get_payments_given_back(line.name), [])
+			unreconcile_transaction(line.name)
+		self.assertEqual(frappe.db.get_value("Payment Entry", amended.name, "docstatus"), 1)
+
+	def test_a_request_cannot_say_that_the_payment_was_just_made_for_the_line(self):
+		payment, line = self._payment(100), self._bank_line(60)
+		vouchers = json.dumps([{"payment_doctype": "Payment Entry", "payment_name": payment.name, "amount": 0}])
+		with as_role("accountant"), self.assertRaises(frappe.ValidationError):
+			frappe.call(
+				br.reconcile_vouchers, bank_transaction_name=line.name, vouchers=vouchers, is_new_voucher=1
+			)
+		self.assertEqual(self._state(line), ("Unreconciled", 60))
 
 	# -- what does not change ---------------------------------------------------------------------------------------------
 
@@ -209,6 +283,8 @@ class TestVoucherDifference(BankLineCase):
 		for role in ("Guest", "sales_user"):
 			with self.subTest(role), as_role(role), self.assertRaises(frappe.PermissionError):
 				vd.get_voucher_difference(line.name, "Payment Entry", payment.name)
+			with self.subTest(role), as_role(role), self.assertRaises(frappe.PermissionError):
+				vd.get_payments_given_back(line.name)
 
 	def test_somebody_who_may_not_match_changes_nothing_and_learns_no_sum(self):
 		payment, line = self._payment(100), self._bank_line(98)

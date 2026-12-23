@@ -25,22 +25,18 @@ from mint.apis.vat_utils import calculate_journal_entry_with_vat
 
 # //// Neoffice — the method the bank screen of ERPNext calls at « Reconcile ». Same name, same arguments and same refusal as on
 # //// version-15; the matching itself is ERPNext's. The rights are asked here first, as ERPNext asks them: the refusal says a sum,
-# //// and an answer may cancel the payment and make it again, both before ERPNext is reached.
+# //// and an answer may cancel the payment and make it again, both before ERPNext is reached. ERPNext's `is_new_voucher` is no
+# //// argument here: a request could say of any payment that it was just made for the line, and skip the question.
 @frappe.whitelist(methods=["POST"])
 def reconcile_vouchers(
     bank_transaction_name: str | int,
     vouchers: str,
-    is_new_voucher: bool = False,
     difference: str | None = None,
     difference_account: str | None = None,
 ):
     """Match a bank line with entries that exist. An entry that says MORE than the line is matched only once `difference` says
     what becomes of the rest: « awaiting » (it comes in another transfer) or « booked » (on `difference_account`)."""
     from mint.apis import voucher_difference
-
-    # an entry just made for this line carries the sum of the line
-    if is_new_voucher:
-        return match_vouchers(bank_transaction_name, vouchers, is_new_voucher=True)
 
     transaction = frappe.get_doc("Bank Transaction", str(bank_transaction_name))
     transaction.check_permission("write")
@@ -239,7 +235,8 @@ def create_bank_entry_and_reconcile(bank_transaction_name: str | int,
     else:
         paid_amount = bank_transaction.withdrawal
 
-    transaction = reconcile_vouchers(bank_transaction_name, json.dumps([{
+    # //// Neoffice — match_vouchers: ERPNext's reconcile_vouchers, whose question is for a person's choice (see the block marker).
+    transaction = match_vouchers(bank_transaction_name, json.dumps([{
         "payment_doctype": "Journal Entry",
         "payment_name": bank_entry.name,
         "amount": paid_amount,
@@ -933,7 +930,8 @@ def complete_draft_je_and_reconcile(bank_transaction_name: str,
         "payment_doctype": "Journal Entry",
         "payment_name": je.name,
         "amount": paid_amount,
-    }]), is_new_voucher=False)
+        # //// Neoffice — is_new_voucher is no longer an argument (see reconcile_vouchers).
+    }]))
     return {
         "transaction": transaction,
         "journal_entry": je.name,
