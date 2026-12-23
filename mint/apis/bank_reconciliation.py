@@ -561,6 +561,10 @@ def calculate_deductions_with_vat(
         - total_deductions: Total amount of all deductions
         - has_vat: Boolean indicating if VAT lines were added
     """
+    # //// Neoffice — the rates and the tax accounts of the company are for whoever may record the payment they are deducted from:
+    # //// without this line any signed-in account read them, a customer of the portal included.
+    frappe.has_permission("Payment Entry", ptype="create", throw=True)
+
     from mint.apis.vat_utils import (
         get_company_vat_method,
         get_account_tax_info,

@@ -111,3 +111,8 @@ class TestTheBankScreenOfErpnext(FrappeTestCase):
 		self.assertEqual([row["description"] for row in empty], ["", f"TVA - {self.expense}"])
 		self.assertEqual(named[1]["description"], "TVA - Discount")
 		self.assertEqual([flt(row["amount"], 2) for row in empty], [10.0, 0.81])
+
+	def test_the_vat_of_a_charge_is_not_told_to_a_customer_of_the_portal(self):
+		charge = {"account": self.expense, "amount": 10.81, "description": "", "cost_center": None}
+		with as_role("portal_customer"):
+			self.assertRaises(frappe.PermissionError, br.calculate_deductions_with_vat, [charge], company=self.company)
