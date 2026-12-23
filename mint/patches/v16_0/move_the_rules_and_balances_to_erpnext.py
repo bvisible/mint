@@ -167,8 +167,8 @@ def copy_the_settings():
 	table = frappe.qb.DocType("Singles")
 	chosen = dict(frappe.qb.from_(table).select(table.field, table.value).where(table.doctype == SETTINGS).run())
 	for field, (ours, theirs) in SETTINGS_OF_BOTH.items():
-		there = frappe.db.get_single_value("Accounts Settings", field)
-		if there is not None and cint(there) != theirs:
+		# 0 is nobody's choice there: the move saves Accounts Settings, which writes 0 in every field born that day
+		if cint(frappe.db.get_single_value("Accounts Settings", field)) not in (0, theirs):
 			continue  # somebody chose on ERPNext's side already
 		value = ours if chosen.get(field) in (None, "") else cint(chosen[field])
 		frappe.db.set_single_value("Accounts Settings", field, value)

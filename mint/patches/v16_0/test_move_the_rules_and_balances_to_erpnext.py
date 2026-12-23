@@ -190,7 +190,14 @@ class TestACompanyFindsItsBankAsItLeftIt(FrappeTestCase):
 		self.assertEqual(self._settings(7, 1), (7, 1), "what the company had chosen")
 		self.assertEqual(self._settings(0, 0), (0, 0), "0 is a choice: the same day only")
 		self.assertEqual(self._settings(None, None), (4, 0), "nothing chosen: what Mint did then, not what ERPNext does")
-		self.assertEqual(self._settings(7, 1, erpnext_days=10, erpnext_automatic=0), (10, 0), "chosen in ERPNext's settings already")
+		self.assertEqual(self._settings(7, 1, erpnext_days=10), (10, 1), "chosen in ERPNext's settings already")
+
+	def test_a_zero_written_by_the_move_is_nobodys_choice(self):
+		# the move from Frappe 15 saves Accounts Settings, which writes 0 in every field born that day: read as a choice, it
+		# would match a transfer on its own day only, and leave the rules off at a company that had them on
+		self.assertEqual(self._settings(4, 1, erpnext_days=0, erpnext_automatic=0), (4, 1))
+		self.assertEqual(self._settings(None, None, erpnext_days=0, erpnext_automatic=0), (4, 0))
+		self.assertEqual(self._settings(0, 0, erpnext_days=0, erpnext_automatic=0), (0, 0), "0 chosen in Mint stays 0")
 
 	def test_the_links_of_a_companys_own_page_lead_to_the_same_place(self):
 		page = frappe.get_doc(
