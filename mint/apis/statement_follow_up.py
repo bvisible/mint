@@ -133,23 +133,28 @@ def _source(statement) -> str:
 
 
 def _vouchers(bank_line: str) -> list[dict]:
-	"""The entries a reconciled bank line is linked to, with who made them and when."""
+	"""The entries a reconciled bank line is linked to, with who linked them and when. An entry made for the line was linked
+	as it was made. An entry that existed before was linked later, by somebody else perhaps: the screen said « reconciled on »
+	the day the payment was typed, eight days before the line came in (asked on 2026-12-23); the link itself says it."""
 	rows = frappe.get_all(
 		"Bank Transaction Payments",
 		filters={"parent": bank_line, "parenttype": "Bank Transaction"},
-		fields=["payment_document", "payment_entry", "allocated_amount"],
+		fields=["payment_document", "payment_entry", "allocated_amount", "reconciliation_type", "modified", "modified_by"],
 		order_by="idx",
 	)
 	vouchers = []
 	for row in rows:
-		made = frappe.db.get_value(row.payment_document, row.payment_entry, ["owner", "creation"], as_dict=True)
+		by, on = row.modified_by, row.modified
+		if row.reconciliation_type == "Voucher Created":
+			made = frappe.db.get_value(row.payment_document, row.payment_entry, ["owner", "creation"], as_dict=True)
+			by, on = (made.owner, made.creation) if made else (None, None)
 		vouchers.append(
 			{
 				"doctype": row.payment_document,
 				"name": row.payment_entry,
 				"amount": row.allocated_amount,
-				"by": made.owner if made else None,
-				"on": made.creation if made else None,
+				"by": by,
+				"on": on,
 			}
 		)
 	return vouchers

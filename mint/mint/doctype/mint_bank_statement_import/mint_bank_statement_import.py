@@ -794,9 +794,15 @@ def _find_existing_payment_entry(reference, transaction, amount, is_withdrawal, 
 			if inv_list:
 				# //// Neoffice — see the docstatus param marker above: #1410, draft lookup uses the same query
 				for inv_name in inv_list:
-					pe = frappe.db.get_value("Payment Entry",
-						{"reference_no": inv_name, "docstatus": docstatus, "company": company}, "name")
-					if pe:
+					# //// Neoffice — a VALIDATED payment found by the name of its invoice must be the payment of this line: of
+					# //// its sum, and matched with no other line. Without it a customer who paid the same invoice twice had
+					# //// the second transfer matched with the payment of the first, or with one of another sum, and the
+					# //// line said « Paid ». A draft keeps the rule of #1410: whatever its sum, it is left to a person.
+					filters = {"reference_no": inv_name, "docstatus": docstatus, "company": company}
+					if docstatus == 1:
+						filters["paid_amount"] = amount
+					pe = frappe.db.get_value("Payment Entry", filters, "name")
+					if pe and not (docstatus == 1 and frappe.db.exists("Bank Transaction Payments", {"payment_entry": pe})):
 						return pe
 		except:
 			pass

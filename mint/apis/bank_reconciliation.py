@@ -12,6 +12,8 @@ import datetime
 # //// stays here: the VAT of an entry, the draft made from a scanned ticket, the drafts among the vouchers. Upstream's own
 # //// copies of the reconciliation, the transfer, the payment entry and their undoing are gone from this branch: the bank
 # //// screen calls ERPNext's methods, and so do we. A change made to one of them on version-15 has nothing to change here.
+# //// One rule of version-15 is therefore not asked on this screen yet: what becomes of the difference when a payment says more
+# //// than the bank line (voucher_difference.py). ERPNext's screen matches the smaller of the two sums without a question.
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import reconcile_vouchers
 from erpnext import get_default_cost_center
 # //// Neoffice — added (10998d9). vat_utils.py is a file we added: Swiss VAT is extracted

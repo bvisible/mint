@@ -193,7 +193,10 @@ export const useRefreshUnreconciledTransactions = () => {
             mutate(`bank-reconciliation-unreconciled-transactions-${selectedBank?.name}-${dates.fromDate}-${dates.toDate}`)
             mutate(`bank-reconciliation-account-closing-balance-${selectedBank?.name}-${dates.toDate}`)
             // Update the matching vouchers for the selected transaction
-            mutate(`bank-reconciliation-vouchers-${transaction.name}-${dates.fromDate}-${dates.toDate}-${matchFilters.join(',')}`)
+            //// Neoffice — by the start of the key: ours ends on the Include Drafts switch (88a7d8b), so upstream's exact key matched
+            //// nothing and the voucher just matched stayed in the list.
+            const vouchersKey = `bank-reconciliation-vouchers-${transaction.name}-${dates.fromDate}-${dates.toDate}-${matchFilters.join(',')}`
+            mutate((key) => typeof key === "string" && key.startsWith(vouchersKey))
             return
         }
 
@@ -253,16 +256,24 @@ export const useReconcileTransaction = () => {
 
     const addToActionLog = useUpdateActionLog()
 
-    const reconcileTransaction = (transaction: UnreconciledTransaction, voucher: LinkedPayment) => {
+    //// Neoffice — `answer` added: what becomes of the difference when the voucher says more than the line (VoucherDifferenceModal).
+    //// The server refuses such a match without it. `done` closes the question once the line is matched, and not before: a refusal
+    //// leaves it open with its toast.
+    const reconcileTransaction = (transaction: UnreconciledTransaction, voucher: LinkedPayment, answer?: { difference: string, account?: string }, done?: () => void) => {
 
         call({
             bank_transaction_name: transaction.name,
+            //// Neoffice — see the marker above.
+            ...(answer ? { difference: answer.difference, difference_account: answer.account } : {}),
             vouchers: JSON.stringify([{
                 "payment_doctype": voucher.doctype,
                 "payment_name": voucher.name,
                 "amount": voucher.paid_amount
             }])
         }).then((res) => {
+            //// Neoffice — a payment made again for what the bank moved has a new name: the line names it, the history follows it.
+            const linked = res.message.payment_entries?.at(-1)?.payment_entry ?? voucher.name
+            done?.()
             addToActionLog({
                 type: 'match',
                 timestamp: (new Date()).getTime(),
@@ -272,7 +283,8 @@ export const useReconcileTransaction = () => {
                         bankTransaction: res.message,
                         voucher: {
                             reference_doctype: voucher.doctype,
-                            reference_name: voucher.name,
+                            //// Neoffice — see the marker above: upstream logs voucher.name.
+                            reference_name: linked,
                             reference_no: voucher.reference_no,
                             reference_date: voucher.reference_date,
                             posting_date: voucher.posting_date,

@@ -77,6 +77,22 @@ class TestLineInvoices(GapImportCase):
 		self.assertNotIn(a, listed)
 		self.assertTrue(listed[b]["same_amount"])
 
+	def test_the_slip_of_a_paid_invoice_paid_a_second_time_names_the_invoice_and_its_customer(self):
+		# the import looks for a reference among the invoices still owed: it named nothing, and the line said nothing either
+		reference = frappe.db.get_value("Sales Invoice", self.sales, "scor_reference")
+		frappe.db.set_value("Sales Invoice", self.sales, "outstanding_amount", 0)
+		line = self._line("Sales Invoice", self.sales, 40, remittance_reference=reference)
+		line.update(invoice_matches="", party_match="", party_name="NOBODY KNOWS THIS NAME")
+		shown = line_invoices.get_candidates(self._import(line).transactions[0].bank_transaction)
+		self.assertEqual((shown["reason"], shown["paid_invoice"], shown["show"]), ("paid", self.sales, True))
+		self.assertEqual((shown["party"], shown["party_source"]), (self._customer(), "reference"))
+
+	def test_a_reference_nobody_knows_names_no_invoice(self):
+		line = self._line("Sales Invoice", self.sales, 40, remittance_reference="RF00NOBODY0000")
+		line.update(invoice_matches="", party_match="", party_name="NOBODY KNOWS THIS NAME")
+		shown = line_invoices.get_candidates(self._import(line).transactions[0].bank_transaction)
+		self.assertEqual((shown["reason"], shown["paid_invoice"], shown["show"]), ("none", None, False))
+
 	def test_a_payer_known_only_by_its_iban_is_found_by_it(self):
 		customer = self._customer()
 		owed = self._owed("Sales Invoice", self.sales)
