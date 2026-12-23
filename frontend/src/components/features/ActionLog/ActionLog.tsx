@@ -225,11 +225,16 @@ const JournalEntryAccountsTable = ({ item, bank }: { item: ActionLogItem, bank?:
 
     const accounts = useMemo(() => {
 
-        const allAccounts = (item.voucher.doc as JournalEntry).accounts
+        //// Neoffice — the entry may be missing: the lines kept in the browser before the server answered it hold its name alone,
+        //// and reading its accounts left the whole page blank.
+        const allAccounts = (item.voucher.doc as JournalEntry | undefined)?.accounts ?? []
 
         return allAccounts.filter((acc) => bank ? acc.account !== bank.account : true)
 
     }, [item, bank])
+
+    //// Neoffice — nothing to tell about an entry that is not here: its name and its amount are on the line.
+    if (accounts.length === 0) return null
 
     return <>
         {accounts.length === 1 ? <span className='text-sm'>{accounts[0].account}</span> :
