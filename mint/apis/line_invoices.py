@@ -16,7 +16,7 @@ import json
 import frappe
 from frappe import _
 from frappe.query_builder.functions import Replace
-from frappe.utils import flt, getdate
+from frappe.utils import date_diff, flt
 
 from mint.apis import payment_gap
 from mint.apis import statement_follow_up as follow_up
@@ -25,6 +25,8 @@ from mint.apis import statement_follow_up as follow_up
 CENT = 0.005
 # the open invoices of a party offered at most: older ones first, a person with more picks them in the payment window
 MAX_INVOICES = 100
+# a payment typed by hand for the money of a bank line has a date near the line's: the one of the month before is another payment
+SAME_MONEY_DAYS = 15
 
 
 def _recognised(line) -> list[str]:
@@ -291,16 +293,21 @@ def _as_list(allocations) -> list[dict]:
 def _entry(bank_line, doctype: str, party_type: str, party: str, allocations: list[dict]):
 	"""The payment entry (not saved) that settles these invoices with the amount of the bank line, the invoices split as chosen."""
 	from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry, get_reference_details
+	from erpnextswiss.erpnextswiss.payment_terms import entry_plan
 
 	ledger_account = frappe.get_cached_value("Bank Account", bank_line.bank_account, "account")
 	reference = bank_line.reference_number or bank_line.name
 	first = allocations[0]
+	# ERPNext takes an early payment discount by itself on the date it is given: an invoice of 100 paid whole within its ten days
+	# was booked with a discount of 2 that nobody gave, and those 2 stayed open on the party (2026-12-24). The plan says what to
+	# hand it so that the entry pays the row, the discount taken only when the row is net of it (as payment_gap.book does).
+	plan = entry_plan(frappe.get_doc(doctype, first["invoice"]), bank_line.currency, first["amount"], bank_line.date)
 	pe = get_payment_entry(
 		doctype,
 		first["invoice"],
-		party_amount=first["amount"],
+		party_amount=plan.party_amount,
 		bank_account=ledger_account,
-		reference_date=bank_line.date,
+		reference_date=plan.reference_date,
 		reference_no=reference,
 	)
 	for row in allocations[1:]:
@@ -375,10 +382,9 @@ def _reconcile(bank_transaction: str, entry) -> dict:
 	)
 
 
-@frappe.whitelist(methods=["POST"])
-def settle(bank_transaction: str, allocations: list | str, party: str, draft: int | str = 0) -> dict:
-	"""One payment, one or several invoices: the payment entry is made with the split the person chose, then validated and
-	reconciled with the bank line, or left as a DRAFT (`draft`) that the person opens and corrects before validating."""
+def _payment_for(bank_transaction: str, allocations: list | str, party: str):
+	"""The payment (not saved) for this split, and its bank line: what `preview` shows and `settle` writes. Refuses a person
+	without the right, a line already dealt with, and a split that is not sound."""
 	follow_up._check_rights()
 	frappe.has_permission("Payment Entry", "create", throw=True)
 	frappe.has_permission("Bank Transaction", "write", bank_transaction, throw=True)
@@ -390,9 +396,108 @@ def settle(bank_transaction: str, allocations: list | str, party: str, draft: in
 	party_type = "Customer" if receiving else "Supplier"
 	split = _as_list(allocations)
 	_check_allocations(bank_line, doctype, party, split)
-	pe = _entry(bank_line, doctype, party_type, party, split)
+	return _entry(bank_line, doctype, party_type, party, split), bank_line
+
+
+def _check_goes_whole_to_the_invoices(entry) -> None:
+	"""The whole sum settles the invoices chosen, or throws. ERPNext leaves an invoice on hold off the payment: its money was
+	booked as an advance and the invoice stayed due, without a word. A draft is not refused: the person corrects it."""
+	entry.set_exchange_rate()
+	entry.set_amounts()
+	if flt(entry.unallocated_amount, 2) or flt(entry.difference_amount, 2):
+		frappe.throw(_("This payment cannot be recorded here: use the payment window."))
+
+
+def _may_be_this_money(entry, bank_line) -> list[dict]:
+	"""The payments of the party that are on no bank line and may already be the money of this one: prepared for it (its
+	reference), a draft for one of the invoices, or the same sum on the same account within two weeks. The list under the card
+	shows them to a person on the screen; whoever is only told of the payment to come has to be told of them too."""
+	drafts = frappe.get_all(
+		"Payment Entry Reference",
+		filters={"docstatus": 0, "reference_name": ("in", [row.reference_name for row in entry.references])},
+		pluck="parent",
+	)
+	side = "paid_to" if entry.payment_type == "Receive" else "paid_from"
+	rows = frappe.get_list(
+		"Payment Entry",
+		filters={
+			"company": entry.company,
+			"payment_type": entry.payment_type,
+			"party_type": entry.party_type,
+			"party": entry.party,
+			"docstatus": ("<", 2),
+			"clearance_date": ("is", "not set"),
+		},
+		fields=["name", "docstatus", "paid_amount", "posting_date", "reference_no", side],
+		order_by="posting_date desc, name desc",
+		limit_page_length=100,
+	)
+	alike = [
+		r
+		for r in rows
+		if r.name in drafts
+		or r.reference_no == entry.reference_no
+		or (
+			r[side] == entry.get(side)
+			and abs(flt(r.paid_amount) - flt(entry.paid_amount)) <= CENT
+			and abs(date_diff(r.posting_date, bank_line.date)) <= SAME_MONEY_DAYS
+		)
+	]
+	# matched for a part of it: it has no clearance date yet, and it is on a line all the same
+	on_a_line = frappe.get_all(
+		"Bank Transaction Payments",
+		filters={
+			"payment_document": "Payment Entry",
+			"payment_entry": ("in", [r.name for r in alike]),
+			"docstatus": ("<", 2),
+		},
+		pluck="payment_entry",
+	) if alike else []
+	return [
+		{"name": r.name, "draft": r.docstatus == 0, "amount": flt(r.paid_amount, 2), "date": r.posting_date}
+		for r in alike
+		if r.name not in on_a_line
+	]
+
+
+def preview(bank_transaction: str, allocations: list | str, party: str) -> dict:
+	"""What `settle` would write for this split, nothing written: the payment, what each invoice keeps owing, and the payments
+	that may already be this money. What `settle` refuses is refused here, before anybody is asked."""
+	frappe.has_permission("Payment Entry", "submit", throw=True)
+	entry, bank_line = _payment_for(bank_transaction, allocations, party)
+	_check_goes_whole_to_the_invoices(entry)
+	line = follow_up._import_line_of(bank_transaction)
+	paid = {}
+	for row in entry.references:
+		paid[row.reference_name] = paid.get(row.reference_name, 0) + flt(row.allocated_amount)
+	invoices = []
+	for name, amount in paid.items():
+		owed = frappe.db.get_value(entry.references[0].reference_doctype, name, "outstanding_amount")
+		invoices.append({"invoice": name, "paid": flt(amount, 2), "left": flt(flt(owed) - amount, 2)})
+	return {
+		"amount": flt(entry.paid_amount, 2),
+		"currency": bank_line.currency,
+		"account": entry.paid_to if entry.payment_type == "Receive" else entry.paid_from,
+		"date": bank_line.date,
+		"line_party": (line and line.party_name)
+		or frappe.db.get_value("Bank Transaction", bank_transaction, "bank_party_name"),
+		"party_name": frappe.db.get_value(entry.party_type, party, f"{entry.party_type.lower()}_name") or party,
+		"discount": flt(sum(abs(flt(row.amount)) for row in entry.deductions if not row.is_exchange_gain_loss), 2),
+		"invoices": invoices,
+		"may_be_this_money": _may_be_this_money(entry, bank_line),
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def settle(bank_transaction: str, allocations: list | str, party: str, draft: int | str = 0) -> dict:
+	"""One payment, one or several invoices: the payment entry is made with the split the person chose, then validated and
+	reconciled with the bank line, or left as a DRAFT (`draft`) that the person opens and corrects before validating."""
+	pe, _bank_line = _payment_for(bank_transaction, allocations, party)
+	as_draft = str(draft).lower() in ("1", "true")
+	if not as_draft:
+		_check_goes_whole_to_the_invoices(pe)
 	pe.insert()
-	if str(draft).lower() in ("1", "true"):
+	if as_draft:
 		return {"payment_entry": pe.name, "draft": True}
 	pe.submit()
 	_reconcile(bank_transaction, pe)

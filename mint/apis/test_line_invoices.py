@@ -6,10 +6,12 @@
 # //// Played on real invoices of the site, through the import, like the other tests of the follow-up of imports.
 
 import frappe
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from frappe.tests.roles import as_role
-from frappe.utils import flt
+from frappe.utils import add_days, flt, nowdate
 
 from mint.apis import line_invoices, statement_follow_up as follow_up
+from mint.apis.test_payment_gap import COMPANY, GAP_ACCOUNT, LEDGER
 from mint.apis.test_payment_gap_import import GapImportCase
 
 IBAN = "CH93 0076 2011 6238 5295 7"
@@ -236,6 +238,139 @@ class TestLineInvoices(GapImportCase):
 		with self.assertRaises(frappe.ValidationError):
 			line_invoices.submit_draft(bank_line, name)
 		self.assertEqual(frappe.db.get_value("Bank Transaction", bank_line, "status"), "Unreconciled")
+
+	# -- an early payment discount still open --------------------------------------------------------------------------------
+
+	def _with_a_discount(self, invoice, percent=2):
+		"""The terms of the invoice grant `percent` % for ten more days, and the company has an account for it."""
+		row = frappe.get_all("Payment Schedule", filters={"parent": invoice}, fields=["name", "payment_amount"], limit=1)
+		if not row:
+			self.skipTest("the invoice has no payment schedule")
+		terms = {"discount_type": "Percentage", "discount": percent, "discount_date": add_days(nowdate(), 10)}
+		frappe.db.set_value("Payment Schedule", row[0].name, {**terms, "outstanding": row[0].payment_amount})
+		frappe.db.set_value("Company", COMPANY, "default_discount_account", GAP_ACCOUNT)
+		frappe.clear_document_cache("Company", COMPANY)
+
+	def _settled_by_the_accountant(self, amount, invoice_type="Sales Invoice"):
+		"""The payment of a line of `amount` for the invoice, as the accountant makes it: the payment, what it still owes."""
+		invoice = self.sales if invoice_type == "Sales Invoice" else self.purchase
+		self._with_a_discount(invoice)
+		line = self._line(invoice_type, invoice, amount)
+		line["invoice_matches"] = ""
+		bank_line = self._import(line).transactions[0].bank_transaction
+		with as_role("accountant"):
+			made = line_invoices.settle(bank_line, [{"invoice": invoice, "amount": amount}], line["party_match"])
+		self.assertEqual(frappe.db.get_value("Bank Transaction", bank_line, "status"), "Reconciled")
+		return frappe.get_doc("Payment Entry", made["payment_entry"]), self._owed(invoice_type, invoice)
+
+	def test_an_invoice_paid_whole_within_its_discount_days_is_given_no_discount(self):
+		for invoice_type, invoice in (("Sales Invoice", self.sales), ("Purchase Invoice", self.purchase)):
+			with self.subTest(invoice_type):
+				owed = self._owed(invoice_type, invoice)
+				entry, left = self._settled_by_the_accountant(owed, invoice_type)
+				self.assertEqual((flt(entry.paid_amount, 2), left), (owed, 0))
+				self.assertEqual(([row.account for row in entry.deductions], flt(entry.unallocated_amount, 2)), ([], 0))
+
+	def test_an_invoice_paid_net_of_its_discount_is_settled_with_it(self):
+		owed = self._owed("Sales Invoice", self.sales)
+		total = flt(frappe.db.get_value("Sales Invoice", self.sales, "base_grand_total"))
+		net = flt(owed - flt(total * 0.02, 2), 2)
+		entry, left = self._settled_by_the_accountant(net)
+		self.assertEqual((flt(entry.paid_amount, 2), left, flt(entry.unallocated_amount, 2)), (net, 0, 0))
+		self.assertEqual([row.account for row in entry.deductions], [GAP_ACCOUNT])
+		self.assertEqual(flt(sum(row.amount for row in entry.deductions), 2), flt(owed - net, 2))
+
+	# -- what is shown before anything is written ----------------------------------------------------------------------------
+
+	def test_the_preview_says_what_the_payment_will_be_and_writes_nothing(self):
+		a, b, owed_a, owed_b = self._two()
+		part_b = flt(owed_b / 2, 2)
+		bank_line = self._bank_line(flt(owed_a + part_b, 2), invoices=[a, b], party_name="PAYER ON THE STATEMENT")
+		split = [{"invoice": a, "amount": owed_a}, {"invoice": b, "amount": part_b}]
+		payments = frappe.db.count("Payment Entry")
+		with as_role("accountant"):
+			shown = line_invoices.preview(bank_line, split, self._customer())
+			self.assertEqual(frappe.db.count("Payment Entry"), payments)
+			self.assertEqual(frappe.db.get_value("Bank Transaction", bank_line, "status"), "Unreconciled")
+			made = line_invoices.settle(bank_line, split, self._customer())
+		entry = frappe.get_doc("Payment Entry", made["payment_entry"])
+		self.assertEqual(
+			(shown["amount"], shown["account"], str(shown["date"]), shown["party_name"], shown["discount"]),
+			(flt(entry.paid_amount, 2), entry.paid_to, str(entry.posting_date), entry.party_name, 0),  # its name, not its number
+		)
+		self.assertEqual((shown["currency"], shown["line_party"]), ("CHF", "PAYER ON THE STATEMENT"))
+		self.assertEqual(
+			[(row["invoice"], row["paid"], row["left"]) for row in shown["invoices"]],
+			[(a, owed_a, self._owed("Sales Invoice", a)), (b, part_b, self._owed("Sales Invoice", b))],
+		)
+
+	def test_the_preview_refuses_what_the_payment_would(self):
+		owed = self._owed("Sales Invoice", self.sales)
+		bank_line, split = self._bank_line(owed, invoices=[]), [{"invoice": self.sales, "amount": owed}]
+		short = [{"invoice": self.sales, "amount": owed - 1}]
+		for allocations, party in (([], self._customer()), (short, self._customer()), (split, "NOBODY")):
+			with as_role("accountant"), self.assertRaises(frappe.ValidationError):
+				line_invoices.preview(bank_line, allocations, party)
+		with as_role("Guest"), self.assertRaises(frappe.PermissionError):
+			line_invoices.preview(bank_line, split, self._customer())
+
+	def test_a_supplier_invoice_on_hold_is_not_paid_without_a_word(self):
+		# ERPNext leaves it off the payment: the money was booked as an advance, and the invoice stayed due
+		owed = self._owed("Purchase Invoice", self.purchase)
+		frappe.db.set_value("Purchase Invoice", self.purchase, {"on_hold": 1, "release_date": add_days(nowdate(), 30)})
+		line = self._line("Purchase Invoice", self.purchase, owed)
+		line["invoice_matches"] = ""
+		bank_line = self._import(line).transactions[0].bank_transaction
+		split, supplier = [{"invoice": self.purchase, "amount": owed}], line["party_match"]
+		with as_role("accountant"), self.assertRaises(frappe.ValidationError):
+			line_invoices.settle(bank_line, split, supplier)
+		self.assertEqual(frappe.db.get_value("Bank Transaction", bank_line, "status"), "Unreconciled")
+		# a draft is prepared all the same: the person corrects it before validating
+		with as_role("accountant"):
+			made = line_invoices.settle(bank_line, split, supplier, draft=1)
+		self.assertEqual(frappe.db.get_value("Payment Entry", made["payment_entry"], "docstatus"), 0)
+
+	def test_a_payment_that_may_be_the_same_money_is_named_before_a_second_one(self):
+		owed = self._owed("Sales Invoice", self.sales)
+		bank_line, split = self._bank_line(owed, invoices=[]), [{"invoice": self.sales, "amount": owed}]
+		with as_role("accountant"):
+			before = line_invoices.preview(bank_line, split, self._customer())["may_be_this_money"]
+			typed = get_payment_entry("Sales Invoice", self.sales, party_amount=flt(owed / 2, 2), bank_account=LEDGER)
+			typed.reference_no, typed.reference_date = "TYPED BY HAND", nowdate()
+			typed.insert()
+			drafted = line_invoices.preview(bank_line, split, self._customer())["may_be_this_money"]
+		self.assertNotIn(typed.name, [row["name"] for row in before])
+		mine = next(row for row in drafted if row["name"] == typed.name)
+		self.assertEqual((mine["draft"], mine["amount"]), (True, flt(owed / 2, 2)))
+		# the same sum on another day is another payment, and one that is at the bank already is not this one
+		frappe.db.delete("Payment Entry Reference", {"parent": typed.name})
+		for values, named in (
+			({"paid_amount": owed}, True),
+			({"posting_date": add_days(nowdate(), -30)}, False),
+			({"posting_date": nowdate(), "clearance_date": nowdate()}, False),
+			({"clearance_date": None}, True),
+		):
+			frappe.db.set_value("Payment Entry", typed.name, values)
+			self.assertEqual(typed.name in self._named_for(bank_line, split), named, values)
+		# matched for a part on another line: it has no clearance date yet, and it is on a line
+		frappe.get_doc(
+			{
+				"doctype": "Bank Transaction Payments",
+				"parenttype": "Bank Transaction",
+				"parentfield": "payment_entries",
+				"parent": self._bank_line(5, invoices=[]),
+				"payment_document": "Payment Entry",
+				"payment_entry": typed.name,
+				"allocated_amount": 5,
+				"docstatus": 1,
+			}
+		).db_insert()
+		self.assertNotIn(typed.name, self._named_for(bank_line, split))
+
+	def _named_for(self, bank_line, split) -> list[str]:
+		with as_role("accountant"):
+			shown = line_invoices.preview(bank_line, split, self._customer())
+		return [row["name"] for row in shown["may_be_this_money"]]
 
 	# -- the rights --------------------------------------------------------------------------------------------------------
 
