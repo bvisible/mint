@@ -4249,6 +4249,10 @@ msgstr ""
 msgid "This party also has balances on other accounts, which are reconciled separately:"
 msgstr ""
 
+#: mint/apis/line_invoices.py:408
+msgid "This payment cannot be recorded here: use the payment window."
+msgstr ""
+
 #: mint/apis/payment_gap.py:272
 #, python-brace-format
 msgid "This payment is not to be passed by itself: {0}"
