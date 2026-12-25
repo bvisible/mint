@@ -235,9 +235,11 @@ const RuleList = ({ setSelectedRule, setIsNewRule }: { setSelectedRule: (rule: s
                 )}
             </div>
             <SheetFooter>
-                <Button type='button' onClick={() => setIsNewRule(true)}>
+                {/* //// Neoffice — not offered to someone the site refuses the rules to (#2921): the panel said
+                    //// « Permission Error » and still led to a form whose save was refused in its turn. */}
+                {!error && <Button type='button' onClick={() => setIsNewRule(true)}>
                     {_("Create a new rule")}
-                </Button>
+                </Button>}
                 <SheetClose asChild>
                     <Button type='button' variant='outline'>
                         {_("Close")}

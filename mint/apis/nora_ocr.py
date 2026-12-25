@@ -781,10 +781,12 @@ def check_ocr_processing_status(docname: str) -> dict:
         doc.ocr_status = "Completed"
         doc.status = "Completed"
         doc.save()
+        # //// Neoffice — #3467: the lines that are in the table. The rows read without a date are not, and they were
+        # //// counted here: « 380 transactions found » over a table of 367. The import names them (import_summary).
         return {
             "status": "Completed",
-            "count": len(transactions),
-            "message": _("{0} transactions extracted").format(len(transactions))
+            "count": len(doc.transactions),
+            "message": _("{0} transactions extracted").format(len(doc.transactions))
         }
 
     elif result.get("status") == "Failed":

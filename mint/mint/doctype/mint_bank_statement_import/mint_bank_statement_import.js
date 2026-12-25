@@ -51,8 +51,12 @@ frappe.ui.form.on("Mint Bank Statement Import", {
             toggle_file_type_fields(frm);
         }
 
-        if (frm.doc.import_summary && frm.doc.docstatus === 1) {
-            frm.dashboard.set_headline(frm.doc.import_summary, "green");
+        //// Neoffice — #3467: what a PDF gave (its totals, the rows read without a date) is also said before the validation,
+        //// where it can still be compared and corrected. It is text of the statement: written as text, one line each.
+        const to_compare = frm.doc.docstatus === 0 && frm.doc.file_type === "PDF" && frm.doc.ocr_status === "Completed";
+        if (frm.doc.import_summary && (frm.doc.docstatus === 1 || to_compare)) {
+            const summary = frappe.utils.escape_html(frm.doc.import_summary).replace(/\n/g, "<br>");
+            frm.dashboard.set_headline(summary, to_compare ? "orange" : "green");
         }
 
         if (frm.doc.docstatus === 0 && frm.doc.file && !frm.is_new()) {

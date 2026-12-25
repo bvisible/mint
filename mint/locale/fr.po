@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mint VERSION\n"
 "Report-Msgid-Bugs-To: support@thecommit.company\n"
-"POT-Creation-Date: 2026-12-24 09:23+0000\n"
+"POT-Creation-Date: 2026-12-25 09:31+0000\n"
 "PO-Revision-Date: 2025-10-28 16:42+0000\n"
 "Last-Translator: Claude Code <noreply@anthropic.com>\n"
 "Language: fr\n"
@@ -87,7 +87,7 @@ msgstr "Une partie de ce paiement est déjà rapprochée d'une autre ligne banca
 msgid "A partial payment is validated by a person."
 msgstr "Un paiement partiel est validé par une personne."
 
-#: mint/apis/line_invoices.py:356
+#: mint/apis/line_invoices.py:363
 msgid "A payment in a foreign currency is recorded in the payment window."
 msgstr "Un paiement en devise étrangère s'enregistre dans la fenêtre de paiement."
 
@@ -326,7 +326,7 @@ msgstr "Le montant n'est pas valide."
 msgid "An import already exists for this scan"
 msgstr "Un import existe déjà pour ce relevé"
 
-#: mint/apis/line_invoices.py:340
+#: mint/apis/line_invoices.py:347
 msgid "An invoice appears twice in the split."
 msgstr "Une facture figure deux fois dans la répartition."
 
@@ -2970,7 +2970,7 @@ msgstr "Autorisation refusée"
 msgid "Pick the invoices this payment settles"
 msgstr "Choisissez les factures que ce paiement règle"
 
-#: mint/apis/line_invoices.py:338
+#: mint/apis/line_invoices.py:345
 msgid "Pick the invoices this payment settles."
 msgstr "Choisissez les factures que ce paiement règle."
 
@@ -4199,7 +4199,7 @@ msgstr "La facture est soldée et {0} est déduit du chiffre d'affaires, sur le 
 msgid "The invoice {0} is no longer open: choose the invoices in the form."
 msgstr "La facture {0} n'est plus ouverte : choisissez les factures dans le formulaire."
 
-#: mint/apis/line_invoices.py:364
+#: mint/apis/line_invoices.py:371
 #, python-brace-format
 msgid "The invoices add up to {0}, the payment is {1}."
 msgstr "Les factures totalisent {0}, le paiement s'élève à {1}."
@@ -4256,7 +4256,7 @@ msgstr "Le paiement est enregistré en entier : {0} solde la facture et {1} rest
 msgid "The payment is cancelled and made again for {0}, with {1} on the account you choose. The invoice it settles stays settled. For a fee kept by the bank or a small loss."
 msgstr "Le paiement est annulé et refait pour {0}, avec {1} sur le compte que vous choisissez. La facture qu'il solde reste soldée. Pour des frais retenus par la banque ou une petite perte."
 
-#: mint/apis/line_invoices.py:427
+#: mint/apis/line_invoices.py:532
 #, python-brace-format
 msgid "The payment is {0}, the bank line {1}."
 msgstr "Le paiement est {0}, la ligne bancaire {1}."
@@ -4405,7 +4405,7 @@ msgstr "Cette année"
 msgid "This bank line did not come from an import."
 msgstr "Cette ligne bancaire ne provient pas d'un import."
 
-#: mint/apis/line_invoices.py:387 mint/apis/line_invoices.py:406
+#: mint/apis/line_invoices.py:393 mint/apis/line_invoices.py:511
 #: mint/apis/statement_follow_up.py:663
 msgid "This bank line is already dealt with."
 msgstr "Cette ligne bancaire est déjà traitée."
@@ -5304,7 +5304,7 @@ msgstr "us"
 msgid "{0} (e.g. {1})"
 msgstr "{0} (p. ex. {1})"
 
-#: mint/apis/gap_rule.py:145 mint/apis/line_invoices.py:330
+#: mint/apis/gap_rule.py:145 mint/apis/line_invoices.py:337
 #: mint/apis/statement_follow_up.py:724
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:370
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:415
@@ -5358,7 +5358,7 @@ msgstr "{0} pièces existantes ont le montant ou la référence de cette ligne."
 msgid "{0} has no open invoice in this currency."
 msgstr "{0} n'a aucune facture ouverte dans cette devise."
 
-#: mint/apis/line_invoices.py:440
+#: mint/apis/line_invoices.py:545
 #, python-brace-format
 msgid "{0} is not a draft."
 msgstr "{0} n'est pas un brouillon."
@@ -5378,12 +5378,12 @@ msgstr "{0} n'est pas une pièce que cet outil peut compenser"
 msgid "{0} is not an invoice a payment can settle."
 msgstr "{0} n'est pas une facture qu'un paiement peut solder."
 
-#: mint/apis/line_invoices.py:351
+#: mint/apis/line_invoices.py:358
 #, python-brace-format
 msgid "{0} is not an open invoice of {1}."
 msgstr "{0} n'est pas une facture ouverte de {1}."
 
-#: mint/apis/line_invoices.py:353
+#: mint/apis/line_invoices.py:360
 #, python-brace-format
 msgid "{0} is not in the currency of the payment."
 msgstr "{0} n'est pas dans la devise du paiement."
@@ -5476,7 +5476,7 @@ msgstr "{0} transactions traitées"
 msgid "{0} transactions will be imported into the system. Please review the details below and click the 'Import' button to proceed."
 msgstr "{0} transactions seront importées dans le système. Vérifiez les détails ci-dessous, puis cliquez sur le bouton « Importer » pour continuer."
 
-#: mint/apis/line_invoices.py:410
+#: mint/apis/line_invoices.py:515
 #, python-brace-format
 msgid "{0} was not prepared for this bank line."
 msgstr "{0} n'a pas été préparé pour cette ligne bancaire."
@@ -5506,7 +5506,7 @@ msgstr "{0} {1} n'est plus ouvert(e) : une autre personne l'a rapproché(e), ou 
 msgid "{0} {1}: {2} asked, {3} left. Reload the party."
 msgstr "{0} {1} : {2} demandé, {3} restant. Rechargez le tiers."
 
-#: mint/apis/line_invoices.py:359
+#: mint/apis/line_invoices.py:366
 #, python-brace-format
 msgid "{0}: {1} asked, {2} still owed."
 msgstr "{0} : montant demandé {1}, reste dû {2}."
