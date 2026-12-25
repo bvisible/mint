@@ -10,8 +10,9 @@ import re
 import frappe
 from frappe import _
 from frappe.model.document import Document
-# //// Neoffice — fmt_money: the import summary names the total of the gaps it let pass
-from frappe.utils import fmt_money
+# //// Neoffice — fmt_money: the import summary names the total of the gaps it let pass; flt and formatdate: what a PDF
+# //// gave, line by line, and the day it was already imported (#3467).
+from frappe.utils import flt, fmt_money, formatdate
 
 
 # //// Neoffice — added (#1490): what a file's name says it is. The form drops a file by saving the import first, with
@@ -130,6 +131,9 @@ class MintBankStatementImport(Document):
 		# //// balances); date is mandatory on the child table, so the whole import threw on save.
 		# //// The sort below is upstream's and unchanged.
 		# Filter out transactions without a valid date (mandatory field)
+		# //// Neoffice — #3467: the rows left out are named on the import, with the totals of the ones kept. They were
+		# //// dropped without a word (13 lines of a 92-page statement), and nobody could tell a page header from a movement.
+		undated = [tx for tx in transactions if not tx.get("date") and flt(tx.get("amount"))]
 		transactions = [tx for tx in transactions if tx.get("date")]
 		# Order the transactions by date
 		transactions.sort(key=lambda x: frappe.utils.getdate(x.get("date")))
@@ -141,6 +145,8 @@ class MintBankStatementImport(Document):
 				"type": transaction.get("type"),
 				"description": transaction.get("description")
 			})
+		# //// Neoffice — #3467, see above
+		self.import_summary = _what_the_pdf_gave(transactions, undated, self.currency)
 
 	def before_submit(self):
 		# //// Neoffice — an XML file that was refused (_fail_with_context: another bank account, a file cut) is not
@@ -193,6 +199,9 @@ class MintBankStatementImport(Document):
 			frappe.get_attr(  # //// Neoffice — see above
 				"neoffice_theme.neoffice_theme.doctype.document_scan.document_scan.refuse_split_origin"
 			)(self.document_scan_name)
+		# //// Neoffice — #3467: the lines of a PDF carry no reference of the bank, so nothing below can tell a line already
+		# //// there: the same file dropped twice doubled every Bank Transaction. The file itself is recognised instead.
+		self._refuse_a_pdf_already_imported()
 		for transaction in self.transactions:
 			bank_tx = frappe.get_doc({
 				"doctype": "Bank Transaction",
@@ -231,6 +240,46 @@ class MintBankStatementImport(Document):
 		# with is_rule_evaluated=0 until the hourly scheduler picks them up.
 		from mint.apis.rules import run_rule_evaluation
 		run_rule_evaluation()
+
+	# //// Neoffice — added method (#3467), no upstream equivalent.
+	def _refuse_a_pdf_already_imported(self):
+		"""Refuse the PDF that another validated import already put on this bank account, while its lines are still there.
+
+		The same file is the same bytes (content_hash, kept from now on) or, for an import made before the hash was kept,
+		the same attachment. An import whose bank transactions were all taken away stops nobody: importing the file again
+		is then the way to bring them back."""
+		try:
+			content = _read_file_content(self.file)
+		except OSError:  # the file left the disk: the attachment alone is compared below
+			content = None
+		if content:
+			content = content if isinstance(content, bytes) else content.encode("utf-8")
+			self.db_set("content_hash", hashlib.md5(content).hexdigest(), update_modified=False)
+
+		same_file = {
+			key: value for key, value in (("content_hash", self.content_hash), ("file", self.file)) if value
+		}
+		if not same_file:
+			return
+		for earlier in frappe.get_all(
+			"Mint Bank Statement Import",
+			filters={
+				"bank_account": self.bank_account,
+				"docstatus": 1,
+				"file_type": "PDF",
+				"name": ["!=", self.name or ""],
+			},
+			or_filters=same_file,
+			fields=["name", "creation"],
+			order_by="creation desc",
+		):
+			if _has_lines_in_the_bank(earlier.name, self.bank_account):
+				frappe.throw(
+					_("This PDF was already imported on {0} for this bank account ({1}): its transactions are in the bank reconciliation. Importing it again would double them.").format(
+						formatdate(earlier.creation), earlier.name
+					),
+					title=_("Statement already imported"),
+				)
 
 	def _submit_xml_transactions(self):
 		"""XML import flow — creates Bank Transactions and Payment Entries automatically."""
@@ -490,6 +539,70 @@ class MintBankStatementImport(Document):
 		# with is_rule_evaluated=0 until the hourly scheduler picks them up.
 		from mint.apis.rules import run_rule_evaluation
 		run_rule_evaluation()
+
+
+# //// Neoffice ▼▼▼ — #3467: what a bank statement read from a PDF says of itself. Nothing upstream: its reader keeps no trace.
+UNDATED_LINES_NAMED = 20
+
+
+def _what_the_pdf_gave(kept: list, undated: list, currency: str | None) -> str:
+	"""The totals of the lines read in a PDF, to hold against the ones printed on it, and the rows read without a date.
+
+	The balances printed on a statement are not read: this text says it, so a reading that missed a line or turned a
+	direction round is compared by the person before it is validated. A row without a date is a page header or a balance
+	brought forward as often as a movement: it is named, never guessed."""
+
+	def total(kind):
+		return fmt_money(sum(flt(tx.get("amount")) for tx in kept if tx.get("type") == kind), currency=currency)
+
+	lines = [
+		_("Read in the PDF: {0} transactions, deposits {1}, withdrawals {2}. The balances printed on the statement are not checked: compare these totals with it.").format(
+			len(kept), total("Deposit"), total("Withdrawal")
+		)
+	]
+	if undated:
+		lines.append(
+			_("{0} rows were read without a date and are not in the table. Add by hand the ones that are transactions:").format(
+				len(undated)
+			)
+		)
+		lines += [
+			" · ".join(
+				filter(
+					None,
+					(
+						_(tx.get("type") or ""),
+						fmt_money(flt(tx.get("amount")), currency=currency),
+						_plain_text(tx.get("description"))[:100].strip(),
+					),
+				)
+			)
+			for tx in undated[:UNDATED_LINES_NAMED]
+		]
+		if len(undated) > UNDATED_LINES_NAMED:
+			lines.append(_("and {0} more").format(len(undated) - UNDATED_LINES_NAMED))
+	return "\n".join(lines)
+
+
+def _has_lines_in_the_bank(import_name: str, bank_account: str) -> bool:
+	"""Whether a line of a validated PDF import is still a Bank Transaction of the account (same day, amount and way)."""
+	return any(
+		frappe.db.exists(
+			"Bank Transaction",
+			{
+				"bank_account": bank_account,
+				"docstatus": 1,
+				"date": line.date,
+				"deposit" if line.type == "Deposit" else "withdrawal": flt(line.amount),
+			},
+		)
+		for line in frappe.get_all(
+			"Mint Bank Statement Import Transactions",
+			filters={"parent": import_name, "parenttype": "Mint Bank Statement Import"},
+			fields=["date", "amount", "type"],
+		)
+	)
+# //// Neoffice ▲▲▲
 
 
 # //// Neoffice — added function: what the import does with a line whose invoice is recognised but whose sum is not to the cent.
