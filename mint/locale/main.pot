@@ -1966,9 +1966,14 @@ msgstr ""
 msgid "Invoice settled and bank line reconciled, the surplus stays available"
 msgstr ""
 
-#: mint/apis/payment_gap.py:203
+#: mint/apis/payment_gap.py:208
 #, python-brace-format
-msgid "Invoice {0} is on hold: it cannot be paid. Release it on its page (Advanced mode): « Create », then « Unblock Invoice »."
+msgid "Invoice {0} is held by its control, which found a gap: it cannot be paid. Decide about that gap on its page, beside « Control »."
+msgstr ""
+
+#: mint/apis/payment_gap.py:213
+#, python-brace-format
+msgid "Invoice {0} is on hold{1}: it cannot be paid. Release it on its page (Advanced mode): « Create », then « Unblock Invoice »."
 msgstr ""
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:55

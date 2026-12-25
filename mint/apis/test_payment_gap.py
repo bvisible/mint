@@ -483,6 +483,43 @@ class TestPaymentGap(FrappeTestCase):
 		self.assertEqual(frappe.db.count("Payment Entry"), payments)
 		self.assertEqual(self._outstanding("Purchase Invoice", self.purchase), owed)
 
+	def _said_of_the_hold(self, invoice):
+		lang, frappe.local.lang = frappe.local.lang, "en"
+		try:
+			return payment_gap.hold_problem(invoice)
+		finally:
+			frappe.local.lang = lang
+
+	def test_an_invoice_on_hold_says_the_reason_that_was_given(self):
+		# whoever reads « on hold » in front of the bank line decides on the reason: a credit note that is awaited, broken goods
+		invoice = frappe.get_doc("Purchase Invoice", self.purchase)
+		for given, said in (
+			("waiting for a credit note.", "« waiting for a credit note »"),
+			("two pieces <b>broken</b>", "« two pieces broken »"),
+			("<img src=x onerror=alert(1) ", "« img src=x onerror=alert(1) »"),
+			("", ""),
+		):
+			with self.subTest(given=given):
+				invoice.block_invoice(given)
+				sentence = self._said_of_the_hold(invoice)
+				self.assertIn(said, sentence)
+				self.assertEqual("(" in sentence.split(":")[0], bool(given))
+				# a refusal is shown as HTML
+				self.assertNotIn("<", sentence)
+				self.assertIn("Unblock Invoice", sentence)
+
+	def test_an_invoice_held_by_its_control_is_sent_to_its_decision(self):
+		# the control of what was ordered, received and invoiced (neoffice_theme, logistics/invoice_match.py) holds the payment of
+		# an invoice with a gap: « Unblock Invoice » would pay it past its control. Its field is not on every site, the document
+		# carries it here
+		invoice = frappe.get_doc("Purchase Invoice", self.purchase)
+		invoice.block_invoice("Held by the control: 2 pieces not received")
+		invoice.neo_held_by_match = 1
+		sentence = self._said_of_the_hold(invoice)
+		self.assertIn(self.purchase, sentence)
+		self.assertIn("« Control »", sentence)
+		self.assertNotIn("Unblock Invoice", sentence)
+
 	def test_a_payment_that_leaves_its_invoice_off_is_not_booked_whatever_the_reason(self):
 		# ERPNext has reasons of its own to leave an invoice off a payment, without refusing it: here the hold, as if nobody had
 		# foreseen it

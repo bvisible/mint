@@ -26,9 +26,11 @@
 # //// The entry is made by ERPNext's own get_payment_entry; only the deduction of a rounding or of a rebate is
 # //// added to it, with its VAT cut from the account as the reconciliation screen does.
 
+import re
+
 import frappe
 from frappe import _
-from frappe.utils import flt, fmt_money, getdate
+from frappe.utils import cint, flt, fmt_money, getdate, strip_html
 
 CENT = 0.01
 SETTINGS = "Neoffice Company Settings"
@@ -194,14 +196,22 @@ def judge(invoice_type: str, invoice_name: str, amount: float, on, reference: st
 
 
 def hold_problem(invoice) -> str:
-	"""Why nothing is paid on this supplier invoice yet, or an empty string: a person put it on hold. The condition is the
-	one by which ERPNext leaves an invoice off a payment without refusing it: the money became an advance on no invoice, and
-	the invoice stayed due (2026-12-25)."""
+	"""Why nothing is paid on this supplier invoice yet, or an empty string: its payment is held. The condition is the one by
+	which ERPNext leaves an invoice off a payment without refusing it: the money became an advance on no invoice, and the
+	invoice stayed due (2026-12-25)."""
 	if invoice.doctype != "Purchase Invoice" or not invoice.invoice_is_blocked():
 		return ""
+	if cint(invoice.get("neo_held_by_match")):
+		# held by the control of what was ordered, received and invoiced (neoffice_theme, logistics/invoice_match.py), until a
+		# person decides about the gap it found. « Unblock Invoice » would pay the invoice past its control: it is not named here.
+		return _(
+			"Invoice {0} is held by its control, which found a gap: it cannot be paid. Decide about that gap on its page, beside « Control »."
+		).format(invoice.name)
+	# the reason typed by whoever put it on hold: a refusal is shown as HTML, the card shows it as text, so no sign of a tag
+	reason = re.sub(r"\s+", " ", re.sub(r"[<>]", " ", strip_html(invoice.hold_comment or ""))).strip(" .")
 	return _(
-		"Invoice {0} is on hold: it cannot be paid. Release it on its page (Advanced mode): « Create », then « Unblock Invoice »."
-	).format(invoice.name)
+		"Invoice {0} is on hold{1}: it cannot be paid. Release it on its page (Advanced mode): « Create », then « Unblock Invoice »."
+	).format(invoice.name, f" (« {reason} »)" if reason else "")
 
 
 def _within_accepted_rebate(gap: float, outstanding: float, settings) -> bool:
