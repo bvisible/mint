@@ -2035,8 +2035,8 @@ msgstr "La facture {0} est retenue par son contrôle, qui a relevé un écart :
 
 #: mint/apis/payment_gap.py:213
 #, python-brace-format
-msgid "Invoice {0} is on hold{1}: it cannot be paid. Release it on its page (Advanced mode): « Create », then « Unblock Invoice »."
-msgstr "La facture {0} est bloquée{1} : elle ne peut pas être payée. Débloquez-la sur sa fiche (mode avancé) : « Créer », puis « Débloquer la facture »."
+msgid "Invoice {0} is on hold{1}: it cannot be paid. Release it on its page with « Unblock Invoice »: menu « ··· » in Simple mode, « Create » in Advanced mode."
+msgstr "La facture {0} est bloquée{1} : elle ne peut pas être payée. Débloquez-la sur sa fiche avec « Débloquer la facture » : « ··· » en mode simple, « Créer » en mode avancé."
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:57
 #, python-brace-format
