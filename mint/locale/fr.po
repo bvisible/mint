@@ -2028,10 +2028,15 @@ msgstr "Facture soldée et ligne bancaire rapprochée"
 msgid "Invoice settled and bank line reconciled, the surplus stays available"
 msgstr "Facture soldée et ligne bancaire rapprochée, le surplus reste à disposition"
 
-#: mint/apis/payment_gap.py:203
+#: mint/apis/payment_gap.py:208
 #, python-brace-format
-msgid "Invoice {0} is on hold: it cannot be paid. Release it on its page (Advanced mode): « Create », then « Unblock Invoice »."
-msgstr "La facture {0} est bloquée : elle ne peut pas être payée. Débloquez-la sur sa fiche (mode avancé) : « Créer », puis « Débloquer la facture »."
+msgid "Invoice {0} is held by its control, which found a gap: it cannot be paid. Decide about that gap on its page, beside « Control »."
+msgstr "La facture {0} est retenue par son contrôle, qui a relevé un écart : elle ne peut pas être payée. Décidez de cet écart sur sa fiche, à côté de « Contrôle »."
+
+#: mint/apis/payment_gap.py:213
+#, python-brace-format
+msgid "Invoice {0} is on hold{1}: it cannot be paid. Release it on its page (Advanced mode): « Create », then « Unblock Invoice »."
+msgstr "La facture {0} est bloquée{1} : elle ne peut pas être payée. Débloquez-la sur sa fiche (mode avancé) : « Créer », puis « Débloquer la facture »."
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:57
 #, python-brace-format
