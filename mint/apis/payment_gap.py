@@ -209,8 +209,9 @@ def hold_problem(invoice) -> str:
 		).format(invoice.name)
 	# the reason typed by whoever put it on hold: a refusal is shown as HTML, the card shows it as text, so no sign of a tag
 	reason = re.sub(r"\s+", " ", re.sub(r"[<>]", " ", strip_html(invoice.hold_comment or ""))).strip(" .")
+	# « ··· » in Simple mode is the theme's (public/js/simple_forms.js), « Create » is ERPNext's own
 	return _(
-		"Invoice {0} is on hold{1}: it cannot be paid. Release it on its page (Advanced mode): « Create », then « Unblock Invoice »."
+		"Invoice {0} is on hold{1}: it cannot be paid. Release it on its page with « Unblock Invoice »: menu « ··· » in Simple mode, « Create » in Advanced mode."
 	).format(invoice.name, f" (« {reason} »)" if reason else "")
 
 

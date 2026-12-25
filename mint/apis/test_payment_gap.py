@@ -506,7 +506,10 @@ class TestPaymentGap(FrappeTestCase):
 				self.assertEqual("(" in sentence.split(":")[0], bool(given))
 				# a refusal is shown as HTML
 				self.assertNotIn("<", sentence)
-				self.assertIn("Unblock Invoice", sentence)
+				# the entry that releases it is in another menu in each mode of the desk: both are named
+				self.assertIn("« Unblock Invoice »", sentence)
+				self.assertIn("« ··· » in Simple mode", sentence)
+				self.assertIn("« Create » in Advanced mode", sentence)
 
 	def test_an_invoice_held_by_its_control_is_sent_to_its_decision(self):
 		# the control of what was ordered, received and invoiced (neoffice_theme, logistics/invoice_match.py) holds the payment of
