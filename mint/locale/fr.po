@@ -5731,3 +5731,22 @@ msgstr "La ligne bancaire est de {0} contre {1} sur le ticket {2} : l'écart est
 #, python-brace-format
 msgid "The payment {0} goes back to {1}, as before: the difference of {2} is no longer booked."
 msgstr "Le paiement {0} reviendra à {1}, comme avant : la différence de {2} n'est plus comptabilisée."
+
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:559
+#, python-brace-format
+msgid "Read in the PDF: {0} transactions, deposits {1}, withdrawals {2}. The balances printed on the statement are not checked: compare these totals with it."
+msgstr "Lu dans le PDF : {0} opérations, entrées {1}, sorties {2}. Les soldes imprimés sur le relevé ne sont pas contrôlés : comparez ces totaux avec lui."
+
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:281
+msgid "Statement already imported"
+msgstr "Relevé déjà importé"
+
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:278
+#, python-brace-format
+msgid "This PDF was already imported on {0} for this bank account ({1}): its transactions are in the bank reconciliation. Importing it again would double them."
+msgstr "Ce PDF a déjà été importé le {0} pour ce compte bancaire ({1}) : ses opérations sont dans le rapprochement bancaire. L'importer à nouveau les doublerait."
+
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:565
+#, python-brace-format
+msgid "{0} rows were read without a date and are not in the table. Add by hand the ones that are transactions:"
+msgstr "{0} lignes ont été lues sans date et ne figurent pas dans le tableau. Ajoutez à la main celles qui sont des opérations :"
