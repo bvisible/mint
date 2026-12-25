@@ -199,7 +199,9 @@ def hold_problem(invoice) -> str:
 	the invoice stayed due (2026-12-25)."""
 	if invoice.doctype != "Purchase Invoice" or not invoice.invoice_is_blocked():
 		return ""
-	return _("Invoice {0} is on hold: it cannot be paid. Release it on its page, with « Unblock Invoice ».").format(invoice.name)
+	return _(
+		"Invoice {0} is on hold: it cannot be paid. Release it on its page (Advanced mode): « Create », then « Unblock Invoice »."
+	).format(invoice.name)
 
 
 def _within_accepted_rebate(gap: float, outstanding: float, settings) -> bool:
