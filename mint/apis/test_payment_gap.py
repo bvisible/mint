@@ -7,8 +7,10 @@
 # //// (hence the `role-check` on the tests that book).
 
 import unittest
+from unittest.mock import patch
 
 import frappe
+from frappe.tests.roles import as_role
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, flt, nowdate
 
@@ -65,6 +67,15 @@ def _a_dunning_on(invoice: str, fee: float = 20.0):
 	dunning.save()
 	dunning.submit()
 	return dunning
+
+
+def _grant_a_discount(invoice: str, percent: float = 2, days: int = 10) -> bool:
+	"""The terms of the invoice grant `percent` % for `days` more days (in the test's transaction). False without a schedule."""
+	row = frappe.get_all("Payment Schedule", filters={"parent": invoice}, pluck="name", limit=1)
+	if row:
+		terms = {"discount_type": "Percentage", "discount": percent, "discount_date": add_days(nowdate(), days)}
+		frappe.db.set_value("Payment Schedule", row[0], terms)
+	return bool(row)
 
 
 class TestPaymentGap(FrappeTestCase):
@@ -278,14 +289,8 @@ class TestPaymentGap(FrappeTestCase):
 
 	def _with_a_discount(self, name, percent, days):
 		"""The invoice, with a payment term that grants `percent` % within `days` days (in the test's transaction)."""
-		row = frappe.get_all("Payment Schedule", filters={"parent": name}, pluck="name", limit=1)
-		if not row:
+		if not _grant_a_discount(name, percent, days):
 			self.skipTest("the invoice has no payment schedule")
-		frappe.db.set_value(
-			"Payment Schedule",
-			row[0],
-			{"discount_type": "Percentage", "discount": percent, "discount_date": add_days(nowdate(), days)},
-		)
 		return name
 
 	# -- the entry --------------------------------------------------------------------------------------------------
@@ -388,6 +393,110 @@ class TestPaymentGap(FrappeTestCase):
 		self.assertAlmostEqual(flt(entry.paid_amount), net, delta=0.01)
 		self.assertEqual(self._outstanding("Purchase Invoice", invoice), 0)
 		self.assertEqual([d.account for d in entry.deductions], [GAP_ACCOUNT])
+
+	# -- a discount still open that the money did not take ------------------------------------------------------------
+
+	def _paid_within_the_discount_days(self, doctype, extra, **choice):
+		"""The accountant passes a line that moved `extra` more than the invoice owes while its terms still grant 2 %: what the
+		payment carries and what the invoice still owes, undone afterwards."""
+		invoice, discount_account = (
+			(self.sales, self.expense) if doctype == "Sales Invoice" else (self.purchase, GAP_ACCOUNT)
+		)
+		frappe.db.savepoint("one_payment")
+		try:
+			self._with_a_discount(invoice, percent=2, days=10)
+			# an account of its own: a discount taken is told from a gap
+			frappe.db.set_value("Company", COMPANY, "default_discount_account", discount_account)
+			frappe.clear_document_cache("Company", COMPANY)
+			verdict = self._judge(doctype, invoice, self._outstanding(doctype, invoice) + extra)
+			with as_role("accountant"):
+				name = payment_gap.book(
+					verdict, doctype, invoice, LEDGER, nowdate(), "REF-1", "gap test", by_person=True, **choice
+				)
+			entry = frappe.get_doc("Payment Entry", name)
+			return frappe._dict(
+				kind=verdict.kind,
+				passed=flt(sum(abs(flt(row.amount)) for row in entry.deductions if row.account != discount_account), 2),
+				discount=flt(sum(abs(flt(row.amount)) for row in entry.deductions if row.account == discount_account), 2),
+				left_on_the_payment=flt(entry.unallocated_amount, 2),
+				left_on_the_invoice=self._outstanding(doctype, invoice),
+			)
+		finally:
+			frappe.db.rollback(save_point="one_payment")
+
+	def test_a_few_centimes_within_the_discount_days_are_a_rounding_and_no_discount(self):
+		# ERPNext takes an early payment discount by itself on the date it is given: 99.98 received on 100 was booked with a
+		# discount of 2 beside the 0.02, and 2 stayed open on the payment (2026-12-25)
+		for doctype, extra in (("Sales Invoice", -0.02), ("Sales Invoice", 0.02), ("Purchase Invoice", -0.02)):
+			with self.subTest(doctype, extra=extra):
+				paid = self._paid_within_the_discount_days(doctype, extra)
+				self.assertEqual((paid.kind, paid.passed, paid.discount), ("rounding", 0.02, 0))
+				self.assertEqual((paid.left_on_the_payment, paid.left_on_the_invoice), (0, 0))
+
+	def test_a_surplus_kept_within_the_discount_days_is_the_surplus_alone(self):
+		paid = self._paid_within_the_discount_days("Sales Invoice", 5)
+		self.assertEqual((paid.kind, paid.passed, paid.discount), ("overpaid", 0, 0))
+		self.assertEqual((paid.left_on_the_payment, paid.left_on_the_invoice), (5, 0))
+
+	def test_a_balance_settled_within_the_discount_days_is_the_balance_alone(self):
+		self._settings(accepted_rebate_percent=5, accepted_rebate_cap=500)
+		owed = self._outstanding("Sales Invoice", self.sales)
+		for share, choice in ((0.10, {"settle_in_full": True}), (0.10, {"deduct_from_sales": True}), (0.04, {})):
+			with self.subTest(share=share, **choice):
+				gap = flt(owed * share, 2)
+				paid = self._paid_within_the_discount_days("Sales Invoice", -gap, **choice)
+				self.assertEqual((paid.passed, paid.discount), (gap, 0))
+				self.assertEqual((paid.left_on_the_payment, paid.left_on_the_invoice), (0, 0))
+
+	# -- a supplier invoice that a person put on hold -----------------------------------------------------------------
+
+	def _hold_the_purchase(self, until=None):
+		frappe.get_doc("Purchase Invoice", self.purchase).block_invoice("waiting for a credit note", until)
+
+	def test_a_supplier_invoice_on_hold_is_never_passed_by_itself_and_says_why(self):
+		self._settings(payment_gap_automatic=1)
+		owed = self._outstanding("Purchase Invoice", self.purchase)
+		for until in (None, add_days(nowdate(), 30)):
+			self._hold_the_purchase(until)
+			for amount, kind in ((owed, "exact"), (owed - 0.03, "rounding")):
+				with self.subTest(until=until, kind=kind):
+					verdict = self._judge("Purchase Invoice", self.purchase, amount)
+					self.assertEqual((verdict.kind, verdict.automatic), (kind, False))
+					self.assertIn(self.purchase, verdict.reason)
+		# the day it was held until has come: an invoice like another
+		frappe.db.set_value("Purchase Invoice", self.purchase, "release_date", nowdate())
+		self.assertTrue(self._judge("Purchase Invoice", self.purchase, owed - 0.03).automatic)
+
+	def test_nothing_is_booked_on_a_supplier_invoice_on_hold(self):
+		# ERPNext leaves it off the payment: the money was an advance on no invoice and the invoice stayed due (2026-12-25)
+		self._hold_the_purchase()
+		owed = self._outstanding("Purchase Invoice", self.purchase)
+		payments = frappe.db.count("Payment Entry")
+		for amount in (owed, owed - 0.02, flt(owed / 2, 2)):
+			with self.subTest(amount=amount):
+				verdict = self._judge("Purchase Invoice", self.purchase, amount)
+				with as_role("accountant"), self.assertRaises(frappe.ValidationError) as refused:
+					payment_gap.book(
+						verdict, "Purchase Invoice", self.purchase, LEDGER, nowdate(), "REF-1", "gap test", by_person=True
+					)
+				self.assertIn(self.purchase, str(refused.exception))
+		self.assertEqual(frappe.db.count("Payment Entry"), payments)
+		self.assertEqual(self._outstanding("Purchase Invoice", self.purchase), owed)
+
+	def test_a_payment_that_leaves_its_invoice_off_is_not_booked_whatever_the_reason(self):
+		# ERPNext has reasons of its own to leave an invoice off a payment, without refusing it: here the hold, as if nobody had
+		# foreseen it
+		self._hold_the_purchase()
+		owed = self._outstanding("Purchase Invoice", self.purchase)
+		payments = frappe.db.count("Payment Entry")
+		for amount in (owed, owed - 0.02):
+			with self.subTest(amount=amount), patch.object(payment_gap, "hold_problem", return_value=""):
+				verdict = self._judge("Purchase Invoice", self.purchase, amount)
+				with as_role("accountant"), self.assertRaises(frappe.ValidationError):
+					payment_gap.book(
+						verdict, "Purchase Invoice", self.purchase, LEDGER, nowdate(), "REF-1", "gap test", by_person=True
+					)
+		self.assertEqual(frappe.db.count("Payment Entry"), payments)
 
 	def test_what_is_not_automatic_is_not_booked(self):  # role-check: ok the import runs as the system, and here it books nothing
 		owed = self._outstanding("Sales Invoice", self.sales)

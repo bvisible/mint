@@ -21,7 +21,8 @@
 # ////                    passed as a difference on an account, the way the fee of a dunning is (a negative deduction, no VAT)
 # //// A verdict says whether it may be passed AUTOMATICALLY (nobody in front of the screen) and, when it may not,
 # //// why. Nothing is automatic until the company switches it on (Neoffice Company Settings, « Payment Gaps »);
-# //// a partial payment is validated by itself only when the invoice is recognised without doubt.
+# //// a partial payment is validated by itself only when the invoice is recognised without doubt. Whatever the verdict,
+# //// nothing is paid on a supplier invoice that a person put on hold, by nobody (hold_problem).
 # //// The entry is made by ERPNext's own get_payment_entry; only the deduction of a rounding or of a rebate is
 # //// added to it, with its VAT cut from the account as the reconciliation screen does.
 
@@ -187,7 +188,18 @@ def judge(invoice_type: str, invoice_name: str, amount: float, on, reference: st
 			verdict.kind = "partial"
 
 	_decide_automatic(verdict, settings)
+	if held := hold_problem(invoice):
+		verdict.automatic, verdict.reason = False, held
 	return verdict
+
+
+def hold_problem(invoice) -> str:
+	"""Why nothing is paid on this supplier invoice yet, or an empty string: a person put it on hold. The condition is the
+	one by which ERPNext leaves an invoice off a payment without refusing it: the money became an advance on no invoice, and
+	the invoice stayed due (2026-12-25)."""
+	if invoice.doctype != "Purchase Invoice" or not invoice.invoice_is_blocked():
+		return ""
+	return _("Invoice {0} is on hold: it cannot be paid. Release it on its page, with « Unblock Invoice ».").format(invoice.name)
 
 
 def _within_accepted_rebate(gap: float, outstanding: float, settings) -> bool:
@@ -282,9 +294,13 @@ def book(
 	choice for a rebate above what the company passes by itself (the credit note of the balance, or a payment still to come,
 	settles it later), as it is for a short payment."""
 	from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+	from erpnextswiss.erpnextswiss.payment_terms import assert_pays_the_row, entry_plan
 
 	if verdict.kind == "" or not (verdict.automatic or by_person):
 		frappe.throw(_("This payment is not to be passed by itself: {0}").format(verdict.reason or verdict.kind))
+	invoice = frappe.get_doc(invoice_type, invoice_name)
+	if held := hold_problem(invoice):
+		frappe.throw(held)
 	if verdict.kind == "overpaid" and (problem := surplus_problem(verdict)):
 		frappe.throw(problem)
 	if deduct_from_sales and verdict.kind not in ("partial", "accepted_rebate"):
@@ -293,39 +309,35 @@ def book(
 		check_account(verdict.company, account)
 	if by_person and not (deduct_from_sales or leave_open):
 		_check_the_gap_has_an_account(verdict, account, settle_in_full)
-	invoice = frappe.get_doc(invoice_type, invoice_name)
 	if deduct_from_sales and (problem := deduct_problem(verdict, invoice)):
 		frappe.throw(problem)
 	receiving = invoice_type == "Sales Invoice"
 	on = getdate(on)
 
-	if verdict.kind in ("early_discount", "exact") or (
+	as_it_came = verdict.kind in ("early_discount", "exact") or (
 		(verdict.kind == "partial" or leave_open) and not (settle_in_full or deduct_from_sales)
-	):
-		# ERPNext deducts the discount by itself inside the window of the payment terms: the plan says what to hand it
-		# so that the entry pays exactly the sum the bank moved, with or without the discount (see payment_terms).
-		from erpnextswiss.erpnextswiss.payment_terms import assert_pays_the_row, entry_plan
-
-		plan = entry_plan(invoice, invoice.currency, verdict.amount, on)
-		pe = get_payment_entry(
-			invoice_type,
-			invoice_name,
-			party_amount=plan.party_amount,
-			bank_account=ledger_account,
-			reference_date=plan.reference_date,
-			reference_no=reference,
-		)
+	)
+	# ERPNext deducts the discount by itself inside the window of the payment terms: the plan says what to hand it so that the
+	# entry pays exactly the sum the bank moved, or the whole invoice when the gap is a deduction, with the discount only when
+	# that sum is net of it (see payment_terms). Handed the day of the payment, 99.98 received on 100 was booked with a discount
+	# of 2 beside the gap of 0.02, and 2 stayed open on the payment (2026-12-25).
+	plan = entry_plan(invoice, invoice.currency, verdict.amount if as_it_came else verdict.outstanding, on)
+	pe = get_payment_entry(
+		invoice_type,
+		invoice_name,
+		party_amount=plan.party_amount,
+		bank_account=ledger_account,
+		reference_date=plan.reference_date,
+		reference_no=reference,
+	)
+	if abs(flt(sum(flt(row.allocated_amount) for row in pe.references) - plan.party_amount, 2)) > CENT:
+		# ERPNext leaves an invoice off the payment without refusing it, for reasons of its own (a hold is one): the money would
+		# be on no invoice, and the bank line « Reconciled »
+		frappe.throw(_("This payment cannot be recorded here: use the payment window."))
+	if as_it_came:
 		assert_pays_the_row(pe, invoice, invoice.currency, verdict.amount)
 	else:
 		# rounding, accepted rebate: the invoice is settled in full, the bank moved less (or more), the gap is a deduction
-		pe = get_payment_entry(
-			invoice_type,
-			invoice_name,
-			party_amount=verdict.outstanding,
-			bank_account=ledger_account,
-			reference_date=on,
-			reference_no=reference,
-		)
 		pe.paid_amount = pe.received_amount = verdict.amount
 		# What Payment Entry wants: for a Receive, difference = allocated - received, so a shortfall is a positive
 		# deduction; for a Pay, difference = paid - allocated, so the same shortfall is a negative one.

@@ -322,8 +322,10 @@ class TestLineInvoices(GapImportCase):
 		line["invoice_matches"] = ""
 		bank_line = self._import(line).transactions[0].bank_transaction
 		split, supplier = [{"invoice": self.purchase, "amount": owed}], line["party_match"]
-		with as_role("accountant"), self.assertRaises(frappe.ValidationError):
+		with as_role("accountant"), self.assertRaises(frappe.ValidationError) as refused:
 			line_invoices.settle(bank_line, split, supplier)
+		# the reason, and not « use the payment window », which refuses it too
+		self.assertIn(self.purchase, str(refused.exception))
 		self.assertEqual(frappe.db.get_value("Bank Transaction", bank_line, "status"), "Unreconciled")
 		# a draft is prepared all the same: the person corrects it before validating
 		with as_role("accountant"):

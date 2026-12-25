@@ -501,24 +501,29 @@ def get_gap_decision(
 	# invoices of the line (mint.apis.line_invoices) is the one that helps
 	if not verdict.kind and flt(verdict.outstanding) <= 0.005:
 		return None
+	invoice_doc = frappe.get_doc(invoice_type, invoice)
+	# a supplier invoice on hold: the card says how to release it and offers nothing, since nothing is paid on it before
+	held = payment_gap.hold_problem(invoice_doc)
 	# the credit note of the balance is for a short payment of a sale; it excludes passing the rest as a gap
 	# a rebate the company accepts but does not pass by itself (above the amount it asked to confirm) is decided like a short
 	# payment: the same choices, with the rebate on the account as one of them
 	rebate_to_confirm = verdict.kind == "accepted_rebate" and bool(verdict.needs_confirmation)
-	beyond = verdict.kind == "partial" or rebate_to_confirm
+	beyond = (verdict.kind == "partial" or rebate_to_confirm) and not held
 	creditable = beyond and invoice_type == "Sales Invoice" and verdict.currency == _company_currency(verdict.company)
 	credit = _as_flag(credit_note) and creditable
 	# the balance of a sale taken off the turnover: a short payment of a sale, on the sales accounts of the invoice
-	invoice_doc = frappe.get_doc(invoice_type, invoice)
 	can_deduct = beyond and invoice_type == "Sales Invoice" and not payment_gap.deduct_problem(verdict, invoice_doc)
 	deduct = _as_flag(deduct_from_sales) and can_deduct and not credit
 	# for a partial payment the choice is what becomes of the rest, for an overpayment what becomes of the surplus: in both,
 	# « settle » passes the difference on an account and its opposite leaves it open (a person keeps the surplus for a next invoice)
 	settle = _as_flag(settle_in_full) and (beyond or verdict.kind == "overpaid") and not credit and not deduct
-	editable = verdict.kind in ("rounding", "accepted_rebate", "partial", "overpaid")
+	editable = verdict.kind in ("rounding", "accepted_rebate", "partial", "overpaid") and not held
 	account = (account or None) if editable else None
 	blocker = ""
-	if verdict.kind == "":
+	if held:
+		# the card is read when the line is opened: the invoice released in its own tab is seen when the line is opened again
+		blocker = f"{held} {_('Then open this line again.')}"
+	elif verdict.kind == "":
 		blocker = verdict.reason
 	elif verdict.kind == "overpaid":
 		blocker = (
@@ -608,7 +613,7 @@ def get_gap_decision(
 		# the person picks the account in the card and what still blocks is said (`blocker`) once they have chosen
 		"can_settle": beyond,
 		# an overpayment: keep the surplus for a next invoice, or pass it as a difference on an account (the card asks which)
-		"can_decide_surplus": verdict.kind == "overpaid" and not payment_gap.surplus_problem(verdict),
+		"can_decide_surplus": verdict.kind == "overpaid" and not held and not payment_gap.surplus_problem(verdict),
 		# a short payment of a sale: the balance can be taken off the turnover (an entry on the sales accounts of the invoice)
 		"can_deduct": can_deduct,
 		"deduct_chosen": deduct,
