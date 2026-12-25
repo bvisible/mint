@@ -2036,32 +2036,32 @@ msgstr "La facture {0} est bloquée : elle ne peut pas être payée. Débloquez
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:57
 #, python-brace-format
 msgid "Invoice {0} of {1} settles at {2}. You paid {3}, that is {4} less: a rebate within what the company accepts."
-msgstr "La facture {0} de {1} se règle à {2}. Vous avez payé {3}, soit {4} de moins : un rabais accepté par la société."
+msgstr "La facture {0} de {1} se règle à {2}. Le paiement est de {3}, soit {4} de moins : un rabais accepté par la société."
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:51
 #, python-brace-format
 msgid "Invoice {0} of {1} settles at {2}. You paid {3}, that is {4} less: a rounding."
-msgstr "La facture {0} de {1} se règle à {2}. Vous avez payé {3}, soit {4} de moins : un arrondi."
+msgstr "La facture {0} de {1} se règle à {2}. Le paiement est de {3}, soit {4} de moins : un arrondi."
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:54
 #, python-brace-format
 msgid "Invoice {0} of {1} settles at {2}. You paid {3}, that is {4} less: the early payment discount of {5} % that its terms grant until {6}."
-msgstr "La facture {0} de {1} se règle à {2}. Vous avez payé {3}, soit {4} de moins : l'escompte de {5} % que ses conditions accordent jusqu'au {6}."
+msgstr "La facture {0} de {1} se règle à {2}. Le paiement est de {3}, soit {4} de moins : l'escompte de {5} % que ses conditions accordent jusqu'au {6}."
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:55
 #, python-brace-format
 msgid "Invoice {0} of {1} settles at {2}. You paid {3}, that is {4} less: the early payment discount that its terms grant."
-msgstr "La facture {0} de {1} se règle à {2}. Vous avez payé {3}, soit {4} de moins : l'escompte que ses conditions accordent."
+msgstr "La facture {0} de {1} se règle à {2}. Le paiement est de {3}, soit {4} de moins : l'escompte que ses conditions accordent."
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:63
 #, python-brace-format
 msgid "Invoice {0} of {1} settles at {2}. You paid {3}, that is {4} more than is owed."
-msgstr "La facture {0} de {1} se solde à {2}. Vous avez payé {3}, soit {4} de plus que le montant dû."
+msgstr "La facture {0} de {1} se solde à {2}. Le paiement est de {3}, soit {4} de plus que le montant dû."
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:61
 #, python-brace-format
 msgid "Invoice {0} of {1} settles at {2}. You paid {3}, that is {4} more: the fee of the dunning {5}, booked on its account and settling it."
-msgstr "La facture {0} de {1} se solde à {2}. Vous avez payé {3}, soit {4} de plus : les frais de la relance {5}, comptabilisés sur son compte et soldant la facture."
+msgstr "La facture {0} de {1} se solde à {2}. Le paiement est de {3}, soit {4} de plus : les frais de la relance {5}, comptabilisés sur son compte et soldant la facture."
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:49
 #, python-brace-format
@@ -2071,7 +2071,7 @@ msgstr "La facture {0} de {1} présente encore un solde dû de {2}, et cette lig
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:59
 #, python-brace-format
 msgid "Invoice {0} of {1} still owes {2}. You paid {3}: a partial payment, what came in is booked and {4} stays open."
-msgstr "La facture {0} de {1} présente encore un reste dû de {2}. Vous avez payé {3} : un paiement partiel, le montant reçu est comptabilisé et {4} reste ouvert."
+msgstr "La facture {0} de {1} présente encore un reste dû de {2}. Le paiement est de {3} : un paiement partiel, le montant est comptabilisé et {4} reste ouvert."
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:439
 #, python-brace-format
@@ -5543,7 +5543,7 @@ msgstr "Rapprocher manuellement"
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:53
 #, python-brace-format
 msgid "Invoice {0} of {1} settles at {2}. You paid {3}, that is {4} more than is owed: that is never passed by itself."
-msgstr "La facture {0} de {1} se règle à {2}. Vous avez payé {3}, soit {4} de plus que le dû : un trop-perçu ne se passe jamais tout seul."
+msgstr "La facture {0} de {1} se règle à {2}. Le paiement est de {3}, soit {4} de plus que le dû : un trop-perçu ne se passe jamais tout seul."
 
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:240
 #, python-brace-format
