@@ -1966,6 +1966,11 @@ msgstr ""
 msgid "Invoice settled and bank line reconciled, the surplus stays available"
 msgstr ""
 
+#: mint/apis/payment_gap.py:202
+#, python-brace-format
+msgid "Invoice {0} is on hold: it cannot be paid. Release it on its page, with « Unblock Invoice »."
+msgstr ""
+
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:55
 #, python-brace-format
 msgid "Invoice {0} of {1} settles at {2}. You paid {3}, that is {4} less: a rebate within what the company accepts."
@@ -4112,6 +4117,10 @@ msgstr ""
 
 #: frontend/src/pages/BankStatementImporter.tsx:193
 msgid "The withdrawal or deposit amounts - only required if there's no amount column."
+msgstr ""
+
+#: mint/apis/statement_follow_up.py:525
+msgid "Then open this line again."
 msgstr ""
 
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:166

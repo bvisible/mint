@@ -399,9 +399,13 @@ def _payment_for(bank_transaction: str, allocations: list | str, party: str):
 	return _entry(bank_line, doctype, party_type, party, split), bank_line
 
 
-def _check_goes_whole_to_the_invoices(entry) -> None:
+def _check_goes_whole_to_the_invoices(entry, allocations) -> None:
 	"""The whole sum settles the invoices chosen, or throws. ERPNext leaves an invoice on hold off the payment: its money was
 	booked as an advance and the invoice stayed due, without a word. A draft is not refused: the person corrects it."""
+	if entry.payment_type == "Pay":
+		for row in _as_list(allocations):
+			if held := payment_gap.hold_problem(frappe.get_doc("Purchase Invoice", row["invoice"])):
+				frappe.throw(held)
 	entry.set_exchange_rate()
 	entry.set_amounts()
 	if flt(entry.unallocated_amount, 2) or flt(entry.difference_amount, 2):
@@ -465,7 +469,7 @@ def preview(bank_transaction: str, allocations: list | str, party: str) -> dict:
 	that may already be this money. What `settle` refuses is refused here, before anybody is asked."""
 	frappe.has_permission("Payment Entry", "submit", throw=True)
 	entry, bank_line = _payment_for(bank_transaction, allocations, party)
-	_check_goes_whole_to_the_invoices(entry)
+	_check_goes_whole_to_the_invoices(entry, allocations)
 	line = follow_up._import_line_of(bank_transaction)
 	paid = {}
 	for row in entry.references:
@@ -495,7 +499,7 @@ def settle(bank_transaction: str, allocations: list | str, party: str, draft: in
 	pe, _bank_line = _payment_for(bank_transaction, allocations, party)
 	as_draft = str(draft).lower() in ("1", "true")
 	if not as_draft:
-		_check_goes_whole_to_the_invoices(pe)
+		_check_goes_whole_to_the_invoices(pe, allocations)
 	pe.insert()
 	if as_draft:
 		return {"payment_entry": pe.name, "draft": True}

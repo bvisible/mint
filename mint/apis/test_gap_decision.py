@@ -103,6 +103,44 @@ class TestGapDecision(GapImportCase):
 			frappe.db.get_value("Bank Transaction", line.bank_transaction, "status"), "Reconciled"
 		)
 
+	# -- a supplier invoice that a person put on hold ---------------------------------------------------------------------
+
+	def _a_line_of_the_supplier(self, paid):
+		statement = self._import(self._line("Purchase Invoice", self.purchase, flt(paid, 2)))
+		return statement.transactions[0].bank_transaction
+
+	def test_the_card_of_an_invoice_on_hold_says_so_offers_nothing_and_books_nothing(self):
+		# one click wrote a payment on no invoice: the line « Reconciled », the invoice still due, to be paid twice (2026-12-25)
+		owed = self._owed("Purchase Invoice", self.purchase)
+		frappe.get_doc("Purchase Invoice", self.purchase).block_invoice("waiting for a credit note")
+		for paid in (owed, owed - 0.02, owed / 2, owed + 5):
+			with self.subTest(paid=flt(paid, 2)):
+				bank_line = self._a_line_of_the_supplier(paid)
+				payments = frappe.db.count("Payment Entry")
+				with as_role("accountant"):
+					decision = follow_up.get_gap_decision(bank_line)
+					with self.assertRaises(frappe.ValidationError) as refused:
+						follow_up.decide_gap(bank_line, "passed_gap")
+				offered = ("can_pass", "can_settle", "can_decide_surplus", "account_editable")
+				self.assertEqual([choice for choice in offered if decision[choice]], [])
+				self.assertIn(self.purchase, decision["blocker"])
+				self.assertIn(self.purchase, str(refused.exception))
+				self.assertEqual(frappe.db.count("Payment Entry"), payments)
+				self.assertEqual(frappe.db.get_value("Bank Transaction", bank_line, "status"), "Unreconciled")
+		self.assertEqual(self._owed("Purchase Invoice", self.purchase), owed)
+
+	def test_once_released_the_invoice_is_paid_from_the_same_line(self):
+		frappe.get_doc("Purchase Invoice", self.purchase).block_invoice("waiting for a credit note")
+		bank_line = self._a_line_of_the_supplier(self._owed("Purchase Invoice", self.purchase) - 0.02)
+		with as_role("accountant"):
+			self.assertFalse(follow_up.get_gap_decision(bank_line)["can_pass"])
+			frappe.get_doc("Purchase Invoice", self.purchase).unblock_invoice()
+			decision = follow_up.get_gap_decision(bank_line)
+			self.assertEqual((decision["can_pass"], decision["blocker"]), (True, ""))
+			follow_up.decide_gap(bank_line, "passed_gap")
+		self.assertEqual(self._owed("Purchase Invoice", self.purchase), 0)
+		self.assertEqual(frappe.db.get_value("Bank Transaction", bank_line, "status"), "Reconciled")
+
 	def _an_overpayment(self, extra=5.0, invoice_type="Sales Invoice"):
 		invoice = self.sales if invoice_type == "Sales Invoice" else self.purchase
 		owed = self._owed(invoice_type, invoice)

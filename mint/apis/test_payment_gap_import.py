@@ -14,7 +14,14 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import flt, nowdate
 
-from mint.apis.test_payment_gap import COMPANY, GAP_ACCOUNT, LEDGER, _a_dunning_on, _an_invoice
+from mint.apis.test_payment_gap import (
+	COMPANY,
+	GAP_ACCOUNT,
+	LEDGER,
+	_a_dunning_on,
+	_an_invoice,
+	_grant_a_discount,
+)
 
 # role-check: ok the statement import is a job of the system: nobody is in front of the screen when it runs
 
@@ -216,6 +223,30 @@ class TestPaymentGapImport(GapImportCase):
 		line = statement.transactions[0]
 		self.assertEqual((line.status, line.difference_kind), ("Paid", "rounding"))
 		self.assertEqual(self._owed("Purchase Invoice", self.purchase), 0)
+
+	def test_a_rounding_received_within_the_discount_days_passes_without_the_discount(self):
+		self._settings(payment_gap_automatic=1)
+		if not _grant_a_discount(self.sales):
+			self.skipTest("the invoice has no payment schedule")
+		frappe.db.set_value("Company", COMPANY, "default_discount_account", self.expense)
+		frappe.clear_document_cache("Company", COMPANY)
+		owed = self._owed("Sales Invoice", self.sales)
+		line = self._import(self._line("Sales Invoice", self.sales, owed - 0.02)).transactions[0]
+		self.assertEqual((line.status, line.difference_kind), ("Paid", "rounding"))
+		entry = frappe.get_doc("Payment Entry", line.payment_entry)
+		self.assertEqual([(d.account, flt(d.amount, 2)) for d in entry.deductions], [(GAP_ACCOUNT, 0.02)])
+		self.assertEqual((flt(entry.unallocated_amount, 2), self._owed("Sales Invoice", self.sales)), (0, 0))
+
+	def test_the_line_of_a_supplier_invoice_on_hold_waits_for_a_person(self):
+		self._settings(payment_gap_automatic=1)
+		owed = self._owed("Purchase Invoice", self.purchase)
+		frappe.get_doc("Purchase Invoice", self.purchase).block_invoice("waiting for a credit note")
+		statement = self._import(self._line("Purchase Invoice", self.purchase, owed - 0.02))
+		line = statement.transactions[0]
+		self.assertEqual((line.status, line.difference_kind), ("Imported", "rounding"))
+		self.assertFalse(line.payment_entry)
+		self.assertEqual(self._owed("Purchase Invoice", self.purchase), owed)
+		self.assertIn("1 to decide", statement.import_summary)
 
 	def test_the_summary_counts_what_passed_and_what_waits(self):
 		self._settings(payment_gap_automatic=1)

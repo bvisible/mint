@@ -2028,6 +2028,11 @@ msgstr "Facture soldée et ligne bancaire rapprochée"
 msgid "Invoice settled and bank line reconciled, the surplus stays available"
 msgstr "Facture soldée et ligne bancaire rapprochée, le surplus reste à disposition"
 
+#: mint/apis/payment_gap.py:202
+#, python-brace-format
+msgid "Invoice {0} is on hold: it cannot be paid. Release it on its page, with « Unblock Invoice »."
+msgstr "La facture {0} est bloquée : elle ne peut pas être payée. Débloquez-la sur sa fiche, avec le bouton « Débloquer la facture »."
+
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:57
 #, python-brace-format
 msgid "Invoice {0} of {1} settles at {2}. You paid {3}, that is {4} less: a rebate within what the company accepts."
@@ -4335,6 +4340,10 @@ msgstr "La part habituelle est un pourcentage compris entre 0 et 100."
 #: frontend/src/pages/BankStatementImporter.tsx:193
 msgid "The withdrawal or deposit amounts - only required if there's no amount column."
 msgstr "Les montants de retrait ou dépôt — uniquement requis s'il n'y a pas de colonne de montant."
+
+#: mint/apis/statement_follow_up.py:525
+msgid "Then open this line again."
+msgstr "Ouvrez ensuite de nouveau cette ligne."
 
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:160
 #: frontend/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:151
