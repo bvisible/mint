@@ -78,15 +78,24 @@ BANK_STATEMENT_SCHEMA = {
 }
 
 # Lightweight schema for the separate single-page header pass (account metadata).
+# //// Neoffice — the first page and the last one, with the two balances printed on them (neoffice-maintenance#3467): the
+# //// lines are read page by page, and only these two figures say whether one is missing, doubled or turned round.
 STATEMENT_HEADER_PROMPT = """
-This is the first page of a bank statement. Extract ONLY the account header
-metadata (do NOT list the transactions):
+These are the first and the last page of a bank statement (one page when it has only one). Extract ONLY the account
+header metadata and the two balances (do NOT list the transactions):
 - bank_name: the bank / financial institution name (e.g. "Revolut", "PostFinance", "UBS")
 - account_iban: the IBAN of the account this statement belongs to (the owner's IBAN)
 - period_start: statement period start date in YYYY-MM-DD format
 - period_end: statement period end date in YYYY-MM-DD format
+- opening_balance: the balance of the account BEFORE the first transaction of the statement, as printed, digits and
+  decimal point only (e.g. "1234.56"), with a leading minus when the account is overdrawn or the balance is a debit
+- closing_balance: the balance AFTER the last transaction of the whole statement, written the same way
+A balance that is not printed is an empty string: never compute one, and never take a running balance, a balance
+carried from one page to the next or a total of movements for it.
+When several balances are printed side by side (the account, savings pockets or sub-accounts, and a total of them), take
+the two of the account itself, never those of the total.
 If a field is missing, use an empty string "".
-Return a JSON object with exactly these four keys.
+Return a JSON object with exactly these six keys.
 """
 
 STATEMENT_HEADER_SCHEMA = {
@@ -96,6 +105,8 @@ STATEMENT_HEADER_SCHEMA = {
         "account_iban": {"type": "string"},
         "period_start": {"type": "string"},
         "period_end": {"type": "string"},
+        "opening_balance": {"type": "string"},
+        "closing_balance": {"type": "string"},
     },
 }
 
@@ -568,14 +579,27 @@ def extract_transactions_from_document_scan(doc) -> list:
     return normalized_transactions
 
 
+# //// Neoffice — #3467: a balance as a number, None when the statement prints none (`_normalize_amount` drops the sign).
+def _printed_balance(value) -> float | None:
+    """The balance Nora read, signed; None for an empty answer, a text, or an amount that is not one."""
+    import re
+
+    text = str(value or "").strip()
+    if not re.search(r"\d", text):
+        return None
+    amount = float(_normalize_amount(text))
+    return -amount if text.startswith(("-", "\u2212", "\u2013")) or text.endswith("-") else amount
+
+
 def _ocr_statement_header(file_url: str) -> dict:
-    """Read the account header (bank_name, account_iban, period) with a SEPARATE
-    single-page OCR pass.
+    """Read the account header (bank_name, account_iban, period) and the two
+    balances printed on the statement with a SEPARATE OCR pass.
 
     The transaction pass must return an ARRAY (required for NORA's paged merge),
     so it cannot also carry object-level header fields. We therefore OCR page 1
-    only — where the account header lives — with page-splitting disabled (one
-    response, no merge). Best-effort: returns {} on any failure.
+    — where the account header lives — and the last one — where the closing
+    balance often is — with page-splitting disabled (one response, no merge).
+    Best-effort: returns {} on any failure.
     """
     import os
 
@@ -595,10 +619,12 @@ def _ocr_statement_header(file_url: str) -> dict:
     try:
         import fitz
 
-        # Extract page 1 into a temporary single-page PDF.
+        # Extract page 1, and the last one, into a temporary PDF.
         src = fitz.open(path)
         first = fitz.open()
         first.insert_pdf(src, from_page=0, to_page=0)
+        if len(src) > 1:
+            first.insert_pdf(src, from_page=len(src) - 1, to_page=len(src) - 1)
         pdf_bytes = first.tobytes()
         src.close()
         first.close()
@@ -629,6 +655,8 @@ def _ocr_statement_header(file_url: str) -> dict:
             "account_iban": (data.get("account_iban") or "").strip().replace(" ", ""),
             "period_start": (data.get("period_start") or "").strip(),
             "period_end": (data.get("period_end") or "").strip(),
+            "opening_balance": _printed_balance(data.get("opening_balance")),
+            "closing_balance": _printed_balance(data.get("closing_balance")),
         }
     except Exception as e:
         frappe.logger().warning(f"[Mint] statement header OCR failed: {e}")
@@ -641,17 +669,44 @@ def _ocr_statement_header(file_url: str) -> dict:
                 pass
 
 
+# //// Neoffice — added (#3467), no upstream equivalent.
+def _period_holds_the_lines(transactions, period_start: str, period_end: str) -> bool:
+    """Whether every line is of the period the first page prints. A PDF made of several statements put end to end holds
+    lines of months the period does not name, and the balances read are not those these lines lead from and to. A week of
+    grace: a line can carry the date of its value. A side of the period that was not read as a whole date is not asked."""
+    from datetime import date
+
+    from frappe.utils import add_days, getdate
+
+    def day(text):
+        try:
+            return date.fromisoformat(text)
+        except ValueError:
+            return None  # empty, or a month alone: Frappe would complete it with today's day
+
+    start, end = day(period_start), day(period_end)
+    start, end = start and add_days(start, -7), end and add_days(end, 7)
+    dates = [getdate(line.date) for line in transactions]
+    return not any((start and line < start) or (end and line > end) for line in dates)
+
+
 def _apply_statement_metadata(mbsi, scan_name: str, meta: dict) -> None:
     """Apply OCR-extracted statement metadata to the import and its scan:
     - auto-fill the import's bank_account by matching the account IBAN
     - store the IBAN on the Document Scan (bank reference)
     - rename the Document Scan to a readable "Relevé <bank> <period>"
+    - hold the lines against the two printed balances (#3467)
     Best-effort: any missing field is skipped; the caller saves the MBSI.
     """
     bank_name = meta.get("bank_name") or ""
     account_iban = meta.get("account_iban") or ""
     period_start = meta.get("period_start") or ""
     period_end = meta.get("period_end") or ""
+
+    # //// Neoffice — #3467: both balances or none, one alone proves nothing; and only over the lines of their period.
+    balances = (meta.get("opening_balance"), meta.get("closing_balance"))
+    if None not in balances and _period_holds_the_lines(mbsi.transactions, period_start, period_end):
+        mbsi.hold_against_the_balances(*balances)
 
     # 1. Auto-match the company bank account from the IBAN (only if unset).
     if account_iban and not mbsi.bank_account:
@@ -773,7 +828,7 @@ def check_ocr_processing_status(docname: str) -> dict:
         try:
             scan_doc = frappe.get_doc("Document Scan", doc.document_scan_name)
             meta = _ocr_statement_header(scan_doc.source_file)
-            if meta and any(meta.values()):
+            if meta and any(value not in (None, "") for value in meta.values()):
                 _apply_statement_metadata(doc, doc.document_scan_name, meta)
         except Exception as e:
             frappe.logger().warning(f"[Mint] statement metadata apply failed: {e}")

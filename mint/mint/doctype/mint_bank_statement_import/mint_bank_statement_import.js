@@ -56,7 +56,8 @@ frappe.ui.form.on("Mint Bank Statement Import", {
         const to_compare = frm.doc.docstatus === 0 && frm.doc.file_type === "PDF" && frm.doc.ocr_status === "Completed";
         if (frm.doc.import_summary && (frm.doc.docstatus === 1 || to_compare)) {
             const summary = frappe.utils.escape_html(frm.doc.import_summary).replace(/\n/g, "<br>");
-            frm.dashboard.set_headline(summary, to_compare ? "orange" : "green");
+            //// Neoffice — #3467: red when the lines do not lead from one printed balance to the other, green when they do.
+            frm.dashboard.set_headline(summary, to_compare ? colour_of_the_balances(frm.doc) : "green");
         }
 
         if (frm.doc.docstatus === 0 && frm.doc.file && !frm.is_new()) {
@@ -572,3 +573,13 @@ function toggle_file_type_fields(frm) {
 }
 
 window.show_import_wizard = show_import_wizard;
+
+//// Neoffice — #3467: how the lines read in a PDF stand to the two balances printed on it; orange when they were not read, or
+//// when a row without a date is still to be looked at (it is named under the first line of the summary).
+function colour_of_the_balances(doc) {
+    if (!flt(doc.opening_balance) && !flt(doc.closing_balance)) return "orange";
+    const moved = (doc.transactions || []).reduce(
+        (sum, line) => sum + (line.type === "Withdrawal" ? -flt(line.amount) : flt(line.amount)), 0);
+    if (Math.abs(flt(doc.opening_balance) + moved - flt(doc.closing_balance)) >= 0.005) return "red";
+    return doc.import_summary.includes("\n") ? "orange" : "green";
+}

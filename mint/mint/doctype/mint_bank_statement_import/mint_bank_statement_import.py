@@ -105,6 +105,26 @@ class MintBankStatementImport(Document):
 					amount, tx_type = self.parse_string_amount(transaction.string_amount)
 					transaction.amount = amount
 					transaction.type = tx_type
+			# //// Neoffice — #3467: a line corrected by a person is held against the printed balances again.
+			if self.docstatus == 0:
+				self._say_the_totals_again()
+
+	# //// Neoffice — added methods (#3467), no upstream equivalent: the lines Nora read are held against the two balances she
+	# //// read on the statement. She reads; the sum is the code's. Nothing is refused: a balance too can be misread.
+	def hold_against_the_balances(self, opening: float, closing: float):
+		"""Keep the balances printed on the PDF and say whether its lines lead from one to the other."""
+		self.opening_balance, self.closing_balance = flt(opening, 2), flt(closing, 2)
+		self._say_the_totals_again()
+
+	def _say_the_totals_again(self):
+		"""The first line of the summary, from the table as it is now; the rows left out for want of a date stay named under it.
+		Two balances of zero are balances that were not read: the fields of an import are never empty."""
+		if not self.import_summary or not (flt(self.opening_balance) or flt(self.closing_balance)):
+			return
+		first, *others = self.import_summary.split("\n")
+		self.import_summary = "\n".join(
+			[_the_totals(self.transactions, self.currency, flt(self.opening_balance), flt(self.closing_balance)), *others]
+		)
 
 	def parse_string_amount(self, string_amount: str):
 		"""
@@ -138,6 +158,7 @@ class MintBankStatementImport(Document):
 		# Order the transactions by date
 		transactions.sort(key=lambda x: frappe.utils.getdate(x.get("date")))
 		self.transactions = []
+		self.opening_balance = self.closing_balance = 0  # //// Neoffice — #3467: those of the reading before
 		for transaction in transactions:
 			self.append("transactions", {
 				"date": transaction.get("date"),
@@ -545,21 +566,41 @@ class MintBankStatementImport(Document):
 UNDATED_LINES_NAMED = 20
 
 
+# //// Neoffice — #3467: one sentence for the two readings, with the balances and without
+def _the_totals(kept: list, currency: str | None, opening: float | None = None, closing: float | None = None) -> str:
+	"""How many lines, their totals, and whether they lead from the opening balance to the closing one (None: not read)."""
+
+	def total(kind):
+		return flt(sum(flt(tx.get("amount")) for tx in kept if tx.get("type") == kind), 2)
+
+	def money(amount):
+		return fmt_money(amount, currency=currency)
+
+	deposits, withdrawals = total("Deposit"), total("Withdrawal")
+	read = (len(kept), money(deposits), money(withdrawals))
+	if opening is None or closing is None:
+		return _("Read in the PDF: {0} transactions, deposits {1}, withdrawals {2}. The balances printed on the statement are not checked: compare these totals with it.").format(
+			*read
+		)
+	reached = flt(opening + deposits - withdrawals, 2)
+	if not flt(reached - closing, 2):
+		return _("Read in the PDF: {0} transactions, deposits {1}, withdrawals {2}. They match the balances printed on the statement: from {3} to {4}.").format(
+			*read, money(opening), money(closing)
+		)
+	return _("Read in the PDF: {0} transactions, deposits {1}, withdrawals {2}. They do not match the balances printed on the statement: from {3} they lead to {4}, and it ends on {5}. Difference: {6}. A line is missing, read twice, or a deposit read as a withdrawal: correct the table before you submit.").format(
+		*read, money(opening), money(reached), money(closing), money(abs(flt(reached - closing, 2)))
+	)
+
+
 def _what_the_pdf_gave(kept: list, undated: list, currency: str | None) -> str:
 	"""The totals of the lines read in a PDF, to hold against the ones printed on it, and the rows read without a date.
 
-	The balances printed on a statement are not read: this text says it, so a reading that missed a line or turned a
+	The balances printed on the statement are held against the lines once they are read (`hold_against_the_balances`). Until
+	then, and when it prints none, this text says that they are not checked, so a reading that missed a line or turned a
 	direction round is compared by the person before it is validated. A row without a date is a page header or a balance
 	brought forward as often as a movement: it is named, never guessed."""
-
-	def total(kind):
-		return fmt_money(sum(flt(tx.get("amount")) for tx in kept if tx.get("type") == kind), currency=currency)
-
-	lines = [
-		_("Read in the PDF: {0} transactions, deposits {1}, withdrawals {2}. The balances printed on the statement are not checked: compare these totals with it.").format(
-			len(kept), total("Deposit"), total("Withdrawal")
-		)
-	]
+	# //// Neoffice — #3467: the balances come after the lines, and say this sentence again
+	lines = [_the_totals(kept, currency)]
 	if undated:
 		lines.append(
 			_("{0} rows were read without a date and are not in the table. Add by hand the ones that are transactions:").format(

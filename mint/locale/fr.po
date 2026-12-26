@@ -5737,6 +5737,16 @@ msgstr "Le paiement {0} reviendra à {1}, comme avant : la différence de {2} n'
 msgid "Read in the PDF: {0} transactions, deposits {1}, withdrawals {2}. The balances printed on the statement are not checked: compare these totals with it."
 msgstr "Lu dans le PDF : {0} opérations, entrées {1}, sorties {2}. Les soldes imprimés sur le relevé ne sont pas contrôlés : comparez ces totaux avec lui."
 
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:586
+#, python-brace-format
+msgid "Read in the PDF: {0} transactions, deposits {1}, withdrawals {2}. They match the balances printed on the statement: from {3} to {4}."
+msgstr "Lu dans le PDF : {0} opérations, entrées {1}, sorties {2}. Elles correspondent aux soldes imprimés sur le relevé : de {3} à {4}."
+
+#: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:589
+#, python-brace-format
+msgid "Read in the PDF: {0} transactions, deposits {1}, withdrawals {2}. They do not match the balances printed on the statement: from {3} they lead to {4}, and it ends on {5}. Difference: {6}. A line is missing, read twice, or a deposit read as a withdrawal: correct the table before you submit."
+msgstr "Lu dans le PDF : {0} opérations, entrées {1}, sorties {2}. Elles ne correspondent pas aux soldes imprimés sur le relevé : à partir de {3}, elles mènent à {4}, et le relevé se termine sur {5}. Écart : {6}. Une ligne manque, a été lue deux fois, ou une entrée a été lue comme une sortie : corrigez le tableau avant de le valider."
+
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:281
 msgid "Statement already imported"
 msgstr "Relevé déjà importé"
