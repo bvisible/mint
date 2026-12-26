@@ -7,6 +7,7 @@
 # //// twice doubled every line of the bank, a PDF giving no reference to recognise them by.
 
 import hashlib
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -71,6 +72,97 @@ class TestAPdfStatementSaysWhatItRead(FrappeTestCase):
 		):
 			said = nora_ocr.check_ocr_processing_status("an-invented-import")
 		self.assertEqual(said["count"], 2)
+
+
+class TestTheLinesAreHeldAgainstThePrintedBalances(FrappeTestCase):
+	"""100.05 in and 40.00 out: a statement that opens on 1'000.00 ends on 1'060.05."""
+
+	def _read(self, header, rows=READ[:2]):
+		statement = frappe.new_doc(IMPORT)
+		statement.update({"file_type": "PDF", "currency": "CHF"})
+		statement._populate_transactions([dict(row) for row in rows])
+		nora_ocr._apply_statement_metadata(statement, None, header)
+		return statement
+
+	def _balances(self, opening, closing):
+		return {"opening_balance": nora_ocr._printed_balance(opening), "closing_balance": nora_ocr._printed_balance(closing)}
+
+	def test_lines_that_lead_from_one_balance_to_the_other_are_said_to_match(self):
+		statement = self._read(self._balances("1'000.00", "1'060.05"))
+		self.assertEqual((statement.opening_balance, statement.closing_balance), (1000.0, 1060.05))
+		self.assertIn("They match the balances", statement.import_summary)
+		self.assertNotIn("not checked", statement.import_summary)
+
+	def test_a_direction_turned_round_is_said_with_its_difference_until_the_line_is_corrected(self):
+		statement = self._read(self._balances("1000.00", "1060.05"), [READ[0], dict(READ[1], type="Deposit")])
+		self.assertIn("They do not match the balances", statement.import_summary)
+		self.assertIn("80.00", statement.import_summary)  # twice the 40.00 read the wrong way
+		statement.transactions[0].type = "Withdrawal"
+		statement.before_validate()
+		self.assertIn("They match the balances", statement.import_summary)
+
+	def test_an_account_overdrawn_at_the_end_is_followed_below_zero(self):
+		statement = self._read(self._balances("0.00", "-939.95"), [READ[0], dict(READ[1], amount="1040.00")])
+		self.assertIn("They match the balances", statement.import_summary)
+
+	def test_the_rows_without_a_date_stay_named_under_the_verdict(self):
+		statement = self._read(self._balances("1000.00", "1060.05"), READ)
+		said = statement.import_summary.splitlines()
+		self.assertEqual(len(said), 3)
+		self.assertIn("They match the balances", said[0])
+		self.assertIn("Standing order", said[2])
+
+	def test_a_statement_that_prints_no_balance_or_only_one_is_said_not_checked(self):
+		for header in (self._balances("", ""), self._balances("1000.00", ""), self._balances("n/a", "1060.05"), {}):
+			statement = self._read(header)
+			self.assertIn("not checked", statement.import_summary)
+			self.assertFalse(statement.opening_balance or statement.closing_balance)
+
+	def test_a_file_of_several_statements_is_not_held_against_the_balances_of_its_first_and_last_pages(self):
+		"""Three statements put end to end: the first page names the period of the first, the last page prints another account's."""
+		balances = self._balances("1000.00", "160.92")
+		for start, end in (("2026-10-01", "2026-10-31"), ("", "2026-10-31"), ("2026-12-01", "")):
+			said = self._read({**balances, "period_start": start, "period_end": end}).import_summary
+			self.assertIn("not checked", said, (start, end))
+		# lines of the period, one of them on the day after its end: a value date
+		for start, end in (("2026-11-01", "2026-11-11"), ("", ""), ("November", "2026")):
+			said = self._read({**balances, "period_start": start, "period_end": end}).import_summary
+			self.assertIn("They do not match", said, (start, end))
+
+	def test_a_balance_keeps_its_sign_and_a_zero_is_a_balance(self):
+		for text, amount in (("-1'234.55", -1234.55), ("\u22121234.55", -1234.55), ("246.487,19", 246487.19), ("0.00", 0.0), ("", None), ("-", None)):
+			self.assertEqual(nora_ocr._printed_balance(text), amount, text)
+
+	def test_nora_reads_the_first_page_and_the_last_one_in_one_question(self):
+		import fitz
+
+		def pages_sent(count):
+			source = fitz.open()
+			for number in range(count):
+				source.new_page().insert_text((72, 72), f"page {number + 1}")
+			sent = []
+
+			def file_of(values):
+				read = fitz.open(stream=values["content"], filetype="pdf")
+				sent.extend(page.get_text().strip() for page in read)
+				kept = frappe._dict(name="an-invented-file", file_url="/private/files/invented.pdf")
+				kept.insert = lambda **k: kept
+				return kept
+
+			with tempfile.NamedTemporaryFile(suffix=".pdf") as kept_as:
+				source.save(kept_as.name)
+				with (
+					patch.object(nora_ocr.frappe, "get_site_path", lambda *parts: kept_as.name),
+					patch.object(nora_ocr.frappe, "get_doc", file_of),
+					patch.object(nora_ocr.frappe, "delete_doc", lambda *a, **k: None),
+					patch.object(nora_ocr.frappe, "call", lambda *a, **k: {"data": {"closing_balance": "12.50", "opening_balance": ""}}),
+				):
+					header = nora_ocr._ocr_statement_header("/private/files/invented.pdf")
+			self.assertEqual((header["opening_balance"], header["closing_balance"]), (None, 12.5))
+			return sent
+
+		self.assertEqual(pages_sent(3), ["page 1", "page 3"])
+		self.assertEqual(pages_sent(1), ["page 1"])
 
 
 class TestTheSamePdfIsNotImportedTwice(FrappeTestCase):
