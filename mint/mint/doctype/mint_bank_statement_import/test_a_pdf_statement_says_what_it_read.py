@@ -74,6 +74,52 @@ class TestAPdfStatementSaysWhatItRead(FrappeTestCase):
 		self.assertEqual(said["count"], 2)
 
 
+class TestOneRequestFinishesAReading(FrappeTestCase):
+	"""The form asks every two seconds, and what the last request does (the header, read by Nora) takes longer than that."""
+
+	def setUp(self):
+		self.statement = frappe.new_doc(IMPORT)
+		self.statement.update({"name": "an-invented-import", "file_type": "PDF", "currency": "CHF"})
+		self.statement.update({"document_scan_name": "an-invented-scan", "ocr_status": "Processing"})
+		self.saved, self.headers = [], []
+		scan = frappe._dict(source_file=FILE)
+		for target in (
+			patch.object(nora_ocr.frappe, "get_doc", lambda doctype, *a, **k: self.statement if doctype == IMPORT else scan),
+			patch.object(nora_ocr, "check_document_scan_status", lambda name: {"status": "Completed", "transactions": [dict(r) for r in READ]}),
+			patch.object(nora_ocr, "_ocr_statement_header", self._header),
+			patch.object(type(self.statement), "save", lambda doc, *a, **k: self.saved.append(doc.ocr_status)),
+			patch.object(type(self.statement), "check_permission", lambda doc, *a, **k: None),
+		):
+			target.start()
+			self.addCleanup(target.stop)
+
+	def _header(self, url):
+		"""While the first request reads the header, the form asks again."""
+		self.headers.append(url)
+		if len(self.headers) == 1:
+			self.meanwhile = nora_ocr.check_ocr_processing_status("an-invented-import")
+		return {}
+
+	def test_a_request_sent_meanwhile_waits_and_does_nothing(self):
+		said = nora_ocr.check_ocr_processing_status("an-invented-import")
+		self.assertEqual(self.meanwhile["status"], "Processing")
+		self.assertEqual((said["status"], said["count"]), ("Completed", 2))
+		self.assertEqual((len(self.headers), self.saved), (1, ["Completed"]))
+
+	def test_a_finished_reading_never_fills_the_table_again(self):
+		nora_ocr.check_ocr_processing_status("an-invented-import")
+		self.statement.transactions[0].amount = 41  # corrected by the accountant
+		again = nora_ocr.check_ocr_processing_status("an-invented-import")
+		self.assertEqual((again["status"], again["count"]), ("Completed", 2))
+		self.assertEqual((self.statement.transactions[0].amount, len(self.saved)), (41, 1))
+
+	def test_a_request_that_began_before_the_end_writes_nothing_either(self):
+		"""It read « Processing » before the first one was done, and took its turn after."""
+		with patch.object(nora_ocr.frappe.db, "get_value", lambda *a, **k: "Completed"):
+			said = nora_ocr.check_ocr_processing_status("an-invented-import")
+		self.assertEqual((said["status"], said["count"], self.saved), ("Completed", 2, []))
+
+
 class TestTheLinesAreHeldAgainstThePrintedBalances(FrappeTestCase):
 	"""100.05 in and 40.00 out: a statement that opens on 1'000.00 ends on 1'060.05."""
 
