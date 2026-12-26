@@ -18,6 +18,7 @@ Usage:
 """
 import frappe
 from frappe import _
+from redis.exceptions import LockError
 
 
 # Bank statement extraction prompt optimized for structured output.
@@ -795,6 +796,39 @@ def start_ocr_processing(docname: str, force_create: bool = False) -> dict:
         frappe.throw(result.get("message"))
 
 
+# //// Neoffice — #3467: the answer the form waits for. It counts the lines that are in the table: the rows read without a date
+# //// are not, and they were counted here: « 380 transactions found » over a table of 367. The import names them.
+def _the_reading_is_finished(count: int) -> dict:
+    return {"status": "Completed", "count": count, "message": _("{0} transactions extracted").format(count)}
+
+
+def _finish_the_reading(doc, transactions: list) -> dict:
+    """Fill the import from its scan: the lines, then what the statement prints of itself (bank, IBAN, period, balances)."""
+    # Bank, IBAN and period: best-effort, a statement without them is imported all the same.
+    meta = {}
+    try:
+        meta = _ocr_statement_header(frappe.get_doc("Document Scan", doc.document_scan_name).source_file) or {}
+    except Exception as e:
+        frappe.logger().warning(f"[Mint] statement header not read: {e}")
+
+    # //// Neoffice — #3467: read with a lock, so what another request wrote is seen by one that began before it ended.
+    if frappe.db.get_value(doc.doctype, doc.name, "ocr_status", for_update=True) == "Completed":
+        return _the_reading_is_finished(len([line for line in transactions if line.get("date")]))
+
+    doc._populate_transactions(transactions)
+    if any(value not in (None, "") for value in meta.values()):
+        try:
+            # Match the company bank account from the IBAN, store the IBAN on the scan, name the scan after its period.
+            _apply_statement_metadata(doc, doc.document_scan_name, meta)
+        except Exception as e:
+            frappe.logger().warning(f"[Mint] statement metadata apply failed: {e}")
+
+    doc.ocr_status = "Completed"
+    doc.status = "Completed"
+    doc.save()
+    return _the_reading_is_finished(len(doc.transactions))
+
+
 # //// Neoffice — POST only (it writes the transactions once the scan is done); the desk form polls it with frappe.call (POST).
 @frappe.whitelist(methods=["POST"])
 def check_ocr_processing_status(docname: str) -> dict:
@@ -815,34 +849,27 @@ def check_ocr_processing_status(docname: str) -> dict:
     if not doc.document_scan_name:
         return {"status": "Not Started"}
 
+    # //// Neoffice — #3467: finished already. Asked once more (a second tab), it filled the table again, over the lines a
+    # //// person had corrected since.
+    if doc.ocr_status == "Completed":
+        return _the_reading_is_finished(len(doc.transactions))
+
     result = check_document_scan_status(doc.document_scan_name)
 
     if result.get("status") == "Completed":
-        # Populate transactions table
-        transactions = result.get("transactions", [])
-        doc._populate_transactions(transactions)
-
-        # Apply statement metadata (bank, IBAN, period): match the company
-        # bank account from the IBAN, store the IBAN reference on the scan,
-        # and rename the scan to "Relevé <bank> <period>". Best-effort.
+        # //// Neoffice — #3467: one request finishes a reading. The form asks every two seconds and reading the header takes
+        # //// longer: the next requests did the same work, and the accountant was shown « has been modified after you have
+        # //// opened it » over a statement read without a fault. The others are told that it is still being read.
+        finishing = frappe.cache().lock(frappe.cache().make_key(f"mint_pdf_reading|{doc.name}"), timeout=600)
+        if not finishing.acquire(blocking=False):
+            return {"status": "Processing"}
         try:
-            scan_doc = frappe.get_doc("Document Scan", doc.document_scan_name)
-            meta = _ocr_statement_header(scan_doc.source_file)
-            if meta and any(value not in (None, "") for value in meta.values()):
-                _apply_statement_metadata(doc, doc.document_scan_name, meta)
-        except Exception as e:
-            frappe.logger().warning(f"[Mint] statement metadata apply failed: {e}")
-
-        doc.ocr_status = "Completed"
-        doc.status = "Completed"
-        doc.save()
-        # //// Neoffice — #3467: the lines that are in the table. The rows read without a date are not, and they were
-        # //// counted here: « 380 transactions found » over a table of 367. The import names them (import_summary).
-        return {
-            "status": "Completed",
-            "count": len(doc.transactions),
-            "message": _("{0} transactions extracted").format(len(doc.transactions))
-        }
+            return _finish_the_reading(doc, result.get("transactions", []))
+        finally:
+            try:
+                finishing.release()
+            except LockError:  # held longer than its ten minutes: already given back
+                pass
 
     elif result.get("status") == "Failed":
         doc.ocr_status = "Failed"

@@ -56,8 +56,11 @@ frappe.ui.form.on("Mint Bank Statement Import", {
         const to_compare = frm.doc.docstatus === 0 && frm.doc.file_type === "PDF" && frm.doc.ocr_status === "Completed";
         if (frm.doc.import_summary && (frm.doc.docstatus === 1 || to_compare)) {
             const summary = frappe.utils.escape_html(frm.doc.import_summary).replace(/\n/g, "<br>");
-            //// Neoffice — #3467: red when the lines do not lead from one printed balance to the other, green when they do.
-            frm.dashboard.set_headline(summary, to_compare ? colour_of_the_balances(frm.doc) : "green");
+            //// Neoffice — #3467: red when the lines do not lead from one printed balance to the other, green when they do. In
+            //// a block of its own: Frappe writes a message without a tag as text, and « 5'000.00 », escaped above, was
+            //// shown « 5&#39;000.00 ». The one of the refresh before goes first: a headline is added, never replaced.
+            frm.layout.message.find(".mint-import-summary").closest(".form-message").remove();
+            frm.dashboard.set_headline(`<div class="mint-import-summary">${summary}</div>`, to_compare ? colour_of_the_balances(frm.doc) : "green");
         }
 
         if (frm.doc.docstatus === 0 && frm.doc.file && !frm.is_new()) {
@@ -463,10 +466,16 @@ function start_polling(frm) {
     if (frm._poll_interval) return;
     show_processing_freeze(frm);
     let n = 0;
+    //// Neoffice — #3467: one question at a time. The answer that finishes the reading takes longer than two seconds, and the
+    //// questions sent meanwhile came back as errors over a statement read without a fault.
+    let waiting = false;
     frm._poll_interval = setInterval(() => {
+        if (waiting) return;
         if (++n > 180) { stop_polling(frm); frm.dashboard.set_headline(__("Timeout — check Document Scan"), "orange"); return; }
+        waiting = true;  //// Neoffice — #3467, see above
         frappe.call({
             method: "mint.apis.nora_ocr.check_ocr_processing_status", args: { docname: frm.doc.name },
+            always: () => { waiting = false; },  //// Neoffice — #3467: answered or refused
             callback: function(r) {
                 if (!r.message) return;
                 if (r.message.status === "Completed") {
