@@ -95,6 +95,9 @@ def _load_ui_translations() -> dict:
 # //// pass a translation context, so the dictionary handed to it carries mint's sense under the bare key,
 # //// looked up through its context. A language without the context entry keeps its bare word (Frappe's
 # //// own fallback), so nothing changes for it.
+# //// `Bank Entry` is the same case the other way round (27.12.2026): on the bank screen it is the button that books a
+# //// journal entry (« Écriture de journal »), and that word, under the bare key, renamed the type « Bank Entry » of
+# //// every Journal Entry of the ERP: its list of types offered « Écriture de journal » twice.
 def _keep_bank_senses(messages: dict) -> None:
     """Put mint's own sense of a bare key back into the dictionary handed to the SPA.
 
@@ -105,6 +108,7 @@ def _keep_bank_senses(messages: dict) -> None:
 
     for text, word in (
         ("Transfer", _("Transfer", context="Bank transfer")),
+        ("Bank Entry", _("Bank Entry", context="Bank reconciliation")),
     ):
         messages[text] = word
 

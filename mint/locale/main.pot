@@ -517,6 +517,11 @@ msgstr ""
 msgid "Bank Entry"
 msgstr ""
 
+#: mint/api/boot.py:111
+msgctxt "Bank reconciliation"
+msgid "Bank Entry"
+msgstr ""
+
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:477
 msgid "Bank Entry Created"
 msgstr ""

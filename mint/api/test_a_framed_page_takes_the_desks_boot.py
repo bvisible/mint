@@ -13,6 +13,7 @@ import json
 from unittest.mock import patch
 
 import frappe
+from babel.messages.pofile import read_po
 from frappe.tests.roles import as_role
 from frappe.tests.utils import FrappeTestCase
 from frappe.translate import get_all_translations
@@ -22,6 +23,13 @@ from mint.www.mint import get_context
 
 # What Mint reads in its boot (frontend/src: lib/permissions, lib/date, lib/currency, useCurrentCompany, main).
 READ_BY_MINT = ("user", "docs", "sysdefaults", "time_zone", "lang", "sitename", "__messages")
+
+# The words the bank screen says its own way, and the sense of each (mint/api/boot.py, _keep_bank_senses).
+OWN_SENSES = {"Transfer": "Bank transfer", "Bank Entry": "Bank reconciliation"}
+
+
+def own_senses():
+    return {text: frappe._(text, context=sense) for text, sense in OWN_SENSES.items()}
 
 
 class TestAFramedPageTakesTheDesksBoot(FrappeTestCase):
@@ -51,7 +59,7 @@ class TestAFramedPageTakesTheDesksBoot(FrappeTestCase):
         self.assertEqual(boot["take_desk_boot"], 1)
         self.assertEqual(boot["user"], {"name": self.user})
         self.assertEqual(boot["lang"], "fr")
-        self.assertEqual(boot["__messages"], {"Transfer": frappe._("Transfer", context="Bank transfer")})
+        self.assertEqual(boot["__messages"], own_senses())
         self.assertLess(len(text), 2000)
 
     def test_a_framed_page_does_not_build_the_desks_boot(self):
@@ -62,11 +70,20 @@ class TestAFramedPageTakesTheDesksBoot(FrappeTestCase):
         _text, boot = self.page()
         self.assertNotIn("take_desk_boot", boot)
         self.assertLessEqual(set(get_all_translations("fr")), set(boot["__messages"]))
-        self.assertEqual(boot["__messages"]["Transfer"], frappe._("Transfer", context="Bank transfer"))
+        self.assertLessEqual(own_senses().items(), boot["__messages"].items())
 
     def test_the_way_back_of_a_framed_page_gives_what_mint_reads(self):
         boot = get_navbar_boot_api()
         for key in READ_BY_MINT:
             self.assertIn(key, boot)
         self.assertEqual(boot["user"]["name"], self.user)
-        self.assertEqual(boot["__messages"]["Transfer"], frappe._("Transfer", context="Bank transfer"))
+        self.assertLessEqual(own_senses().items(), boot["__messages"].items())
+
+    def test_the_button_of_the_bank_screen_does_not_rename_a_type_of_the_erp(self):
+        """Every app's French is one dictionary and the app loaded last wins a bare word: the button's « Écriture de
+        journal » was also the name of the type « Bank Entry » in the list of a Journal Entry, next to « Journal Entry »,
+        which reads the same (27.12.2026)."""
+        with open(frappe.get_app_path("mint", "locale", "fr.po"), "rb") as file:
+            catalogue = read_po(file)
+        self.assertFalse(catalogue.get("Bank Entry").string, "the bare word is ERPNext's")
+        self.assertEqual(catalogue.get("Bank Entry", "Bank reconciliation").string, "Écriture de journal")

@@ -517,6 +517,14 @@ msgstr "Écritures bancaires créées"
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:274
 #: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:87
 msgid "Bank Entry"
+msgstr ""
+
+# //// Neoffice — the SPA's own sense, the button that books a journal entry:
+# //// mint/api/boot.py puts this word under the bare key of the SPA's dictionary.
+# //// The bare word stays empty: it is the type of a Journal Entry, ERPNext's.
+#: mint/api/boot.py:111
+msgctxt "Bank reconciliation"
+msgid "Bank Entry"
 msgstr "Écriture de journal"
 
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:538
