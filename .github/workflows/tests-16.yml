@@ -39,5 +39,13 @@ jobs:
       python-version: "3.14"
       node_version: "24"
       test_args: ${{ inputs.test_args || '' }}
+      # Their tests are functions outside any class: the runner of Frappe finds none of them, and no CI played them until 27.12.2026.
+      # A new test file of that kind is added here.
+      pytest_paths: >-
+        mint/apis/test_statement_import_short_rows.py
+        mint/apis/test_vat_calculations_standalone.py
+        mint/apis/test_vat_utils.py
+      pytest_blocking: true
+      pytest_site: true  # they read frappe: the site is open, as for the runner of Frappe
       lane: ${{ inputs.test_args && 'suite-16-part' || 'suite-16' }}
     secrets: inherit
