@@ -514,9 +514,9 @@
   dependencies:
     "@tybys/wasm-util" "^0.10.1"
 
-"@neoffice/frappe-sidebar-react@git+https://github.com/bvisible/frappe-sidebar-react.git#c2378083908374abf8369194c7973db4a6750245":
+"@neoffice/frappe-sidebar-react@git+https://github.com/bvisible/frappe-sidebar-react.git#d461460d991a665e46f96e9e61caee08360e440b":
   version "1.0.0"
-  resolved "git+https://github.com/bvisible/frappe-sidebar-react.git#c2378083908374abf8369194c7973db4a6750245"
+  resolved "git+https://github.com/bvisible/frappe-sidebar-react.git#d461460d991a665e46f96e9e61caee08360e440b"
   dependencies:
     clsx "^2.0.0"
     lucide-react "^0.400.0"
