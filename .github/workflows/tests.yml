@@ -1,3 +1,6 @@
+# //// Neoffice — on version-16 this file only lets a person, or the night, start the suite of version-15 (Frappe 15, `--ref version-15`):
+# GitHub starts by hand only what stands on the default branch. The suite of this branch is tests-16.yml. It goes when
+# version-15 takes no more pushes.
 name: Tests
 # Fleet CI for this product fork (wave 2). Mechanics live in bvisible/neoffice-ci
 # (frappe-app-ci.yml): bench init on OUR frappe fork, deps, run-tests, report to
@@ -6,9 +9,6 @@ name: Tests
 # Nightly + PR + on demand — not on push: the upstream CI and the build bot
 # already run there.
 on:
-  schedule:
-    - cron: "15 5 * * *"
-  pull_request:
   workflow_dispatch:
     inputs:
       test_args:
@@ -26,8 +26,19 @@ jobs:
     uses: bvisible/neoffice-ci/.github/workflows/frappe-app-ci.yml@main
     with:
       app: mint
-      install_apps: erpnext,payments,neoffice_theme
+      # the bank writes on what these apps hold: the company card (wizard), the Swiss references and the VAT (erpnextswiss)
+      install_apps: "erpnext,payments,hrms,neoffice_wizard,neoffice_theme,erpnextswiss"
       skip_build: true   # SPA commit-the-build: assets committed, never built on instances
-      test_args: ${{ inputs.test_args || '' }}
+      # the scene (mint/bank_test_scene.py) lays what the tests are played on; ERPNext's own test records are not used, and
+      # Frappe 15 cannot make them with the field of our hub on an account (the reason is in the scene)
+      test_args: ${{ inputs.test_args || '--skip-test-records' }}
+      # Their tests are functions outside any class: the runner of Frappe finds none of them, and no CI played them until 27.12.2026.
+      # A new test file of that kind is added here.
+      pytest_paths: >-
+        mint/apis/test_statement_import_short_rows.py
+        mint/apis/test_vat_calculations_standalone.py
+        mint/apis/test_vat_utils.py
+      pytest_blocking: true
+      pytest_site: true  # they read frappe: the site is open, as for the runner of Frappe
     # inherit: CI_REPORT_SECRET + FLEET_READ_TOKEN (neoffice_theme is private)
     secrets: inherit

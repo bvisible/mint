@@ -15,6 +15,10 @@ jobs:
     uses: bvisible/neoffice-ci/.github/workflows/translate-po.yml@main
     with:
       app: mint
+      app_ref: version-16
+      frappe_major: "fleet-16"
+      python-version: "3.14"
+      node_version: "24"
       # erpnext's own words stay erpnext's: a bare word it already translates is left empty here (translate-po.yml)
       install_apps: erpnext
     secrets: inherit
