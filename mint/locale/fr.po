@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mint VERSION\n"
 "Report-Msgid-Bugs-To: support@thecommit.company\n"
-"POT-Creation-Date: 2026-12-29 10:01+0000\n"
+"POT-Creation-Date: 2026-12-30 09:55+0000\n"
 "PO-Revision-Date: 2025-10-28 16:42+0000\n"
 "Last-Translator: Claude Code <noreply@anthropic.com>\n"
 "Language: fr\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#. Label of a HTML field in DocType 'Mint Bank Statement Import'
+#. Label of the txn_spacer (HTML) field in DocType 'Mint Bank Statement Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:160
 msgid " "
 msgstr ""
@@ -34,8 +34,8 @@ msgstr ""
 
 #. Header text in the Mint Workspace
 #: mint/mint/workspace/mint/mint.json:3
-msgid "<span class=\"h4\"><a href=\"/mint\">Bank Reconciliation</a></span>"
-msgstr "<span class=\"h4\"><a href=\"/mint\">Rapprochement bancaire</a></span>"
+msgid "<span class=\"h4\"><a href=\"/banking\">Bank Reconciliation</a></span>"
+msgstr "<span class=\"h4\"><a href=\"/banking\">Rapprochement bancaire</a></span>"
 
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.js:455
 #, python-brace-format
@@ -108,9 +108,7 @@ msgstr "Accepté"
 msgid "Accepting the suggestion will reconcile both transactions."
 msgstr "Accepter la suggestion rapprochera les deux transactions."
 
-#. Label of a Link field in DocType 'Mint Bank Transaction Rule'
-#. Label of a Link field in DocType 'Mint Transaction Rule Accounts'
-#. Label of a Link field in DocType 'Payment Gap Rule'
+#. Label of the account (Link) field in DocType 'Payment Gap Rule'
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:252
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:465
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:185
@@ -126,15 +124,9 @@ msgstr "Accepter la suggestion rapprochera les deux transactions."
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:609
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:676
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:390
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:93
-#: mint/mint/doctype/mint_transaction_rule_accounts/mint_transaction_rule_accounts.json:21
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:85
 msgid "Account"
 msgstr "Compte"
-
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:107
-msgid "Account company does not match with the rule company."
-msgstr "La société du compte ne correspond pas à la société de la règle."
 
 #: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:153
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:464
@@ -163,34 +155,28 @@ msgstr ""
 msgid "Accounting Entries"
 msgstr "Écritures comptables"
 
-#. Label of a Table field in DocType 'Mint Bank Transaction Rule'
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:138
-msgid "Accounts"
-msgstr ""
-
 #. Name of a role
-#: mint/mint/doctype/mint_bank_statement_balance/mint_bank_statement_balance.json:78
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:236
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:117
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:184
-#: mint/mint/doctype/mint_settings/mint_settings.json:107
+#: mint/mint/doctype/mint_settings/mint_settings.json:82
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:137
 msgid "Accounts Manager"
 msgstr ""
 
+#. Label of a Link in the Mint Workspace
+#: mint/mint/workspace/mint/mint.json:59
+msgid "Accounts Settings"
+msgstr ""
+
 #. Name of a role
-#: mint/mint/doctype/mint_bank_statement_balance/mint_bank_statement_balance.json:66
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:223
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:105
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:172
-#: mint/mint/doctype/mint_settings/mint_settings.json:97
+#: mint/mint/doctype/mint_settings/mint_settings.json:72
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:145
 msgid "Accounts User"
 msgstr ""
 
-#. Label of a Section Break field in DocType 'Mint Bank Transaction Rule'
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:135
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:81
 msgid "Action"
 msgstr "Action"
 
@@ -268,14 +254,15 @@ msgstr "Alloué"
 msgid "Already in the bank"
 msgstr "Déjà dans la banque"
 
-#. Label of a Link field in DocType 'Mint Bank Statement Import'
+#. Label of the amended_from (Link) field in DocType 'Mint Bank Statement
+#. Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:186
 msgid "Amended From"
 msgstr "Amendé de"
 
 #. Option for the 'Maps To' (Select) field in DocType 'Mint Bank Statement
 #. Import Template Columns'
-#. Label of a Currency field in DocType 'Mint Bank Statement Import
+#. Label of the amount (Currency) field in DocType 'Mint Bank Statement Import
 #. Transactions'
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:109
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:251
@@ -304,7 +291,8 @@ msgstr "La colonne montant contient des valeurs positives/négatives"
 msgid "Amount does not match the selected transaction"
 msgstr "Le montant ne correspond pas à la transaction sélectionnée"
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import Template'
+#. Label of the amount_expressed_as (Select) field in DocType 'Mint Bank
+#. Statement Import Template'
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:60
 msgid "Amount is expressed as"
 msgstr "Le montant est exprimé en"
@@ -349,10 +337,7 @@ msgstr "Analyse en cours..."
 msgid "Analyze with Nora AI"
 msgstr "Analyser avec Nora AI"
 
-#. Option for the 'Transaction Type' (Select) field in DocType 'Mint Bank
-#. Transaction Rule'
 #: frontend/src/components/features/BankReconciliation/Rules/RuleConfigureButton.tsx:340
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:43
 msgid "Any"
 msgstr "Tout"
 
@@ -413,11 +398,6 @@ msgstr "Pièce jointe"
 msgid "Attachments"
 msgstr "Pièces jointes"
 
-#. Label of a Check field in DocType 'Mint Settings'
-#: mint/mint/doctype/mint_settings/mint_settings.json:53
-msgid "Automatically run rules on unreconciled transactions"
-msgstr "Exécuter automatiquement les règles sur les transactions non rapprochées"
-
 #: frontend/src/components/features/BankStatementImporter/CSV/CSVImport.tsx:19
 #: frontend/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:111
 msgid "Back"
@@ -445,13 +425,11 @@ msgstr "Revenir au compte de la société"
 msgid "Back to the live preview"
 msgstr "Retour à l'aperçu en direct"
 
-#. Label of a Currency field in DocType 'Mint Bank Statement Balance'
 #. Option for the 'Maps To' (Select) field in DocType 'Mint Bank Statement
 #. Import Template Columns'
-#. Label of a Select field in DocType 'Payment Gap Rule'
+#. Label of the action (Select) field in DocType 'Payment Gap Rule'
 #: frontend/src/components/features/BankReconciliation/BankBalance.tsx:368
 #: frontend/src/components/features/PartyReconciliation/PartyDetail.tsx:158
-#: mint/mint/doctype/mint_bank_statement_balance/mint_bank_statement_balance.json:33
 #: mint/mint/doctype/mint_bank_statement_import_template_columns/mint_bank_statement_import_template_columns.json:33
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:56
 msgid "Balance"
@@ -481,16 +459,13 @@ msgstr "Soldes selon le relevé bancaire avant le {0}"
 msgid "Bank"
 msgstr "Banque"
 
-#. Label of a Link field in DocType 'Mint Bank Statement Balance'
-#. Label of a Link field in DocType 'Mint Bank Statement Import'
-#. Label of a Link field in DocType 'Mint Bank Statement Import Log'
-#. Label of a Link field in DocType 'Mint Bank Statement Import Template'
+#. Label of the bank_account (Link) field in DocType 'Mint Bank Statement
+#. Import'
+#. Import Template'
 #: frontend/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:149
 #: frontend/src/pages/BankStatementImporter.tsx:104
-#: mint/mint/doctype/mint_bank_statement_balance/mint_bank_statement_balance.json:17
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.js:189
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:38
-#: mint/mint/doctype/mint_bank_statement_import_log/mint_bank_statement_import_log.json:21
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:24
 msgid "Bank Account"
 msgstr "Compte bancaire"
@@ -507,15 +482,12 @@ msgstr "Résumé de compensation bancaire"
 msgid "Bank Entries Created"
 msgstr "Écritures bancaires créées"
 
-#. Option for the 'Classify As' (Select) field in DocType 'Mint Bank
-#. Transaction Rule'
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:132
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:358
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:64
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:534
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:640
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:274
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:87
 msgid "Bank Entry"
 msgstr ""
 
@@ -532,11 +504,6 @@ msgstr "Écriture de journal"
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:538
 msgid "Bank Entry Created"
 msgstr "Écriture bancaire créée"
-
-#. Label of a Select field in DocType 'Mint Bank Transaction Rule'
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:128
-msgid "Bank Entry Type"
-msgstr "Type d'écriture bancaire"
 
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:532
 msgid "Bank Entry created but file upload failed"
@@ -561,7 +528,7 @@ msgstr "Compte général bancaire"
 msgid "Bank Reconciliation"
 msgstr "Rapprochement bancaire"
 
-#: mint/mint/page/bank_reconciliation/bank_reconciliation.js:7
+#: mint/mint/page/bank_reconciliation/bank_reconciliation.js:8
 msgid "Bank Reconciliation - Mint"
 msgstr "Rapprochement bancaire"
 
@@ -579,7 +546,8 @@ msgstr "Relevé bancaire"
 msgid "Bank Statement Balance as per General Ledger"
 msgstr "Solde du relevé bancaire selon le grand livre"
 
-#. Label of a Data field in DocType 'Mint Bank Statement Import'
+#. Label of the bank_statement_id (Data) field in DocType 'Mint Bank Statement
+#. Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:126
 msgid "Bank Statement ID"
 msgstr "ID du relevé bancaire"
@@ -592,7 +560,8 @@ msgstr "Processeur de relevés bancaires"
 msgid "Bank Statement Processor is not set in Mint Settings"
 msgstr "Le processeur de relevés bancaires n'est pas configuré dans les paramètres du rapprochement bancaire"
 
-#. Label of a Link field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the bank_transaction (Link) field in DocType 'Mint Bank Statement
+#. Import Transactions'
 #. Label of a Link in the Mint Workspace
 #: frontend/src/components/features/BankReconciliation/MatchFilters.tsx:46
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:153
@@ -600,10 +569,10 @@ msgstr "Le processeur de relevés bancaires n'est pas configuré dans les param�
 msgid "Bank Transaction"
 msgstr "Transaction bancaire"
 
-#: mint/apis/bank_reconciliation.py:77
-#, python-brace-format
-msgid "Bank Transaction {0} is already fully reconciled"
-msgstr "La transaction bancaire {0} est déjà complètement rapprochée"
+#. Label of a Link in the Mint Workspace
+#: mint/mint/workspace/mint/mint.json:39
+msgid "Bank Transaction Rule"
+msgstr ""
 
 #: frontend/src/pages/BankReconciliation.tsx:123
 msgid "Bank Transactions"
@@ -637,10 +606,6 @@ msgstr "Analyse du relevé bancaire démarrée"
 #: mint/apis/nora_ocr.py:1020
 msgid "Bank statement import created"
 msgstr "Import du relevé bancaire créé"
-
-#: mint/apis/statement_import.py:178
-msgid "Bank statement imported successfully."
-msgstr "Relevé bancaire importé avec succès."
 
 #: frontend/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:88
 msgid "Bank statement imported."
@@ -809,17 +774,6 @@ msgstr ""
 msgid "Charges"
 msgstr "Frais"
 
-# //// Neoffice — the bare key `Check` read « Chèque » (upstream's machine
-# translation) and, loaded last, imposed it
-# //// on the tick-box type of frappe, LMS and our own apps. The bare key now
-# says the commonest sense;
-# //// this app's own label keeps its word under its DocType context just
-# below.
-#. Label of a Select field in DocType 'Mint Bank Transaction Description Rules'
-#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:17
-msgid "Check"
-msgstr "Case à cocher"
-
 # //// Neoffice — `Check` labels the Select that picks how a rule tests a bank
 # description (Contains / Starts With /
 # //// Ends With / Regex), not a bank cheque: upstream's « Chèque » was wrong.
@@ -866,11 +820,6 @@ msgstr "Choisissez l'article de la note de crédit."
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:386
 msgid "Choose the article that tells why: a discount, a loss on a customer."
 msgstr "Choisissez l'article qui indique le motif : un rabais, une perte sur client."
-
-#. Label of a Select field in DocType 'Mint Bank Transaction Rule'
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:86
-msgid "Classify As"
-msgstr "Classer comme"
 
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:291
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:326
@@ -925,11 +874,10 @@ msgstr "Fermer"
 msgid "Closing"
 msgstr ""
 
-#. Label of a Currency field in DocType 'Mint Bank Statement Import'
-#. Label of a Currency field in DocType 'Mint Bank Statement Import Log'
+#. Label of the closing_balance (Currency) field in DocType 'Mint Bank
+#. Statement Import'
 #: frontend/src/pages/BankStatementImporter.tsx:250
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:149
-#: mint/mint/doctype/mint_bank_statement_import_log/mint_bank_statement_import_log.json:37
 msgid "Closing Balance"
 msgstr "Solde de clôture"
 
@@ -966,7 +914,8 @@ msgstr "Solde de clôture du relevé bancaire au {0}"
 msgid "Closing balance set."
 msgstr "Solde de clôture défini."
 
-#. Label of a Table field in DocType 'Mint Bank Statement Import Template'
+#. Label of the column_mapping (Table) field in DocType 'Mint Bank Statement
+#. Import Template'
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:37
 msgid "Column Mapping"
 msgstr "Correspondance des colonnes"
@@ -975,12 +924,10 @@ msgstr "Correspondance des colonnes"
 msgid "Column Name"
 msgstr "Nom de la colonne"
 
-#. Label of a Link field in DocType 'Mint Bank Transaction Rule'
-#. Label of a Link field in DocType 'Payment Gap Rule'
+#. Label of the company (Link) field in DocType 'Payment Gap Rule'
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1251
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:86
 #: frontend/src/pages/BankStatementImporter.tsx:98
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:121
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:27
 msgid "Company"
 msgstr "Société"
@@ -1002,7 +949,7 @@ msgstr "Correspondance complète"
 msgid "Completed"
 msgstr "Terminé"
 
-#: mint/apis/bank_reconciliation.py:1405
+#: mint/apis/bank_reconciliation.py:1058
 #, python-brace-format
 msgid "Completed from the bank line {0}: {1} against {2} on the scanned document."
 msgstr "Complétée depuis la ligne bancaire {0} : {1} contre {2} sur le document scanné."
@@ -1034,7 +981,7 @@ msgstr "Confirmer et valider"
 msgid "Confirm the rebate and reconcile"
 msgstr "Confirmer le rabais et rapprocher"
 
-#. Label of a Int field in DocType 'Payment Gap Rule'
+#. Label of the confirmed_times (Int) field in DocType 'Payment Gap Rule'
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:97
 msgid "Confirmations"
 msgstr ""
@@ -1043,15 +990,13 @@ msgstr ""
 msgid "Conflicting Transactions"
 msgstr "Transactions en conflit"
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import Template'
+#. Label of the consider_amount_as_deposit_if (Select) field in DocType 'Mint
+#. Bank Statement Import Template'
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:66
 msgid "Consider amount as deposit if"
 msgstr "Considérer le montant comme un dépôt si"
 
-#. Option for the 'Check' (Select) field in DocType 'Mint Bank Transaction
-#. Description Rules'
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:205
-#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:18
 msgid "Contains"
 msgstr "Contient"
 
@@ -1061,7 +1006,8 @@ msgstr "Contient"
 msgid "Contains Cr/Dr"
 msgstr "Contient Cr/Dr"
 
-#. Label of a Data field in DocType 'Mint Bank Statement Import'
+#. Label of the content_hash (Data) field in DocType 'Mint Bank Statement
+#. Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:179
 msgid "Content Hash"
 msgstr "Empreinte du contenu"
@@ -1165,7 +1111,6 @@ msgstr "Créer la note de crédit et rapprocher"
 msgid "Created"
 msgstr ""
 
-#. Label of a Data field in DocType 'Mint Transaction Rule Accounts'
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:254
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:962
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1065
@@ -1176,11 +1121,11 @@ msgstr ""
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:613
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:730
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:419
-#: mint/mint/doctype/mint_transaction_rule_accounts/mint_transaction_rule_accounts.json:49
 msgid "Credit"
 msgstr "Crédit"
 
-#. Label of a Link field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the credit_note (Link) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #: frontend/src/components/features/PartyReconciliation/utils.ts:31
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:169
 msgid "Credit Note"
@@ -1194,7 +1139,8 @@ msgstr "Note de crédit créée, facture soldée et ligne bancaire rapprochée"
 msgid "Credit note of the balance"
 msgstr "Note de crédit du solde"
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the credit_debit (Select) field in DocType 'Mint Bank Statement
+#. Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:103
 msgid "Credit/Debit"
 msgstr "Crédit/Débit"
@@ -1204,7 +1150,7 @@ msgstr "Crédit/Débit"
 msgid "Credits"
 msgstr "Crédits"
 
-#. Label of a Link field in DocType 'Mint Bank Statement Import'
+#. Label of the currency (Link) field in DocType 'Mint Bank Statement Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:132
 msgid "Currency"
 msgstr ""
@@ -1214,7 +1160,7 @@ msgstr ""
 msgid "Custom Remarks"
 msgstr "Remarques personnalisées"
 
-#. Label of a Link field in DocType 'Payment Gap Rule'
+#. Label of the customer (Link) field in DocType 'Payment Gap Rule'
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:36
 msgid "Customer"
 msgstr "Client"
@@ -1229,10 +1175,10 @@ msgstr ""
 msgid "DBIT"
 msgstr "DÉBIT"
 
-#. Label of a Date field in DocType 'Mint Bank Statement Balance'
 #. Option for the 'Maps To' (Select) field in DocType 'Mint Bank Statement
 #. Import Template Columns'
-#. Label of a Date field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the date (Date) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #: frontend/src/components/features/BankReconciliation/BankBalance.tsx:367
 #: frontend/src/components/features/BankReconciliation/BankTransactionList.tsx:161
 #: frontend/src/components/features/BankReconciliation/SelectedTransactionsTable.tsx:19
@@ -1242,7 +1188,6 @@ msgstr "DÉBIT"
 #: frontend/src/components/features/PartyReconciliation/PartyDetail.tsx:248
 #: frontend/src/components/features/StatementImports/StatementImportLines.tsx:46
 #: frontend/src/pages/BankStatementImporter.tsx:182
-#: mint/mint/doctype/mint_bank_statement_balance/mint_bank_statement_balance.json:26
 #: mint/mint/doctype/mint_bank_statement_import_template_columns/mint_bank_statement_import_template_columns.json:33
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:29
 msgid "Date"
@@ -1252,7 +1197,6 @@ msgstr "Date"
 msgid "Date Range"
 msgstr "Plage de dates"
 
-#. Label of a Data field in DocType 'Mint Transaction Rule Accounts'
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:253
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:961
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1045
@@ -1263,7 +1207,6 @@ msgstr "Plage de dates"
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:612
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:715
 #: frontend/src/components/features/StatementImports/GapDecisionCard.tsx:417
-#: mint/mint/doctype/mint_transaction_rule_accounts/mint_transaction_rule_accounts.json:43
 msgid "Debit"
 msgstr "Débit"
 
@@ -1276,18 +1219,20 @@ msgstr ""
 msgid "Debits"
 msgstr "Débits"
 
-#. Label of a Link field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the decided_by (Link) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:185
 msgid "Decided By"
 msgstr "Décidé par"
 
-#. Label of a Datetime field in DocType 'Mint Bank Statement Import
-#. Transactions'
+#. Label of the decided_on (Datetime) field in DocType 'Mint Bank Statement
+#. Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:192
 msgid "Decided On"
 msgstr "Décidé le"
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the decision (Select) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:177
 msgid "Decision"
 msgstr "Décision"
@@ -1313,8 +1258,6 @@ msgstr "Suppression de la règle..."
 #. Import Template Columns'
 #. Option for the 'Type' (Select) field in DocType 'Mint Bank Statement Import
 #. Transactions'
-#. Option for the 'Transaction Type' (Select) field in DocType 'Mint Bank
-#. Transaction Rule'
 #: frontend/src/components/features/BankReconciliation/BankTransactionList.tsx:165
 #: frontend/src/components/features/BankReconciliation/Rules/RuleConfigureButton.tsx:340
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:167
@@ -1323,14 +1266,13 @@ msgstr "Suppression de la règle..."
 #: frontend/src/pages/BankStatementImporter.tsx:192
 #: mint/mint/doctype/mint_bank_statement_import_template_columns/mint_bank_statement_import_template_columns.json:33
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:46
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:43
 msgid "Deposit"
 msgstr "Dépôt"
 
 #. Option for the 'Maps To' (Select) field in DocType 'Mint Bank Statement
 #. Import Template Columns'
-#. Label of a Small Text field in DocType 'Mint Bank Statement Import
-#. Transactions'
+#. Label of the description (Small Text) field in DocType 'Mint Bank Statement
+#. Import Transactions'
 #: frontend/src/components/features/BankReconciliation/BankTransactionList.tsx:162
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1465
 #: frontend/src/components/features/BankReconciliation/SelectedTransactionsTable.tsx:22
@@ -1343,11 +1285,6 @@ msgstr "Dépôt"
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:57
 msgid "Description"
 msgstr "Description"
-
-#. Label of a Table field in DocType 'Mint Bank Transaction Rule'
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:74
-msgid "Description Rules"
-msgstr "Règles de description"
 
 #: frontend/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:196
 msgid "Detected Amount Format"
@@ -1382,15 +1319,11 @@ msgstr "Différence de {0} : {1}"
 msgid "Difference with the bank line"
 msgstr "Différence avec la ligne bancaire"
 
-#. Label of a Check field in DocType 'Payment Gap Rule'
+#. Label of the disabled (Check) field in DocType 'Payment Gap Rule'
 #: frontend/src/components/features/BankReconciliation/Rules/RuleConfigureButton.tsx:288
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:44
 msgid "Disabled"
 msgstr "Désactivé"
-
-#: mint/apis/statement_import.py:122
-msgid "Disabled Bank Account"
-msgstr "Compte bancaire désactivé"
 
 #: frontend/src/components/ui/sidebar.tsx:200
 msgid "Displays the mobile sidebar."
@@ -1408,7 +1341,8 @@ msgstr "Ne pas importer"
 msgid "Document"
 msgstr "Document"
 
-#. Label of a Link field in DocType 'Mint Bank Statement Import'
+#. Label of the document_scan_name (Link) field in DocType 'Mint Bank Statement
+#. Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:102
 msgid "Document Scan"
 msgstr "Numérisation de documents"
@@ -1417,7 +1351,8 @@ msgstr "Numérisation de documents"
 msgid "Document Scan not found"
 msgstr "Document Scan introuvable"
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import'
+#. Label of the document_status (Select) field in DocType 'Mint Bank Statement
+#. Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:80
 msgid "Document Status"
 msgstr ""
@@ -1518,24 +1453,9 @@ msgstr "Modifier cette règle"
 msgid "Either the difference is booked: it is the last row of the table, on the account of the ticket, and you may change its amount or account (the VAT of the added rows is cut as the rule of their account says). Add a row for another expense of the same payment."
 msgstr "Soit l'écart est comptabilisé : c'est la dernière ligne du tableau, sur le compte du ticket ; vous pouvez modifier son montant ou son compte (la TVA des lignes ajoutées est décomposée selon la règle de leur compte). Ajoutez une ligne pour une autre dépense du même paiement."
 
-#: mint/apis/statement_import.py:235
-msgid "Empty File"
-msgstr "Fichier vide"
-
 #: frontend/src/components/features/BankReconciliation/Rules/RuleConfigureButton.tsx:286
 msgid "Enabled"
 msgstr "Activé"
-
-#. Label of a Date field in DocType 'Mint Bank Statement Import Log'
-#: mint/mint/doctype/mint_bank_statement_import_log/mint_bank_statement_import_log.json:56
-msgid "End Date"
-msgstr ""
-
-#. Option for the 'Check' (Select) field in DocType 'Mint Bank Transaction
-#. Description Rules'
-#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:18
-msgid "Ends With"
-msgstr "Se termine par"
 
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:207
 msgid "Ends with"
@@ -1558,7 +1478,7 @@ msgstr "Les écritures ci-dessous ont une date de comptabilisation après {0} ma
 
 #. Option for the 'Status' (Select) field in DocType 'Mint Bank Statement
 #. Import'
-#. Label of a Code field in DocType 'Mint Bank Statement Import'
+#. Label of the error (Code) field in DocType 'Mint Bank Statement Import'
 #. Import Transactions'
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:467
 #: frontend/src/components/features/BankReconciliation/VoucherDifferenceModal.tsx:55
@@ -1605,7 +1525,8 @@ msgstr "Écart de change"
 msgid "Existing"
 msgstr "Existant"
 
-#. Label of a Link field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the existing_bank_transaction (Link) field in DocType 'Mint Bank
+#. Statement Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:121
 msgid "Existing Bank Transaction"
 msgstr "Transaction bancaire existante"
@@ -1679,16 +1600,16 @@ msgstr "Échec de la mise à jour des priorités des règles"
 msgid "Failed to upload file"
 msgstr "Échec du téléversement du fichier"
 
-#. Label of a HTML field in DocType 'Mint Bank Statement Import'
-#. Label of a Attach field in DocType 'Mint Bank Statement Import'
-#. Label of a Attach field in DocType 'Mint Bank Statement Import Log'
+#. Label of the upload_area (HTML) field in DocType 'Mint Bank Statement
+#. Import'
+#. Label of the file (Attach) field in DocType 'Mint Bank Statement Import'
 #: frontend/src/pages/BankStatementImporter.tsx:251
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:59
-#: mint/mint/doctype/mint_bank_statement_import_log/mint_bank_statement_import_log.json:62
 msgid "File"
 msgstr "Fichier"
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import'
+#. Label of the file_type (Select) field in DocType 'Mint Bank Statement
+#. Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:71
 msgid "File Type"
 msgstr "Type de fichier"
@@ -1769,16 +1690,11 @@ msgstr ""
 msgid "GL Account"
 msgstr "Compte du grand livre"
 
-#. Label of a Currency field in DocType 'Mint Bank Statement Import
-#. Transactions'
+#. Label of the difference_amount (Currency) field in DocType 'Mint Bank
+#. Statement Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:206
 msgid "Gap Amount"
 msgstr "Montant de la différence"
-
-#. Label of a Section Break field in DocType 'Mint Settings'
-#: mint/mint/doctype/mint_settings/mint_settings.json:58
-msgid "General"
-msgstr "Général"
 
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:1059
 msgid "Get Unpaid Invoices"
@@ -1792,13 +1708,15 @@ msgstr "De la marchandise revient et doit rentrer en stock ?"
 msgid "Google APIs are not enabled. Please enable them in Mint Settings."
 msgstr "Les API Google ne sont pas activées. Veuillez les activer dans les paramètres du rapprochement bancaire."
 
-#. Label of a Section Break field in DocType 'Mint Settings'
-#: mint/mint/doctype/mint_settings/mint_settings.json:21
+#. Label of the google_document_ai_section (Section Break) field in DocType
+#. 'Mint Settings'
+#: mint/mint/doctype/mint_settings/mint_settings.json:18
 msgid "Google Document AI"
 msgstr "Google Document AI"
 
-#. Label of a Data field in DocType 'Mint Settings'
-#: mint/mint/doctype/mint_settings/mint_settings.json:45
+#. Label of the bank_statement_gdoc_processor (Data) field in DocType 'Mint
+#. Settings'
+#: mint/mint/doctype/mint_settings/mint_settings.json:42
 msgid "Google Document Processor - Bank Statement"
 msgstr "Processeur de documents Google - Relevé bancaire"
 
@@ -1806,14 +1724,15 @@ msgstr "Processeur de documents Google - Relevé bancaire"
 msgid "Google Document Processor Location"
 msgstr "Emplacement du processeur de documents Google"
 
-#. Label of a Select field in DocType 'Mint Settings'
-#: mint/mint/doctype/mint_settings/mint_settings.json:27
+#. Label of the google_processor_location (Select) field in DocType 'Mint
+#. Settings'
+#: mint/mint/doctype/mint_settings/mint_settings.json:24
 msgid "Google Processor Location"
 msgstr "Emplacement du processeur Google"
 
-#. Label of a Data field in DocType 'Mint Settings'
+#. Label of the google_project_id (Data) field in DocType 'Mint Settings'
 #: frontend/src/components/features/Settings/Settings.tsx:99
-#: mint/mint/doctype/mint_settings/mint_settings.json:33
+#: mint/mint/doctype/mint_settings/mint_settings.json:30
 msgid "Google Project ID"
 msgstr "ID de projet Google"
 
@@ -1825,9 +1744,10 @@ msgstr "L'ID de projet Google n'est pas défini dans les paramètres du rapproch
 msgid "Google Project ID is not set. Please set it in the Mint Settings."
 msgstr "L'ID de projet Google n'est pas défini. Veuillez le définir dans les paramètres du rapprochement bancaire."
 
-#. Label of a Password field in DocType 'Mint Settings'
+#. Label of the google_service_account_json_key (Password) field in DocType
+#. 'Mint Settings'
 #: frontend/src/components/features/Settings/Settings.tsx:129
-#: mint/mint/doctype/mint_settings/mint_settings.json:39
+#: mint/mint/doctype/mint_settings/mint_settings.json:36
 msgid "Google Service Account JSON Key"
 msgstr "Clé JSON du compte de service Google"
 
@@ -1841,12 +1761,14 @@ msgstr "La clé JSON du compte de service Google n'est pas définie dans les par
 msgid "Grand Total"
 msgstr "Total général"
 
-#. Label of a Section Break field in DocType 'Payment Gap Rule'
+#. Label of the section_break_habit (Section Break) field in DocType 'Payment
+#. Gap Rule'
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:73
 msgid "Habit of the customer"
 msgstr "Habitudes du client"
 
-#. Label of a Int field in DocType 'Mint Bank Statement Import Template'
+#. Label of the header_index (Int) field in DocType 'Mint Bank Statement Import
+#. Template'
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:72
 msgid "Header Index"
 msgstr "Index de l'en-tête"
@@ -1855,8 +1777,8 @@ msgstr "Index de l'en-tête"
 msgid "Header Row"
 msgstr "Ligne d'en-tête"
 
-#. Label of a Data field in DocType 'Mint Bank Statement Import Template
-#. Columns'
+#. Label of the header_text (Data) field in DocType 'Mint Bank Statement Import
+#. Template Columns'
 #: mint/mint/doctype/mint_bank_statement_import_template_columns/mint_bank_statement_import_template_columns.json:18
 msgid "Header Text"
 msgstr "Texte de l'en-tête"
@@ -1873,12 +1795,6 @@ msgstr "Masquer les lignes"
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:94
 msgid "How many times a person confirmed this handling for this customer. The level automatic is only available from three."
 msgstr "Nombre de fois qu'une personne a confirmé ce traitement pour ce client. Le niveau « automatic » n'est disponible qu'à partir de trois."
-
-#. Description of the 'Automatically run rules on unreconciled transactions'
-#. (Check) field in DocType 'Mint Settings'
-#: mint/mint/doctype/mint_settings/mint_settings.json:50
-msgid "If checked, this job will run every 30 minutes"
-msgstr "Si coché, cette tâche s'exécutera toutes les 30 minutes"
 
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:263
 msgid "If rule matches, then:"
@@ -1899,7 +1815,8 @@ msgstr "Importer 1 transaction"
 msgid "Import Bank Statement"
 msgstr "Importer un relevé bancaire"
 
-#. Label of a Small Text field in DocType 'Mint Bank Statement Import'
+#. Label of the import_summary (Small Text) field in DocType 'Mint Bank
+#. Statement Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:172
 msgid "Import Summary"
 msgstr "Résumé de l'import"
@@ -1907,10 +1824,6 @@ msgstr "Résumé de l'import"
 #: frontend/src/components/features/StatementImports/StatementImportsPanel.tsx:25
 msgid "Import a bank statement (XML or PDF)"
 msgstr "Importer un relevé bancaire (XML ou PDF)"
-
-#: mint/apis/statement_import.py:217
-msgid "Import template should be of type .csv, .xlsx or .xls"
-msgstr ""
 
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:309
 msgid "Import your bank statement to get started."
@@ -1921,7 +1834,8 @@ msgstr "Importez votre relevé bancaire pour commencer."
 msgid "Import {0} transactions"
 msgstr "Importer {0} transactions"
 
-#. Label of a Check field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the imported (Check) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #. Option for the 'Status' (Select) field in DocType 'Mint Bank Statement
 #. Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:71
@@ -1977,21 +1891,11 @@ msgstr "Le comptage des index commence à 0"
 msgid "Interest and/or dunning fee"
 msgstr ""
 
-#: mint/apis/statement_import.py:117
-msgid "Invalid Bank Account"
-msgstr "Compte bancaire invalide"
-
-#: mint/apis/statement_import.py:217
-msgid "Invalid File Type"
-msgstr "Type de fichier non valide"
-
 #: mint/apis/party_reconciliation.py:30
 msgid "Invalid Party Type"
 msgstr "Type de tiers invalide"
 
-#: mint/apis/bank_clearance.py:25 mint/apis/bank_clearance.py:31
-#: mint/apis/bank_reconciliation.py:27 mint/apis/party_reconciliation.py:354
-#: mint/apis/party_reconciliation.py:387
+#: mint/apis/party_reconciliation.py:354 mint/apis/party_reconciliation.py:387
 msgid "Invalid Voucher"
 msgstr "Pièce invalide"
 
@@ -2008,18 +1912,14 @@ msgstr "Type de fichier invalide. Autorisés : PDF, JPG, PNG, GIF, DOC, DOCX, XL
 msgid "Invalid processor type: {0}"
 msgstr "Type de processeur non valide : {0}"
 
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:97
-msgid "Invalid regex pattern."
-msgstr "Modèle regex invalide."
-
 #: frontend/src/components/features/PartyReconciliation/PartyDetail.tsx:192
 #: frontend/src/components/features/PartyReconciliation/ReconcileDialog.tsx:78
 #: frontend/src/components/features/StatementImports/LineInvoicesCard.tsx:232
 msgid "Invoice"
 msgstr ""
 
-#. Label of a Small Text field in DocType 'Mint Bank Statement Import
-#. Transactions'
+#. Label of the invoice_matches (Small Text) field in DocType 'Mint Bank
+#. Statement Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:128
 msgid "Invoice Matches"
 msgstr "Correspondances de factures"
@@ -2119,7 +2019,7 @@ msgstr "Écriture de journal"
 msgid "Journal Entry Details"
 msgstr "Détails de l'écriture de journal"
 
-#: mint/apis/bank_reconciliation.py:1354 mint/apis/bank_reconciliation.py:1462
+#: mint/apis/bank_reconciliation.py:1007
 #, python-brace-format
 msgid "Journal Entry {0} is not a draft"
 msgstr "L'écriture de journal {0} n'est pas un brouillon"
@@ -2164,7 +2064,7 @@ msgstr "Semaine dernière"
 msgid "Last Year"
 msgstr "Année dernière"
 
-#. Label of a Date field in DocType 'Payment Gap Rule'
+#. Label of the last_confirmed_on (Date) field in DocType 'Payment Gap Rule'
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:103
 msgid "Last confirmed on"
 msgstr "Dernière confirmation le"
@@ -2191,7 +2091,7 @@ msgstr "Laissé ouvert par {0} le {1}."
 msgid "Left to split"
 msgstr "Reste à répartir"
 
-#. Label of a Select field in DocType 'Payment Gap Rule'
+#. Label of the mode (Select) field in DocType 'Payment Gap Rule'
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:66
 msgid "Level"
 msgstr ""
@@ -2267,8 +2167,8 @@ msgstr "Établit une note de crédit de {0} sur l'article choisi ci-dessus et so
 msgid "Makes a credit note of {0} on the article you choose, with the VAT of the invoice, and settles the invoice. It is one line and moves no stock. When goods come back, make the credit note yourself from the invoice, then choose Leave the balance to pay."
 msgstr "Établit une note de crédit de {0} sur l'article que vous choisissez, avec la TVA de la facture, et solde la facture. C'est une seule ligne, sans toucher au stock. Si des marchandises vous sont retournées, établissez vous-même la note de crédit à partir de la facture, puis choisissez « Laisser le solde à payer »."
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import Template
-#. Columns'
+#. Label of the maps_to (Select) field in DocType 'Mint Bank Statement Import
+#. Template Columns'
 #: frontend/src/pages/BankStatementImporter.tsx:175
 #: mint/mint/doctype/mint_bank_statement_import_template_columns/mint_bank_statement_import_template_columns.json:32
 msgid "Maps To"
@@ -2277,11 +2177,6 @@ msgstr "Correspond à"
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:361
 msgid "Match"
 msgstr "Correspondance"
-
-#. Label of a Int field in DocType 'Mint Settings'
-#: mint/mint/doctype/mint_settings/mint_settings.json:66
-msgid "Match Transfers across (days)"
-msgstr "Faire correspondre les virements sur (jours)"
 
 #: frontend/src/pages/BankReconciliation.tsx:120
 msgid "Match and Reconcile"
@@ -2299,8 +2194,8 @@ msgstr "Rapprochez les paiements un par un : ensemble, ils dépassent la ligne 
 msgid "Matched"
 msgstr "Apparié"
 
-#. Label of a Currency field in DocType 'Mint Bank Statement Import
-#. Transactions'
+#. Label of the matched_amount (Currency) field in DocType 'Mint Bank Statement
+#. Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:140
 msgid "Matched Amount"
 msgstr "Montant rapproché"
@@ -2314,23 +2209,9 @@ msgstr "Correspondance par règle"
 msgid "Matched for {0}. The rest of {1}, {2}, is expected through another transfer."
 msgstr "Rapproché pour {0}. Le reste de {1}, {2}, est attendu par un autre versement."
 
-#. Label of a Currency field in DocType 'Mint Bank Transaction Rule'
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:55
-msgid "Max Amount"
-msgstr "Montant maximum"
-
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:67
 msgid "Maximum Amount"
 msgstr "Montant maximum"
-
-#. Label of a Currency field in DocType 'Mint Bank Transaction Rule'
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:49
-msgid "Min Amount"
-msgstr "Montant minimum"
-
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:61
-msgid "Min amount cannot be greater than max amount."
-msgstr "Le montant minimum ne peut pas être supérieur au montant maximum."
 
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:61
 msgid "Minimum Amount"
@@ -2339,11 +2220,6 @@ msgstr "Montant minimum"
 #. Name of a Workspace
 #: mint/mint/workspace/mint/mint.json:14
 msgid "Mint"
-msgstr ""
-
-#. Name of a DocType
-#: mint/mint/doctype/mint_bank_statement_balance/mint_bank_statement_balance.json:43
-msgid "Mint Bank Statement Balance"
 msgstr ""
 
 # //// Neoffice — the customer never heard of « Mint » (the name of the
@@ -2356,11 +2232,6 @@ msgstr ""
 #: mint/mint/workspace/mint/mint.json:49
 msgid "Mint Bank Statement Import"
 msgstr "Import de relevé bancaire"
-
-#. Name of a DocType
-#: mint/mint/doctype/mint_bank_statement_import_log/mint_bank_statement_import_log.json:72
-msgid "Mint Bank Statement Import Log"
-msgstr ""
 
 #. Name of a DocType
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:81
@@ -2380,28 +2251,9 @@ msgid "Mint Bank Statement Import Transactions"
 msgstr "Transactions d'import de relevé bancaire"
 
 #. Name of a DocType
-#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:36
-msgid "Mint Bank Transaction Description Rules"
-msgstr "Règles de description du rapprochement bancaire"
-
-#. Name of a DocType
-#. Label of a Link in the Mint Workspace
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:148
-#: mint/mint/workspace/mint/mint.json:39
-msgid "Mint Bank Transaction Rule"
-msgstr "Règle de rapprochement bancaire"
-
-#. Name of a DocType
-#. Label of a Link in the Mint Workspace
-#: mint/mint/doctype/mint_settings/mint_settings.json:78
-#: mint/mint/workspace/mint/mint.json:59
+#: mint/mint/doctype/mint_settings/mint_settings.json:53
 msgid "Mint Settings"
 msgstr "Paramètres du rapprochement bancaire"
-
-#. Name of a DocType
-#: mint/mint/doctype/mint_transaction_rule_accounts/mint_transaction_rule_accounts.json:64
-msgid "Mint Transaction Rule Accounts"
-msgstr ""
 
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.py:804
 msgid "Missing IBAN"
@@ -2431,12 +2283,6 @@ msgstr "Il est reçu plus que ce qui est dû : cela n'est jamais comptabilisé a
 #: frontend/src/components/features/PartyReconciliation/utils.ts:23
 msgid "More than what is left"
 msgstr "Plus que ce qui reste"
-
-#. Option for the 'Bank Entry Type' (Select) field in DocType 'Mint Bank
-#. Transaction Rule'
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:129
-msgid "Multiple Accounts"
-msgstr "Plusieurs comptes"
 
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:288
 msgid "Multiple Accounts (Journal Template)"
@@ -2623,29 +2469,23 @@ msgstr "Rien n'a été créé pour elles."
 msgid "Nothing was imported yet."
 msgstr "Rien n'a encore été importé."
 
-#. Label of a Int field in DocType 'Mint Bank Statement Import Log'
 #: frontend/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:186
 #: frontend/src/pages/BankStatementImporter.tsx:249
-#: mint/mint/doctype/mint_bank_statement_import_log/mint_bank_statement_import_log.json:29
 msgid "Number of Transactions"
 msgstr "Nombre de transactions"
-
-#. Description of the 'Match Transfers across (days)' (Int) field in DocType
-#. 'Mint Settings'
-#: mint/mint/doctype/mint_settings/mint_settings.json:62
-msgid "Number of days to consider for transfer matching across bank accounts."
-msgstr "Nombre de jours à considérer pour faire correspondre les virements entre comptes bancaires."
 
 #: frontend/src/components/features/Settings/Settings.tsx:86
 msgid "Number of days to match transfers"
 msgstr "Nombre de jours pour faire correspondre les virements"
 
-#. Label of a Section Break field in DocType 'Mint Bank Statement Import'
+#. Label of the section_break_ocr (Section Break) field in DocType 'Mint Bank
+#. Statement Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:88
 msgid "OCR"
 msgstr ""
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import'
+#. Label of the ocr_status (Select) field in DocType 'Mint Bank Statement
+#. Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:95
 msgid "OCR Status"
 msgstr "Statut OCR"
@@ -2670,10 +2510,6 @@ msgstr "Un paiement, plusieurs factures"
 msgid "Only customers and suppliers can be reconciled here."
 msgstr "Seuls les clients et les fournisseurs peuvent être rapprochés ici."
 
-#: mint/apis/bank_clearance.py:31
-msgid "Only submitted vouchers can be cleared."
-msgstr "Seules les pièces validées peuvent être compensées."
-
 #: mint/apis/payment_gap.py:399
 msgid "Only the balance of a sale is taken off the turnover."
 msgstr "Seul le solde d'une vente est déduit du chiffre d'affaires."
@@ -2695,14 +2531,14 @@ msgstr "Seuls ceux qui ont quelque chose à rapprocher"
 msgid "Open"
 msgstr ""
 
-#: mint/mint/page/bank_reconciliation/bank_reconciliation.js:13
+#: mint/mint/page/bank_reconciliation/bank_reconciliation.js:14
 msgid "Open Bank Reconciliation"
 msgstr "Ouvrir le rapprochement bancaire"
 
 #: frontend/src/components/features/PartyReconciliation/PartyDetail.tsx:140
 #: frontend/src/components/features/PartyReconciliation/VoucherSheet.tsx:102
 msgid "Open in a new tab"
-msgstr ""
+msgstr "Ouvrir dans un nouvel onglet"
 
 #: frontend/src/components/features/PartyReconciliation/PartyDetail.tsx:180
 msgid "Open invoices"
@@ -2726,7 +2562,8 @@ msgstr "Ouvrir {0} dans un nouvel onglet"
 msgid "Opening"
 msgstr ""
 
-#. Label of a Currency field in DocType 'Mint Bank Statement Import'
+#. Label of the opening_balance (Currency) field in DocType 'Mint Bank
+#. Statement Import'
 #: frontend/src/components/features/BankReconciliation/BankBalance.tsx:81
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:143
 msgid "Opening Balance"
@@ -2817,8 +2654,6 @@ msgstr "Correspondance partielle"
 msgid "Partially Reconciled"
 msgstr "Partiellement rapproché"
 
-#. Label of a Dynamic Link field in DocType 'Mint Bank Transaction Rule'
-#. Label of a Dynamic Link field in DocType 'Mint Transaction Rule Accounts'
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:957
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1107
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:1120
@@ -2833,49 +2668,38 @@ msgstr "Partiellement rapproché"
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:608
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:795
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:807
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:109
-#: mint/mint/doctype/mint_transaction_rule_accounts/mint_transaction_rule_accounts.json:36
 msgid "Party"
 msgstr "Tiers"
 
-#. Label of a Data field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the party_iban (Data) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:97
 msgid "Party IBAN"
 msgstr "IBAN du tiers"
 
-#. Label of a Data field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the party_match (Data) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:134
 msgid "Party Match"
 msgstr "Correspondance du tiers"
 
-#. Label of a Data field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the party_name (Data) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:91
 msgid "Party Name"
 msgstr "Nom du tiers"
 
-#. Label of a Link field in DocType 'Mint Bank Transaction Rule'
-#. Label of a Link field in DocType 'Mint Transaction Rule Accounts'
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:982
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:213
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:297
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:659
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:103
-#: mint/mint/doctype/mint_transaction_rule_accounts/mint_transaction_rule_accounts.json:29
 msgid "Party Type"
 msgstr "Type de tiers"
-
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:71
-msgid "Party account is required to create a payment entry."
-msgstr "Un compte de tiers est requis pour créer une écriture de paiement."
 
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:232
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:242
 msgid "Party is required"
 msgstr "Le tiers est requis"
-
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:68
-msgid "Party is required create a payment entry."
-msgstr "Le tiers est requis pour créer une écriture de paiement."
 
 #: frontend/src/components/features/PartyReconciliation/PartyDetail.tsx:303
 msgid "Party still due after"
@@ -2884,10 +2708,6 @@ msgstr "Reste dû du tiers après"
 #: frontend/src/components/features/PartyReconciliation/PartyDetail.tsx:304
 msgid "Party to apply after"
 msgstr "Reste à appliquer du tiers après"
-
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:65
-msgid "Party type is required to create a payment entry."
-msgstr "Le type de tiers est requis pour créer une écriture de paiement."
 
 #: frontend/src/components/features/StatementImports/utils.ts:16
 #: frontend/src/components/features/StatementImports/utils.ts:68
@@ -2920,13 +2740,11 @@ msgstr "Détails du paiement"
 msgid "Payment Document"
 msgstr "Document de paiement"
 
-#. Label of a Link field in DocType 'Mint Bank Statement Import Transactions'
-#. Option for the 'Classify As' (Select) field in DocType 'Mint Bank
-#. Transaction Rule'
+#. Label of the payment_entry (Link) field in DocType 'Mint Bank Statement
+#. Import Transactions'
 #: frontend/src/components/features/BankReconciliation/MatchFilters.tsx:39
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:275
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:213
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:87
 msgid "Payment Entry"
 msgstr "Écriture de paiement"
 
@@ -2934,12 +2752,14 @@ msgstr "Écriture de paiement"
 msgid "Payment Entry Created"
 msgstr "Écriture de paiement créée"
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the difference_kind (Select) field in DocType 'Mint Bank Statement
+#. Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:198
 msgid "Payment Gap"
 msgstr "Différence de paiement"
 
-#. Label of a Link field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the payment_gap_rule (Link) field in DocType 'Mint Bank Statement
+#. Import Transactions'
 #. Name of a DocType
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:161
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:113
@@ -2981,11 +2801,6 @@ msgstr "Paiements, avoirs et écritures"
 msgid "Pending"
 msgstr "En attente"
 
-#: mint/apis/statement_import.py:100 mint/apis/statement_import.py:105
-#: mint/apis/statement_import.py:110
-msgid "Permission Denied"
-msgstr "Autorisation refusée"
-
 #: frontend/src/components/features/StatementImports/LineInvoicesCard.tsx:139
 msgid "Pick the invoices this payment settles"
 msgstr "Choisissez les factures que ce paiement règle"
@@ -2999,10 +2814,6 @@ msgstr "Choisissez les factures que ce paiement règle."
 msgid "Pick the {0} that paid: its open invoices come next."
 msgstr "Choisissez le {0} concerné : ses factures ouvertes viennent ensuite."
 
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:76
-msgid "Please add an account for the Bank Entry rule."
-msgstr "Veuillez ajouter un compte pour la règle d'écriture bancaire."
-
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.js:163
 msgid "Please attach a file"
 msgstr "Veuillez joindre un fichier"
@@ -3015,10 +2826,6 @@ msgstr "Veuillez d'abord joindre un fichier XML"
 #, python-brace-format
 msgid "Please check your IBAN. It is missing: {0}"
 msgstr "Veuillez vérifier votre IBAN. Il manque : {0}"
-
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:79
-msgid "Please configure accounts for the Bank Entry rule."
-msgstr "Veuillez configurer les comptes de la règle d'écriture bancaire."
 
 #: mint/apis/nora_ocr.py:408
 msgid "Please provide a file_url parameter"
@@ -3123,9 +2930,7 @@ msgstr ""
 msgid "Print the PDF"
 msgstr "Imprimer le PDF"
 
-#. Label of a Int field in DocType 'Mint Bank Transaction Rule'
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:798
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:115
 msgid "Priority"
 msgstr "Priorité"
 
@@ -3345,7 +3150,8 @@ msgstr "Réf."
 
 #. Option for the 'Maps To' (Select) field in DocType 'Mint Bank Statement
 #. Import Template Columns'
-#. Label of a Data field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the reference (Data) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #: frontend/src/components/features/BankReconciliation/BankEntryModal.tsx:632
 #: frontend/src/components/features/BankReconciliation/RecordPaymentModal.tsx:571
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:316
@@ -3406,10 +3212,7 @@ msgstr "La référence correspond à la transaction sélectionnée"
 msgid "Reference matches the selected transaction partially"
 msgstr "La référence correspond partiellement à la transaction sélectionnée"
 
-#. Option for the 'Check' (Select) field in DocType 'Mint Bank Transaction
-#. Description Rules'
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:208
-#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:18
 msgid "Regex"
 msgstr "Regex"
 
@@ -3427,7 +3230,8 @@ msgstr "Remarques"
 msgid "Remember this choice for this customer"
 msgstr "Retenir ce choix pour ce client"
 
-#. Label of a Data field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the remittance_reference (Data) field in DocType 'Mint Bank
+#. Statement Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:146
 msgid "Remittance Reference"
 msgstr "Référence de paiement"
@@ -3464,20 +3268,11 @@ msgstr "Réinitialiser la date de compensation"
 msgid "Retry Analysis"
 msgstr "Relancer l'analyse"
 
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:117
-#, python-brace-format
-msgid "Row {0}: {1} is not a calculation. Use numbers, transaction_amount, + - * / % and parentheses, for example transaction_amount * 0.25."
-msgstr "Ligne {0} : {1} n'est pas un calcul. Utilisez des nombres, transaction_amount, + - * / % et des parenthèses, par exemple transaction_amount * 0.25."
-
-#. Label of a Small Text field in DocType 'Mint Bank Transaction Rule'
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:50
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:65
 msgid "Rule Description"
 msgstr "Description de la règle"
 
-#. Label of a Data field in DocType 'Mint Bank Transaction Rule'
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:32
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:34
 msgid "Rule Name"
 msgstr "Nom de la règle"
 
@@ -3700,8 +3495,8 @@ msgstr "Définir la date de compensation pour cette pièce sans la rapprocher d'
 msgid "Set up rules to automatically classify transactions. Drag and drop rules to reorder their priority."
 msgstr "Configurer des règles pour classer automatiquement les transactions. Glisser-déposer les règles pour réorganiser leur priorité."
 
-#. Label of a Section Break field in DocType 'Mint Bank Statement Import
-#. Template'
+#. Label of the settings_section (Section Break) field in DocType 'Mint Bank
+#. Statement Import Template'
 #: frontend/src/components/features/Settings/Settings.tsx:32
 #: frontend/src/components/features/Settings/Settings.tsx:77
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:55
@@ -3784,10 +3579,7 @@ msgstr ""
 msgid "Since"
 msgstr "Depuis"
 
-#. Option for the 'Bank Entry Type' (Select) field in DocType 'Mint Bank
-#. Transaction Rule'
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:287
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:129
 msgid "Single Account"
 msgstr "Compte unique"
 
@@ -3806,20 +3598,9 @@ msgstr "Répartie sur {} comptes"
 msgid "Split over {0} invoices"
 msgstr "Répartition sur {0} factures"
 
-#. Label of a Date field in DocType 'Mint Bank Statement Import Log'
-#: mint/mint/doctype/mint_bank_statement_import_log/mint_bank_statement_import_log.json:48
-msgid "Start Date"
-msgstr ""
-
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.js:447
 msgid "Starting analysis..."
 msgstr "Démarrage de l'analyse..."
-
-#. Option for the 'Check' (Select) field in DocType 'Mint Bank Transaction
-#. Description Rules'
-#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:18
-msgid "Starts With"
-msgstr "Commence par"
 
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:206
 msgid "Starts with"
@@ -3845,7 +3626,8 @@ msgstr "Fichier de relevé"
 msgid "Statement Import Instructions"
 msgstr "Instructions d'import du relevé"
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import Template'
+#. Label of the statement_type (Select) field in DocType 'Mint Bank Statement
+#. Import Template'
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:48
 msgid "Statement Type"
 msgstr "Type de relevé"
@@ -3862,8 +3644,9 @@ msgstr "Relevé moins système."
 msgid "Statement of another bank account"
 msgstr "Relevé d'un autre compte bancaire"
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import'
-#. Label of a Select field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the status (Select) field in DocType 'Mint Bank Statement Import'
+#. Label of the status (Select) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #: frontend/src/components/features/BankReconciliation/BankClearanceSummary.tsx:110
 #: frontend/src/components/features/BankReconciliation/BankTransactionList.tsx:168
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:47
@@ -3887,7 +3670,8 @@ msgstr "Solde restant dû"
 msgid "Still to deal with"
 msgstr "Reste à traiter"
 
-#. Label of a Data field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the string_amount (Data) field in DocType 'Mint Bank Statement
+#. Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:78
 msgid "String Amount"
 msgstr "Montant en chaîne"
@@ -3934,12 +3718,9 @@ msgid "System"
 msgstr ""
 
 #. Name of a role
-#: mint/mint/doctype/mint_bank_statement_balance/mint_bank_statement_balance.json:54
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:210
-#: mint/mint/doctype/mint_bank_statement_import_log/mint_bank_statement_import_log.json:83
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:93
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:160
-#: mint/mint/doctype/mint_settings/mint_settings.json:87
+#: mint/mint/doctype/mint_settings/mint_settings.json:62
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:125
 msgid "System Manager"
 msgstr "Gestionnaire système"
@@ -4005,14 +3786,6 @@ msgstr "L'article que vous avez choisi."
 msgid "The balance of a sale is taken off the turnover only for a short payment."
 msgstr "Le solde d'une vente n'est déduit du chiffre d'affaires que pour un paiement incomplet."
 
-#: mint/apis/statement_import.py:122
-msgid "The bank account is disabled. Please enable it"
-msgstr "Le compte bancaire est désactivé. Veuillez l'activer"
-
-#: mint/apis/statement_import.py:117
-msgid "The bank account is not a company account. Please select a company account"
-msgstr "Le compte bancaire n'est pas un compte de l'entreprise. Veuillez sélectionner un compte d'entreprise"
-
 #: frontend/src/components/features/StatementImports/utils.ts:81
 msgid "The bank already had this line: nothing was created"
 msgstr "La banque avait déjà cette ligne : rien n'a été créé."
@@ -4031,11 +3804,6 @@ msgstr "La ligne bancaire est rapprochée pour {0}. Le paiement reste ouvert pou
 #, python-brace-format
 msgid "The bank line is {0} against {1} on the ticket {2}."
 msgstr "La ligne bancaire est de {0} contre {1} sur le ticket {2}."
-
-#: mint/apis/bank_reconciliation.py:1485
-#, python-brace-format
-msgid "The bank line is {0} different from the entry: complete the entry in the bank entry table."
-msgstr "La ligne bancaire présente un écart de {0} avec l'écriture : complétez l'écriture dans le tableau de l'écriture bancaire."
 
 #: frontend/src/components/features/StatementImports/utils.ts:85
 msgid "The bank line was cancelled"
@@ -4130,7 +3898,7 @@ msgstr "La relance {0} n'a pas de Compte de Produits pour comptabiliser ses frai
 msgid "The end of this file is missing. Download it again from your e-banking, then import it whole."
 msgstr "La fin de ce fichier est manquante. Téléchargez-le à nouveau depuis votre e-banking, puis importez-le entièrement."
 
-#: mint/apis/bank_reconciliation.py:1376
+#: mint/apis/bank_reconciliation.py:1029
 msgid "The entry is more than the bank line: the rest cannot be left open."
 msgstr "L'écriture dépasse la ligne bancaire : le reste ne peut pas être laissé ouvert."
 
@@ -4142,11 +3910,6 @@ msgstr "L'écriture est validée pour son propre montant. Le reste de la ligne b
 msgid "The fee of the dunning is booked on its own account and settles it."
 msgstr "Les frais de rappel sont enregistrés sur leur propre compte et le soldent."
 
-#: mint/apis/statement_import.py:189
-msgid "The file could not be read"
-msgstr "Le fichier n'a pas pu être lu"
-
-#: mint/apis/statement_import.py:235
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.js:169
 msgid "The file is empty"
 msgstr "Le fichier est vide"
@@ -4242,10 +4005,6 @@ msgstr "La facture {0} n'est plus ouverte : choisissez les factures dans le form
 #, python-brace-format
 msgid "The invoices add up to {0}, the payment is {1}."
 msgstr "Les factures totalisent {0}, le paiement s'élève à {1}."
-
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:85
-msgid "The last account row must not have any debit or credit amounts set."
-msgstr "La dernière ligne de compte ne doit comporter aucun montant au débit ou au crédit."
 
 #: frontend/src/components/features/PartyReconciliation/PartyDetail.tsx:164
 #, python-brace-format
@@ -4690,10 +4449,8 @@ msgstr "Règles de correspondance de transaction"
 
 #. Option for the 'Maps To' (Select) field in DocType 'Mint Bank Statement
 #. Import Template Columns'
-#. Label of a Select field in DocType 'Mint Bank Transaction Rule'
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:111
 #: mint/mint/doctype/mint_bank_statement_import_template_columns/mint_bank_statement_import_template_columns.json:33
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:42
 msgid "Transaction Type"
 msgstr "Type de transaction"
 
@@ -4721,8 +4478,10 @@ msgstr "La colonne Type de transaction contient des valeurs « CR »/« DR »"
 msgid "Transaction type column has \"Deposit\"/\"Withdrawal\" values"
 msgstr "La colonne Type de transaction contient des valeurs « Deposit »/« Withdrawal »"
 
-#. Label of a Section Break field in DocType 'Mint Bank Statement Import'
-#. Label of a Table field in DocType 'Mint Bank Statement Import'
+#. Label of the section_break_txn (Section Break) field in DocType 'Mint Bank
+#. Statement Import'
+#. Label of the transactions (Table) field in DocType 'Mint Bank Statement
+#. Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:155
 msgid "Transactions"
 msgstr "Transactions"
@@ -4736,8 +4495,6 @@ msgstr "Transactions à importer dans le système"
 # //// in our softphone). mint's own sense, moving money between two bank
 # accounts, stays « Virement »
 # //// through the two contexts just below.
-#. Option for the 'Classify As' (Select) field in DocType 'Mint Bank
-#. Transaction Rule'
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:126
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:360
 #: frontend/src/components/features/BankReconciliation/MatchAndReconcile.tsx:571
@@ -4746,23 +4503,22 @@ msgstr "Transactions à importer dans le système"
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:41
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:145
 #: frontend/src/components/features/BankReconciliation/TransferModal.tsx:376
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:87
 msgid "Transfer"
 msgstr "Transférer"
-
-# //// Neoffice — the SPA's own sense: mint/api/boot.py puts this word under
-# the bare key of the SPA's dictionary,
-# //// whatever app loads last.
-#: mint/api/boot.py:110
-msgctxt "Bank transfer"
-msgid "Transfer"
-msgstr "Virement"
 
 # //// Neoffice — option of the `Classify As` Select of Mint Bank Transaction
 # Rule. Anchored in
 # //// mint/i18n_anchors.py so that update-po-files keeps it.
 #: mint/i18n_anchors.py:24
 msgctxt "Bank Transaction Rule"
+msgid "Transfer"
+msgstr "Virement"
+
+# //// Neoffice — the SPA's own sense: mint/api/boot.py puts this word under
+# the bare key of the SPA's dictionary,
+# //// whatever app loads last.
+#: mint/api/boot.py:110
+msgctxt "Bank transfer"
 msgid "Transfer"
 msgstr "Virement"
 
@@ -4791,7 +4547,8 @@ msgstr "Transféré vers"
 msgid "Try adjusting your search or filter criteria."
 msgstr "Essayez d'ajuster vos critères de recherche ou de filtre."
 
-#. Label of a Select field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the type (Select) field in DocType 'Mint Bank Statement Import
+#. Transactions'
 #: frontend/src/components/common/PartyTypeDropdown.tsx:67
 #: frontend/src/components/common/PartyTypeDropdown.tsx:70
 #: frontend/src/components/features/BankReconciliation/BankTransactionList.tsx:167
@@ -4812,7 +4569,7 @@ msgstr "Saisi à la main."
 msgid "US"
 msgstr "US"
 
-#: mint/apis/bank_reconciliation.py:1285
+#: mint/apis/bank_reconciliation.py:938
 #, python-brace-format
 msgid "Unable to find exchange rate for {0} to {1} for key date {2}. Please create a Currency Exchange record manually"
 msgstr ""
@@ -4844,7 +4601,8 @@ msgstr "Annuler le rapprochement de transaction"
 msgid "Undo {}?"
 msgstr "Annuler {} ?"
 
-#. Label of a Data field in DocType 'Mint Bank Statement Import Transactions'
+#. Label of the unique_reference (Data) field in DocType 'Mint Bank Statement
+#. Import Transactions'
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:83
 msgid "Unique Reference"
 msgstr "Référence unique"
@@ -4871,10 +4629,6 @@ msgstr "Non apparié"
 #, python-brace-format
 msgid "Unpaid invoices from {0} for {1}."
 msgstr "Factures impayées de {0} pour {1}."
-
-#: mint/apis/statement_import.py:189
-msgid "Unreadable File"
-msgstr "Fichier illisible"
 
 #: frontend/src/components/features/BankReconciliation/BankTransactionUnreconcileModal.tsx:127
 msgid "Unreconcile"
@@ -4936,12 +4690,7 @@ msgstr "Importation en cours..."
 msgid "Use Suggestion"
 msgstr "Utiliser la suggestion"
 
-#. Label of a Small Text field in DocType 'Mint Transaction Rule Accounts'
-#: mint/mint/doctype/mint_transaction_rule_accounts/mint_transaction_rule_accounts.json:54
-msgid "User Remark"
-msgstr ""
-
-#. Label of a Percent field in DocType 'Payment Gap Rule'
+#. Label of the share (Percent) field in DocType 'Payment Gap Rule'
 #: mint/mint/doctype/payment_gap_rule/payment_gap_rule.json:79
 msgid "Usual share of the invoice"
 msgstr "Part habituelle de la facture"
@@ -4965,15 +4714,12 @@ msgstr "Valider le brouillon et rapprocher"
 msgid "Validated, to reconcile"
 msgstr "Validé, à rapprocher"
 
-#. Label of a Small Text field in DocType 'Mint Bank Transaction Description
-#. Rules'
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:214
-#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:25
 msgid "Value"
 msgstr "Valeur"
 
-#. Label of a Data field in DocType 'Mint Bank Statement Import Template
-#. Columns'
+#. Label of the variable (Data) field in DocType 'Mint Bank Statement Import
+#. Template Columns'
 #: mint/mint/doctype/mint_bank_statement_import_template_columns/mint_bank_statement_import_template_columns.json:25
 msgid "Variable"
 msgstr ""
@@ -5098,8 +4844,6 @@ msgstr "Avec TVA"
 #. Import Template Columns'
 #. Option for the 'Type' (Select) field in DocType 'Mint Bank Statement Import
 #. Transactions'
-#. Option for the 'Transaction Type' (Select) field in DocType 'Mint Bank
-#. Transaction Rule'
 #: frontend/src/components/features/BankReconciliation/BankTransactionList.tsx:164
 #: frontend/src/components/features/BankReconciliation/Rules/RuleConfigureButton.tsx:340
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:150
@@ -5108,7 +4852,6 @@ msgstr "Avec TVA"
 #: frontend/src/pages/BankStatementImporter.tsx:192
 #: mint/mint/doctype/mint_bank_statement_import_template_columns/mint_bank_statement_import_template_columns.json:33
 #: mint/mint/doctype/mint_bank_statement_import_transactions/mint_bank_statement_import_transactions.json:46
-#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:43
 msgid "Withdrawal"
 msgstr "Retrait"
 
@@ -5130,7 +4873,8 @@ msgstr "Type de fichier incorrect"
 msgid "XML"
 msgstr ""
 
-#. Label of a Section Break field in DocType 'Mint Bank Statement Import'
+#. Label of the section_break_xml (Section Break) field in DocType 'Mint Bank
+#. Statement Import'
 #: mint/mint/doctype/mint_bank_statement_import/mint_bank_statement_import.json:119
 msgid "XML Details"
 msgstr "Détails XML"
@@ -5159,14 +4903,6 @@ msgstr "Vous pouvez réinitialiser les dates de compensation de ces écritures i
 #: frontend/src/components/features/BankReconciliation/Rules/RuleForm.tsx:761
 msgid "You can set up the rule to split the transaction across multiple accounts."
 msgstr "Vous pouvez configurer la règle pour répartir la transaction sur plusieurs comptes."
-
-#: mint/apis/statement_import.py:110
-msgid "You do not have permission to import and submit bank transactions"
-msgstr "Vous n'êtes pas autorisé à importer et à valider les transactions bancaires"
-
-#: mint/apis/statement_import.py:100 mint/apis/statement_import.py:105
-msgid "You do not have permission to import bank transactions"
-msgstr "Vous n'êtes pas autorisé à importer les transactions bancaires"
 
 #: frontend/src/components/features/ActionLog/ActionLog.tsx:102
 msgid "You have not performed any reconciliations in this session yet."
@@ -5250,7 +4986,7 @@ msgstr "escompte"
 
 #. Option for the 'Google Processor Location' (Select) field in DocType 'Mint
 #. Settings'
-#: mint/mint/doctype/mint_settings/mint_settings.json:28
+#: mint/mint/doctype/mint_settings/mint_settings.json:25
 msgid "eu"
 msgstr "UE"
 
@@ -5346,7 +5082,7 @@ msgstr "transactions sélectionnées"
 
 #. Option for the 'Google Processor Location' (Select) field in DocType 'Mint
 #. Settings'
-#: mint/mint/doctype/mint_settings/mint_settings.json:28
+#: mint/mint/doctype/mint_settings/mint_settings.json:25
 msgid "us"
 msgstr "us"
 
@@ -5418,11 +5154,6 @@ msgstr "{0} n'est pas un brouillon."
 #, python-brace-format
 msgid "{0} is not a voucher this screen shows."
 msgstr "{0} n'est pas une pièce affichée sur cet écran."
-
-#: mint/apis/bank_clearance.py:25 mint/apis/bank_reconciliation.py:27
-#, python-brace-format
-msgid "{0} is not a voucher this tool can clear"
-msgstr "{0} n'est pas une pièce que cet outil peut compenser"
 
 #: mint/apis/payment_gap.py:140
 #, python-brace-format
@@ -5537,7 +5268,7 @@ msgstr "{0} transactions seront importées dans le système. Vérifiez les déta
 msgid "{0} was not prepared for this bank line."
 msgstr "{0} n'a pas été préparé pour cette ligne bancaire."
 
-#: mint/apis/bank_reconciliation.py:850
+#: mint/apis/bank_reconciliation.py:492
 #, python-brace-format
 msgid "{0} {1} does not exist"
 msgstr "{0} {1} n'existe pas"
@@ -5578,6 +5309,128 @@ msgstr "{} Ouvert(s)"
 msgid "{} invoices"
 msgstr "{} factures"
 
+
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:107
+msgid "Account company does not match with the rule company."
+msgstr "La société du compte ne correspond pas à la société de la règle."
+
+#. Label of a Check field in DocType 'Mint Settings'
+#: mint/mint/doctype/mint_settings/mint_settings.json:53
+msgid "Automatically run rules on unreconciled transactions"
+msgstr "Exécuter automatiquement les règles sur les transactions non rapprochées"
+
+#. Label of a Select field in DocType 'Mint Bank Transaction Rule'
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:128
+msgid "Bank Entry Type"
+msgstr "Type d'écriture bancaire"
+
+#: mint/apis/bank_reconciliation.py:77
+#, python-brace-format
+msgid "Bank Transaction {0} is already fully reconciled"
+msgstr "La transaction bancaire {0} est déjà complètement rapprochée"
+
+# //// Neoffice — the bare key `Check` read « Chèque » (upstream's machine
+# translation) and, loaded last, imposed it
+# //// on the tick-box type of frappe, LMS and our own apps. The bare key now
+# says the commonest sense;
+# //// this app's own label keeps its word under its DocType context just
+# below.
+#. Label of a Select field in DocType 'Mint Bank Transaction Description Rules'
+#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:17
+msgid "Check"
+msgstr "Case à cocher"
+
+#. Label of a Select field in DocType 'Mint Bank Transaction Rule'
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:86
+msgid "Classify As"
+msgstr "Classer comme"
+
+#. Label of a Table field in DocType 'Mint Bank Transaction Rule'
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:74
+msgid "Description Rules"
+msgstr "Règles de description"
+
+#. Option for the 'Check' (Select) field in DocType 'Mint Bank Transaction
+#. Description Rules'
+#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:18
+msgid "Ends With"
+msgstr "Se termine par"
+
+#. Label of a Section Break field in DocType 'Mint Settings'
+#: mint/mint/doctype/mint_settings/mint_settings.json:58
+msgid "General"
+msgstr "Général"
+
+#. Description of the 'Automatically run rules on unreconciled transactions'
+#. (Check) field in DocType 'Mint Settings'
+#: mint/mint/doctype/mint_settings/mint_settings.json:50
+msgid "If checked, this job will run every 30 minutes"
+msgstr "Si coché, cette tâche s'exécutera toutes les 30 minutes"
+
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:97
+msgid "Invalid regex pattern."
+msgstr "Modèle regex invalide."
+
+#. Label of a Int field in DocType 'Mint Settings'
+#: mint/mint/doctype/mint_settings/mint_settings.json:66
+msgid "Match Transfers across (days)"
+msgstr "Faire correspondre les virements sur (jours)"
+
+#. Label of a Currency field in DocType 'Mint Bank Transaction Rule'
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:55
+msgid "Max Amount"
+msgstr "Montant maximum"
+
+#. Label of a Currency field in DocType 'Mint Bank Transaction Rule'
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:49
+msgid "Min Amount"
+msgstr "Montant minimum"
+
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:61
+msgid "Min amount cannot be greater than max amount."
+msgstr "Le montant minimum ne peut pas être supérieur au montant maximum."
+
+#. Name of a DocType
+#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:36
+msgid "Mint Bank Transaction Description Rules"
+msgstr "Règles de description du rapprochement bancaire"
+
+#. Name of a DocType
+#. Label of a Link in the Mint Workspace
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:148
+#: mint/mint/workspace/mint/mint.json:39
+msgid "Mint Bank Transaction Rule"
+msgstr "Règle de rapprochement bancaire"
+
+#. Option for the 'Bank Entry Type' (Select) field in DocType 'Mint Bank
+#. Transaction Rule'
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.json:129
+msgid "Multiple Accounts"
+msgstr "Plusieurs comptes"
+
+#. Description of the 'Match Transfers across (days)' (Int) field in DocType
+#. 'Mint Settings'
+#: mint/mint/doctype/mint_settings/mint_settings.json:62
+msgid "Number of days to consider for transfer matching across bank accounts."
+msgstr "Nombre de jours à considérer pour faire correspondre les virements entre comptes bancaires."
+
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:68
+msgid "Party is required create a payment entry."
+msgstr "Le tiers est requis pour créer une écriture de paiement."
+
+#: mint/mint/doctype/mint_bank_transaction_rule/mint_bank_transaction_rule.py:65
+msgid "Party type is required to create a payment entry."
+msgstr "Le type de tiers est requis pour créer une écriture de paiement."
+
+#. Option for the 'Check' (Select) field in DocType 'Mint Bank Transaction
+#. Description Rules'
+#: mint/mint/doctype/mint_bank_transaction_description_rules/mint_bank_transaction_description_rules.json:18
+msgid "Starts With"
+msgstr "Commence par"
+
+#: mint/apis/statement_import.py:189
+msgid "The file could not be read"
+msgstr "Le fichier n'a pas pu être lu"
 
 #: frontend/src/components/features/StatementImports/LineInvoicesCard.tsx:138
 msgid "No invoice recognised"
@@ -5760,10 +5613,6 @@ msgstr "Ouvre les réglages de la société dans un nouvel onglet : cet écran r
 #, python-brace-format
 msgid "Settles the invoice: the payment is booked for what came in and the gap of {0} goes to the account chosen above."
 msgstr "Solde la facture : le paiement est enregistré pour le montant reçu, et l'écart de {0} est porté sur le compte choisi ci-dessus."
-
-#: mint/apis/bank_reconciliation.py
-msgid "The bank line is {0} different from the scanned document: the difference was booked on {1}."
-msgstr "La ligne bancaire est différente de {0} du document scanné : la différence a été comptabilisée sur {1}."
 
 #: frontend/src/components/features/BankReconciliation
 msgid "The bank line is {0} against {1} on the ticket {2}: the difference is the last row of the table, on the account of the ticket."
