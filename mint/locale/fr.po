@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mint VERSION\n"
 "Report-Msgid-Bugs-To: support@thecommit.company\n"
-"POT-Creation-Date: 2026-12-30 09:55+0000\n"
+"POT-Creation-Date: 2027-01-02 09:39+0000\n"
 "PO-Revision-Date: 2025-10-28 16:42+0000\n"
 "Last-Translator: Claude Code <noreply@anthropic.com>\n"
 "Language: fr\n"
@@ -2236,12 +2236,12 @@ msgstr "Import de relevé bancaire"
 #. Name of a DocType
 #: mint/mint/doctype/mint_bank_statement_import_template/mint_bank_statement_import_template.json:81
 msgid "Mint Bank Statement Import Template"
-msgstr ""
+msgstr "Modèle d’importation de relevés bancaires Mint"
 
 #. Name of a DocType
 #: mint/mint/doctype/mint_bank_statement_import_template_columns/mint_bank_statement_import_template_columns.json:44
 msgid "Mint Bank Statement Import Template Columns"
-msgstr ""
+msgstr "Colonnes du modèle d’importation de relevés bancaires Mint"
 
 # //// Neoffice — same: the lines of an « Import de relevé bancaire » carry no
 # brand either.
